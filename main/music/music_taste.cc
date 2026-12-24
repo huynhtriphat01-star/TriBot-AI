@@ -9,17 +9,21 @@
 namespace {
 constexpr int64_t kDay = 86400;
 
-int Value(const MusicTaste::Entry& entry) { return entry.score + 100 * entry.opinion + std::min(entry.plays, 20) * 2; }
+int Value(const MusicTaste::Entry& entry) {
+    return entry.score + 100 * entry.opinion + std::min(entry.plays, 20) * 2;
+}
 
 std::string Clean(std::string text) {
-    std::replace_if(text.begin(), text.end(), [](char c) { return c == '\t' || c == '\n' || c == '\r'; }, ' ');
+    std::replace_if(
+        text.begin(), text.end(), [](char c) { return c == '\t' || c == '\n' || c == '\r'; }, ' ');
     return text;
 }
 }  // namespace
 
 MusicTaste::Entry* MusicTaste::Find(const MusicTrack& track) {
     for (auto& entry : entries_) {
-        if (music::Fold(entry.title) == music::Fold(track.title) && music::SameArtist(entry.artist, track.artist)) {
+        if (music::Fold(entry.title) == music::Fold(track.title) &&
+            music::SameArtist(entry.artist, track.artist)) {
             return &entry;
         }
     }
@@ -64,8 +68,9 @@ void MusicTaste::SetOpinion(const MusicTrack& track, int opinion, int64_t now) {
 void MusicTaste::Shrink() {
     while (entries_.size() > kMaxEntries || (entries_.size() > 1 && Save().size() > kMaxText)) {
         // Opinions were given on purpose, so they are the last to go. The newest entry stays.
-        auto newest = std::max_element(entries_.begin(), entries_.end(),
-                                       [](const Entry& a, const Entry& b) { return a.last < b.last; });
+        auto newest =
+            std::max_element(entries_.begin(), entries_.end(),
+                             [](const Entry& a, const Entry& b) { return a.last < b.last; });
         auto victim = entries_.end();
         for (auto it = entries_.begin(); it != entries_.end(); ++it) {
             if (it != newest && (victim == entries_.end() ||
@@ -111,7 +116,8 @@ std::vector<MusicTaste::Entry> MusicTaste::Favorites() const {
             result.push_back(entry);
         }
     }
-    std::stable_sort(result.begin(), result.end(), [](const Entry& a, const Entry& b) { return Value(a) > Value(b); });
+    std::stable_sort(result.begin(), result.end(),
+                     [](const Entry& a, const Entry& b) { return Value(a) > Value(b); });
     return result;
 }
 
@@ -123,7 +129,8 @@ std::vector<MusicTaste::Entry> MusicTaste::Yesterday(int64_t now) const {
             result.push_back(entry);
         }
     }
-    std::stable_sort(result.begin(), result.end(), [](const Entry& a, const Entry& b) { return a.last > b.last; });
+    std::stable_sort(result.begin(), result.end(),
+                     [](const Entry& a, const Entry& b) { return a.last > b.last; });
     return result;
 }
 
@@ -136,8 +143,9 @@ const MusicTaste::Entry* MusicTaste::Last() const {
 std::string MusicTaste::Save() const {
     std::ostringstream out;
     for (const auto& entry : entries_) {
-        out << entry.last << '\t' << entry.before << '\t' << entry.plays << '\t' << entry.score << '\t'
-            << entry.opinion << '\t' << entry.title << '\t' << entry.artist << '\t' << entry.url << '\n';
+        out << entry.last << '\t' << entry.before << '\t' << entry.plays << '\t' << entry.score
+            << '\t' << entry.opinion << '\t' << entry.title << '\t' << entry.artist << '\t'
+            << entry.url << '\n';
     }
     return out.str();
 }

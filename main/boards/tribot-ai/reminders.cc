@@ -37,7 +37,8 @@ std::string Shorten(std::string text, size_t limit) {
 }
 }  // namespace
 
-int ReminderBook::Add(int64_t now, int minutes, const std::string& clock, bool daily, const std::string& text) {
+int ReminderBook::Add(int64_t now, int minutes, const std::string& clock, bool daily,
+                      const std::string& text) {
     if (items_.size() >= kMaxReminders || text.empty() || minutes < 0) {
         return 0;
     }

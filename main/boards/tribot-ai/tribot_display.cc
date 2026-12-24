@@ -5,8 +5,8 @@
 #include <cmath>
 #include <cstring>
 
-#include <esp_timer.h>
 #include <esp_log.h>
+#include <esp_timer.h>
 #include <freertos/idf_additions.h>
 
 #include "application.h"
@@ -27,13 +27,16 @@ constexpr int kFaceHeight = 84;
 constexpr uint32_t kFrameMs = 50;
 constexpr uint32_t kBlinkMs = 200;
 constexpr uint32_t kSleepyAfterMs = 60 * 1000;
-constexpr uint32_t kMascotFrameMs = 40;   // 25 frames per second at most
-constexpr uint32_t kSlowFrameMs = 66;     // While nothing happens, or when the processor is too busy
+constexpr uint32_t kMascotFrameMs = 40;  // 25 frames per second at most
+constexpr uint32_t kSlowFrameMs = 66;    // While nothing happens, or when the processor is too busy
 constexpr uint32_t kRestingFrameMs = 100;
-constexpr uint32_t kMusicFrameMs = 100;   // Leaves the processor to the echo canceller, which hears the wake word
+constexpr uint32_t kMusicFrameMs =
+    100;  // Leaves the processor to the echo canceller, which hears the wake word
 constexpr uint32_t kFreshEmotionMs = 6000;
 
-int RandomBetween(int low, int high) { return low + static_cast<int>(esp_random() % (high - low + 1)); }
+int RandomBetween(int low, int high) {
+    return low + static_cast<int>(esp_random() % (high - low + 1));
+}
 
 void Ease(float& value, float target, float rate) { value += (target - value) * rate; }
 
@@ -50,7 +53,8 @@ void FillRect(lv_layer_t* layer, int x, int y, int w, int h, int radius, lv_colo
     lv_draw_rect(layer, &dsc, &area);
 }
 
-void Arc(lv_layer_t* layer, int cx, int cy, int radius, int start, int end, int width, lv_color_t color) {
+void Arc(lv_layer_t* layer, int cx, int cy, int radius, int start, int end, int width,
+         lv_color_t color) {
     lv_draw_arc_dsc_t dsc;
     lv_draw_arc_dsc_init(&dsc);
     dsc.color = color;
@@ -90,17 +94,26 @@ const TriBotDisplay::Emotion TriBotDisplay::kEmotions[] = {
     {"angry", {.eye_open = 0.8f, .brow = 1.0f, .smile = -0.6f, .color = 0xFF4632}},
     {"loving", {.smile = 0.9f, .hearts = true, .color = 0xFF5A96}},
     {"kissy", {.smile = 0.3f, .mouth_open = 0.35f, .hearts = true, .color = 0xFF5A96}},
-    {"embarrassed", {.eye_open = 0.6f, .brow = -0.3f, .smile = 0.2f, .gaze_x = 5, .gaze_y = 4, .color = 0xFF96AA}},
+    {"embarrassed",
+     {.eye_open = 0.6f, .brow = -0.3f, .smile = 0.2f, .gaze_x = 5, .gaze_y = 4, .color = 0xFF96AA}},
     {"surprised", {.eye_open = 1.2f, .smile = 0.0f, .mouth_open = 0.9f}},
-    {"shocked", {.eye_open = 1.25f, .eye_width = 1.1f, .smile = 0.0f, .mouth_open = 1.0f, .color = 0xFFFFFF}},
+    {"shocked",
+     {.eye_open = 1.25f, .eye_width = 1.1f, .smile = 0.0f, .mouth_open = 1.0f, .color = 0xFFFFFF}},
     {"thinking", {.eye_open = 0.8f, .smile = 0.0f, .gaze_x = 7, .gaze_y = -6, .color = 0xB48CFF}},
-    {"confused", {.eye_open = 0.9f, .brow = -0.5f, .smile = -0.2f, .gaze_x = -6, .gaze_y = -3, .color = 0xB48CFF}},
+    {"confused",
+     {.eye_open = 0.9f,
+      .brow = -0.5f,
+      .smile = -0.2f,
+      .gaze_x = -6,
+      .gaze_y = -3,
+      .color = 0xB48CFF}},
     {"winking", {.smile = 0.8f, .wink = true}},
     {"cool", {.eye_open = 0.45f, .eye_width = 1.25f, .smile = 0.6f, .color = 0x3CF0A0}},
     {"confident", {.eye_open = 0.7f, .brow = 0.4f, .smile = 0.7f, .color = 0x3CF0A0}},
     {"relaxed", {.smile = 0.5f, .happy_eyes = true, .color = 0x3CF0A0}},
     {"delicious", {.smile = 1.0f, .mouth_open = 0.4f, .happy_eyes = true, .color = 0xFFA03C}},
-    {"silly", {.eye_open = 1.1f, .smile = 1.0f, .mouth_open = 0.5f, .wink = true, .color = 0xFFD23C}},
+    {"silly",
+     {.eye_open = 1.1f, .smile = 1.0f, .mouth_open = 0.5f, .wink = true, .color = 0xFFD23C}},
     {"sleepy", {.eye_open = 0.2f, .smile = 0.1f, .color = 0x5078A0}},
 
     {"triangle_exclamation", {.eye_open = 0.8f, .brow = -0.6f, .smile = -0.6f, .color = 0xFFA03C}},
@@ -198,7 +211,8 @@ bool TriBotDisplay::SetEmotion(const char* emotion) {
     return false;
 }
 
-void TriBotDisplay::ShowMenu(const std::string& page, const std::vector<std::pair<std::string, std::string>>& rows,
+void TriBotDisplay::ShowMenu(const std::string& page,
+                             const std::vector<std::pair<std::string, std::string>>& rows,
                              int marked) {
     constexpr int kRowHeight = 21;
     constexpr int kNumberWidth = 26;
@@ -219,9 +233,11 @@ void TriBotDisplay::ShowMenu(const std::string& page, const std::vector<std::pai
     lv_obj_set_style_bg_color(menu_, lv_color_hex(0x0B1020), 0);
     lv_obj_set_style_bg_opa(menu_, LV_OPA_COVER, 0);
     lv_obj_remove_flag(menu_, LV_OBJ_FLAG_SCROLLABLE);
-    const auto add = [this](const std::string& text, int x, int y, int width, uint32_t color, lv_text_align_t align) {
+    const auto add = [this](const std::string& text, int x, int y, int width, uint32_t color,
+                            lv_text_align_t align) {
         lv_obj_t* label = lv_label_create(menu_);
-        lv_label_set_long_mode(label, LV_LABEL_LONG_SCROLL_CIRCULAR);  // Moves only when it is too long
+        lv_label_set_long_mode(label,
+                               LV_LABEL_LONG_SCROLL_CIRCULAR);  // Moves only when it is too long
         lv_obj_set_size(label, width, 20);
         lv_obj_set_pos(label, x, y);
         lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
@@ -259,7 +275,8 @@ void TriBotDisplay::UpdateMenuHeading() {
     }
     menu_hint_ = hint;
     lv_label_set_text(menu_heading_, (std::string(hint) + "  " + menu_page_).c_str());
-    lv_obj_set_style_text_color(menu_heading_, lv_color_hex(state == kDeviceStateListening ? 0x3CF0A0 : 0xFFD23C), 0);
+    lv_obj_set_style_text_color(
+        menu_heading_, lv_color_hex(state == kDeviceStateListening ? 0x3CF0A0 : 0xFFD23C), 0);
 }
 
 void TriBotDisplay::Animate() {
@@ -344,10 +361,12 @@ bool TriBotDisplay::LoadMascot() {
         ESP_LOGE(TAG, "The mascot file is damaged");
         return false;
     }
-    ESP_LOGI(TAG, "Mascot: %u sprites, %u expressions, %u bytes", static_cast<unsigned>(engine->pack().sprite_count()),
+    ESP_LOGI(TAG, "Mascot: %u sprites, %u expressions, %u bytes",
+             static_cast<unsigned>(engine->pack().sprite_count()),
              static_cast<unsigned>(engine->pack().expression_count()), static_cast<unsigned>(size));
-    if (xTaskCreatePinnedToCoreWithCaps([](void* self) { static_cast<TriBotDisplay*>(self)->DrawMascots(); }, "mascot", 4096,
-                                        this, 1, &artist_, tskNO_AFFINITY, MALLOC_CAP_SPIRAM) != pdPASS) {
+    if (xTaskCreatePinnedToCoreWithCaps(
+            [](void* self) { static_cast<TriBotDisplay*>(self)->DrawMascots(); }, "mascot", 4096,
+            this, 1, &artist_, tskNO_AFFINITY, MALLOC_CAP_SPIRAM) != pdPASS) {
         return false;
     }
     engine_ = std::move(engine);
@@ -401,11 +420,21 @@ void TriBotDisplay::AnimateMascot(uint32_t now) {
     const auto state = Application::GetInstance().GetDeviceState();
     MascotDirector::Scene scene;
     switch (state) {
-        case kDeviceStateIdle: scene.state = MascotDirector::State::kIdle; break;
-        case kDeviceStateListening: scene.state = MascotDirector::State::kListening; break;
-        case kDeviceStateSpeaking: scene.state = MascotDirector::State::kSpeaking; break;
-        case kDeviceStateConnecting: scene.state = MascotDirector::State::kConnecting; break;
-        default: scene.state = MascotDirector::State::kBusy; break;
+        case kDeviceStateIdle:
+            scene.state = MascotDirector::State::kIdle;
+            break;
+        case kDeviceStateListening:
+            scene.state = MascotDirector::State::kListening;
+            break;
+        case kDeviceStateSpeaking:
+            scene.state = MascotDirector::State::kSpeaking;
+            break;
+        case kDeviceStateConnecting:
+            scene.state = MascotDirector::State::kConnecting;
+            break;
+        default:
+            scene.state = MascotDirector::State::kBusy;
+            break;
     }
     scene.music = state == kDeviceStateIdle && MusicPlayer::GetInstance().IsPlaying();
     if (state != kDeviceStateIdle || scene.music) {
@@ -424,7 +453,8 @@ void TriBotDisplay::AnimateMascot(uint32_t now) {
     MascotEngine::Input input;
     input.now_ms = now;
     if (meter_ != nullptr && (scene.music || state == kDeviceStateSpeaking)) {
-        meter_->Analyze(static_cast<uint32_t>(esp_timer_get_time() / 1000));  // The clock of the audio codec
+        meter_->Analyze(
+            static_cast<uint32_t>(esp_timer_get_time() / 1000));  // The clock of the audio codec
         scene.beats_per_minute = meter_->beats_per_minute();
         if (scene.music) {
             input.bars = meter_->bands();
@@ -450,10 +480,13 @@ void TriBotDisplay::AnimateMascot(uint32_t now) {
     input.gaze_y = std::round(current_.gaze_y * 4) / 4;
     if (now >= next_blink_ms_) {
         blink_start_ms_ = now;
-        next_blink_ms_ = now + (RandomBetween(0, 5) == 0 ? 350 : RandomBetween(2200, 6000));  // Sometimes twice
+        next_blink_ms_ =
+            now + (RandomBetween(0, 5) == 0 ? 350 : RandomBetween(2200, 6000));  // Sometimes twice
     }
-    const bool subtitle = bottom_bar_ != nullptr && !lv_obj_has_flag(bottom_bar_, LV_OBJ_FLAG_HIDDEN);
-    const float covered = subtitle ? std::min<int>(lv_obj_get_height(bottom_bar_), LV_VER_RES / 3) : 0;
+    const bool subtitle =
+        bottom_bar_ != nullptr && !lv_obj_has_flag(bottom_bar_, LV_OBJ_FLAG_HIDDEN);
+    const float covered =
+        subtitle ? std::min<int>(lv_obj_get_height(bottom_bar_), LV_VER_RES / 3) : 0;
     Ease(lift_, covered, 0.4f);
     lift_ = std::fabs(lift_ - covered) < 0.5f ? covered : lift_;
     input.lift = lift_;
@@ -467,11 +500,16 @@ void TriBotDisplay::AnimateMascot(uint32_t now) {
 
     // Fewer frames while asleep, or when frames come late because audio and network need the time.
     const uint32_t period = frame_ms_;
-    late_frames_ = now - last_frame_ms_ > period * 3 / 2 ? std::min<uint32_t>(late_frames_ + 4, 100) : late_frames_ > 0 ? late_frames_ - 1 : 0;
+    late_frames_ = now - last_frame_ms_ > period * 3 / 2 ? std::min<uint32_t>(late_frames_ + 4, 100)
+                   : late_frames_ > 0                    ? late_frames_ - 1
+                                                         : 0;
     last_frame_ms_ = now;
     // Standing around moves slowly, so it looks the same with fewer frames.
     const bool lively = state != kDeviceStateIdle || scene.music || scene.emotion_is_fresh;
-    const uint32_t wanted = scene.resting ? kRestingFrameMs : scene.music ? kMusicFrameMs : !lively || late_frames_ > 40 ? kSlowFrameMs : kMascotFrameMs;
+    const uint32_t wanted = scene.resting                  ? kRestingFrameMs
+                            : scene.music                  ? kMusicFrameMs
+                            : !lively || late_frames_ > 40 ? kSlowFrameMs
+                                                           : kMascotFrameMs;
     if (wanted != period && (wanted > period || late_frames_ == 0)) {
         lv_timer_set_period(timer_, wanted);
         frame_ms_ = wanted;
@@ -501,14 +539,16 @@ std::string TriBotDisplay::DescribeAnimation() {
     const uint32_t elapsed = std::max<uint32_t>(now - stats_.since_ms, 1);
     char text[256];
     snprintf(text, sizeof(text),
-             "{\"clip\":\"%s\",\"ticks_per_s\":%.1f,\"frames_per_s\":%.1f,\"average_us\":%u,\"longest_us\":%u,"
+             "{\"clip\":\"%s\",\"ticks_per_s\":%.1f,\"frames_per_s\":%.1f,\"average_us\":%u,"
+             "\"longest_us\":%u,"
              "\"changed_percent\":%u,\"period_ms\":%u,\"beats_per_minute\":%d}",
-             engine_ != nullptr && engine_->clip() != nullptr ? engine_->clip()->name : "", 1000.0 * stats_.ticks / elapsed,
-             1000.0 * stats_.drawn / elapsed, static_cast<unsigned>(stats_.busy_us / std::max<uint32_t>(stats_.ticks, 1)),
+             engine_ != nullptr && engine_->clip() != nullptr ? engine_->clip()->name : "",
+             1000.0 * stats_.ticks / elapsed, 1000.0 * stats_.drawn / elapsed,
+             static_cast<unsigned>(stats_.busy_us / std::max<uint32_t>(stats_.ticks, 1)),
              static_cast<unsigned>(stats_.longest_us),
-             static_cast<unsigned>(stats_.area / std::max<uint32_t>(stats_.drawn, 1) * 100 / (LV_HOR_RES * LV_VER_RES)),
-             static_cast<unsigned>(frame_ms_),
-             meter_ != nullptr ? meter_->beats_per_minute() : 0);
+             static_cast<unsigned>(stats_.area / std::max<uint32_t>(stats_.drawn, 1) * 100 /
+                                   (LV_HOR_RES * LV_VER_RES)),
+             static_cast<unsigned>(frame_ms_), meter_ != nullptr ? meter_->beats_per_minute() : 0);
     stats_ = {};
     stats_.since_ms = now;
     return text;
@@ -572,7 +612,8 @@ void TriBotDisplay::Draw(lv_layer_t* layer, const lv_area_t& area) const {
         if (h > 14 && fabsf(p.brow) > 0.1f) {
             // A background-coloured lid cuts the eye at an angle.
             const float tilt = 9.0f * p.brow * -side;
-            Line(layer, ex - w / 2 - 3, top - 2 - tilt, ex + w / 2 + 3, top - 2 + tilt, 12, background);
+            Line(layer, ex - w / 2 - 3, top - 2 - tilt, ex + w / 2 + 3, top - 2 + tilt, 12,
+                 background);
         }
         if (p.tears) {
             const int fall = (now / 40 + (side > 0 ? 12 : 0)) % 26;
@@ -586,7 +627,8 @@ void TriBotDisplay::Draw(lv_layer_t* layer, const lv_area_t& area) const {
         const int h = static_cast<int>(4 + 16 * p.mouth_open);
         FillRect(layer, cx - w / 2, mouth_y - h / 2, w, h, h / 2, color);
         if (h > 11) {
-            FillRect(layer, cx - w / 2 + 4, mouth_y - h / 2 + 4, w - 8, h - 8, (h - 8) / 2, background);
+            FillRect(layer, cx - w / 2 + 4, mouth_y - h / 2 + 4, w - 8, h - 8, (h - 8) / 2,
+                     background);
         }
     } else if (fabsf(p.smile) < 0.12f) {
         FillRect(layer, cx - 11, mouth_y - 2, 22, 4, 2, color);

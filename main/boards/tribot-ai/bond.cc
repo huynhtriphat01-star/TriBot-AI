@@ -6,7 +6,8 @@ namespace {
 constexpr int64_t kDay = 24 * 60 * 60;
 constexpr int kDailyLimit = 40;
 constexpr int kLevelPoints[] = {0, 20, 80, 200, 500, 1000};
-constexpr const char* kLevelNames[] = {"mới quen", "bạn mới", "bạn thân", "bạn rất thân", "tri kỷ", "gia đình"};
+constexpr const char* kLevelNames[] = {"mới quen",     "bạn mới", "bạn thân",
+                                       "bạn rất thân", "tri kỷ",  "gia đình"};
 }  // namespace
 
 bool Bond::OnTalk(int64_t now) {
@@ -40,7 +41,8 @@ Bond::Mood Bond::GetMood(int64_t now) const {
 
 int Bond::level() const {
     int level = 0;
-    while (level + 1 < static_cast<int>(std::size(kLevelPoints)) && state_.points >= kLevelPoints[level + 1]) {
+    while (level + 1 < static_cast<int>(std::size(kLevelPoints)) &&
+           state_.points >= kLevelPoints[level + 1]) {
         level++;
     }
     return level;

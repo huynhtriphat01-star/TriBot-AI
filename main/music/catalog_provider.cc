@@ -15,7 +15,9 @@ std::mutex url_mutex;
 std::string catalog_url;
 }  // namespace
 
-CatalogProvider::CatalogProvider() { catalog_url = Settings("music", false).GetString("catalog_url"); }
+CatalogProvider::CatalogProvider() {
+    catalog_url = Settings("music", false).GetString("catalog_url");
+}
 
 void CatalogProvider::SetUrl(const std::string& url) {
     Settings("music", true).SetString("catalog_url", url);
@@ -43,7 +45,7 @@ bool CatalogProvider::Search(const MusicQuery& query, std::vector<MusicTrack>& t
         return false;
     }
     const cJSON* item = nullptr;
-    cJSON_ArrayForEach(item, root.get()) {
+    cJSON_ArrayForEach (item, root.get()) {
         auto title = cJSON_GetObjectItem(item, "title");
         auto artist = cJSON_GetObjectItem(item, "artist");
         auto link = cJSON_GetObjectItem(item, "url");

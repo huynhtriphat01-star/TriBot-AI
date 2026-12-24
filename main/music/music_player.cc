@@ -1,16 +1,16 @@
 #include "music_player.h"
 
-#include <cJSON.h>
 #include <esp_aac_dec.h>
 #include <esp_ae_rate_cvt.h>
 #include <esp_audio_simple_dec.h>
 #include <esp_audio_simple_dec_default.h>
-#include <esp_mp3_dec.h>
-#include <esp_opus_dec.h>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
+#include <esp_mp3_dec.h>
+#include <esp_opus_dec.h>
 #include <esp_random.h>
 #include <esp_timer.h>
+#include <cJSON.h>
 #include <freertos/idf_additions.h>
 #include <freertos/semphr.h>
 #include <freertos/stream_buffer.h>
@@ -37,7 +37,7 @@
 #define TAG "MusicPlayer"
 
 namespace {
-constexpr size_t kBufferBytes = 384 * 1024;   // ~10 s at 320 kbit/s, in PSRAM
+constexpr size_t kBufferBytes = 384 * 1024;      // ~10 s at 320 kbit/s, in PSRAM
 constexpr size_t kFirstBufferBytes = 20 * 1024;  // Enough to start with
 constexpr size_t kPrebufferBytes = 48 * 1024;    // After the stream ran dry
 constexpr int kMaxReconnects = 5;
@@ -92,8 +92,8 @@ void MusicPlayer::RegisterTools() {
     esp_aac_dec_register();
     esp_opus_dec_register();
     esp_audio_simple_dec_register_default();
-    xTaskCreatePinnedToCoreWithCaps([](void* arg) { static_cast<MusicPlayer*>(arg)->Run(); }, "music", 24 * 1024,
-                                    this, 4, &task_, 0, MALLOC_CAP_SPIRAM);
+    xTaskCreatePinnedToCoreWithCaps([](void* arg) { static_cast<MusicPlayer*>(arg)->Run(); },
+                                    "music", 24 * 1024, this, 4, &task_, 0, MALLOC_CAP_SPIRAM);
 
     std::string taste = user_store::Load("taste");
     if (taste.empty()) {
@@ -106,72 +106,96 @@ void MusicPlayer::RegisterTools() {
     taste_.Load(taste);
 
     auto& mcp = McpServer::GetInstance();
-    mcp.AddTool("self.music.play",
-                "Search online for a song and play the whole track on this device. This is the only way to play "
-                "music here; use it whenever the user asks for a song, an artist or a kind of music, in any "
-                "language (Vietnamese: mở nhạc, phát bài, nghe bài).\n"
-                "Args:\n"
-                "  `song`: Song title exactly as the user said it, with Vietnamese diacritics; correct an obvious "
-                "speech recognition error. Empty to play songs by the artist. Add words such as remix or cover only "
-                "if the user asked for them.\n"
-                "  `artist`: Artist name, empty if the user named none; never guess it. To mix (trộn) the stored songs "
-                "of several artists, give their names separated by commas and leave `song` empty.\n"
-                "  `newest`: true for the artist's latest song.\n"
-                "Return: `status` is one of\n"
-                "  `playing`: answer in one very short sentence; music starts after you finish speaking.\n"
-                "  `ambiguous`: ask which of `options` is meant, then call again with that artist.\n"
-                "  `not_available`: no free and licensed source streams it. Say so honestly in one sentence and "
-                "offer Vietnamese music radio (self.music.play_collection). If the title looks misheard, ask for it "
-                "again. Never start something else unasked and never pretend that it is playing.\n"
-                "  `searching`: say that you are still looking; music starts by itself if it is found.\n"
-                "  `unreachable`: the internet connection failed.",
-                PropertyList({Property("song", kPropertyTypeString, std::string()),
-                              Property("artist", kPropertyTypeString, std::string()),
-                              Property("newest", kPropertyTypeBoolean, false)}),
-                [this](const PropertyList& properties) -> ReturnValue {
-                    return Play({properties["song"].value<std::string>(), properties["artist"].value<std::string>(),
-                                 properties["newest"].value<bool>()});
-                });
-    mcp.AddTool("self.music.play_collection",
-                "Play music when the user names no song or artist.\n"
-                "Args:\n"
-                "  `kind`: `list` shows a numbered list of the stored songs to choose from (muốn nghe nhạc, có bài gì), `favorites` (bài tôi thích), `last` (bài lúc nãy), `yesterday` (bài hôm qua), `radio` "
-                "(live Vietnamese music radio VOV3: nhạc Việt, nhạc trẻ, mở đài), `trending` (international chart "
-                "of the week), `surprise` (tự chọn nhạc), or for an occasion that the user mentioned `focus`, "
-                "`sleep`, `workout`, `happy`, `sad` or `relax`. Do not guess the user's mood; ask.\n"
-                "Return: `playing` as for self.music.play, or `nothing_yet` when nothing has been learned so far.",
-                PropertyList({Property("kind", kPropertyTypeString)}),
-                [this](const PropertyList& properties) -> ReturnValue {
-                    return PlayCollection(properties["kind"].value<std::string>());
-                });
-    mcp.AddTool("self.music.rate",
-                "Remember that the user likes or dislikes the current song. Disliked songs are not chosen again.",
-                PropertyList({Property("like", kPropertyTypeBoolean)}),
-                [this](const PropertyList& properties) -> ReturnValue {
-                    return Json({{"status", Judge(properties["like"].value<bool>() ? 1 : -1) ? "saved" : "no_song"}});
-                });
-    mcp.AddTool("self.music.forget", "Erase the listening history and learned taste, only when the user asks for it.",
+    mcp.AddTool(
+        "self.music.play",
+        "Search online for a song and play the whole track on this device. This is the only way to "
+        "play "
+        "music here; use it whenever the user asks for a song, an artist or a kind of music, in "
+        "any "
+        "language (Vietnamese: mở nhạc, phát bài, nghe bài).\n"
+        "Args:\n"
+        "  `song`: Song title exactly as the user said it, with Vietnamese diacritics; correct an "
+        "obvious "
+        "speech recognition error. Empty to play songs by the artist. Add words such as remix or "
+        "cover only "
+        "if the user asked for them.\n"
+        "  `artist`: Artist name, empty if the user named none; never guess it. To mix (trộn) the "
+        "stored songs "
+        "of several artists, give their names separated by commas and leave `song` empty.\n"
+        "  `newest`: true for the artist's latest song.\n"
+        "Return: `status` is one of\n"
+        "  `playing`: answer in one very short sentence; music starts after you finish speaking.\n"
+        "  `ambiguous`: ask which of `options` is meant, then call again with that artist.\n"
+        "  `not_available`: no free and licensed source streams it. Say so honestly in one "
+        "sentence and "
+        "offer Vietnamese music radio (self.music.play_collection). If the title looks misheard, "
+        "ask for it "
+        "again. Never start something else unasked and never pretend that it is playing.\n"
+        "  `searching`: say that you are still looking; music starts by itself if it is found.\n"
+        "  `unreachable`: the internet connection failed.",
+        PropertyList({Property("song", kPropertyTypeString, std::string()),
+                      Property("artist", kPropertyTypeString, std::string()),
+                      Property("newest", kPropertyTypeBoolean, false)}),
+        [this](const PropertyList& properties) -> ReturnValue {
+            return Play({properties["song"].value<std::string>(),
+                         properties["artist"].value<std::string>(),
+                         properties["newest"].value<bool>()});
+        });
+    mcp.AddTool(
+        "self.music.play_collection",
+        "Play music when the user names no song or artist.\n"
+        "Args:\n"
+        "  `kind`: `list` shows a numbered list of the stored songs to choose from (muốn nghe "
+        "nhạc, có bài gì), `favorites` (bài tôi thích), `last` (bài lúc nãy), `yesterday` (bài hôm "
+        "qua), `radio` "
+        "(live Vietnamese music radio VOV3: nhạc Việt, nhạc trẻ, mở đài), `trending` "
+        "(international chart "
+        "of the week), `surprise` (tự chọn nhạc), or for an occasion that the user mentioned "
+        "`focus`, "
+        "`sleep`, `workout`, `happy`, `sad` or `relax`. Do not guess the user's mood; ask.\n"
+        "Return: `playing` as for self.music.play, or `nothing_yet` when nothing has been learned "
+        "so far.",
+        PropertyList({Property("kind", kPropertyTypeString)}),
+        [this](const PropertyList& properties) -> ReturnValue {
+            return PlayCollection(properties["kind"].value<std::string>());
+        });
+    mcp.AddTool(
+        "self.music.rate",
+        "Remember that the user likes or dislikes the current song. Disliked songs are not chosen "
+        "again.",
+        PropertyList({Property("like", kPropertyTypeBoolean)}),
+        [this](const PropertyList& properties) -> ReturnValue {
+            return Json({{"status",
+                          Judge(properties["like"].value<bool>() ? 1 : -1) ? "saved" : "no_song"}});
+        });
+    mcp.AddTool("self.music.forget",
+                "Erase the listening history and learned taste, only when the user asks for it.",
                 PropertyList(), [this](const PropertyList&) -> ReturnValue {
                     taste_.Clear();
                     SaveTaste();
                     return Json({{"status", "erased"}});
                 });
     // For the owner's own tools; the assistant in the cloud does not see it.
-    mcp.AddUserOnlyTool("self.music.export_history", "Get the listening history as tab-separated text.",
-                        PropertyList(), [this](const PropertyList&) -> ToolResult { return taste_.Save(); });
+    mcp.AddUserOnlyTool("self.music.export_history",
+                        "Get the listening history as tab-separated text.", PropertyList(),
+                        [this](const PropertyList&) -> ToolResult { return taste_.Save(); });
     mcp.AddTool("self.music.control",
-                "Control the music. Music is silent during a conversation and carries on by itself afterwards, so "
+                "Control the music. Music is silent during a conversation and carries on by itself "
+                "afterwards, so "
                 "call this for every such request.\n"
                 "Args:\n"
-                "  `action`: `pause` (tạm dừng), `resume` (tiếp tục), `stop` (dừng, tắt nhạc), `next` (bài tiếp "
+                "  `action`: `pause` (tạm dừng), `resume` (tiếp tục), `stop` (dừng, tắt nhạc), "
+                "`next` (bài tiếp "
                 "theo, chuyển bài) or `previous` (bài trước).",
                 PropertyList({Property("action", kPropertyTypeString)}),
                 [this](const PropertyList& properties) -> ReturnValue {
                     return Control(properties["action"].value<std::string>());
                 });
-    mcp.AddTool("self.music.get_status", "Get the current song and whether music is playing, paused or stopped.",
+    mcp.AddTool("self.music.get_status",
+                "Get the current song and whether music is playing, paused or stopped.",
                 PropertyList(), [this](const PropertyList&) -> ReturnValue { return Status(); });
-    mcp.AddUserOnlyTool("self.music.set_catalog_url", "Set the URL of the owner's own MP3 catalog (JSON).",
+    mcp.AddUserOnlyTool("self.music.set_catalog_url",
+                        "Set the URL of the owner's own MP3 catalog (JSON).",
                         PropertyList({Property("url", kPropertyTypeString)}),
                         [](const PropertyList& properties) -> ToolResult {
                             CatalogProvider::SetUrl(properties["url"].value<std::string>());
@@ -228,7 +252,8 @@ std::string MusicPlayer::RunSearch(const MusicQuery& query, const std::string& k
     auto* holder = new std::shared_ptr<Search>(search);
     searching_++;
     Board::GetInstance().SetPowerSaveLevel(PowerSaveLevel::PERFORMANCE);
-    if (xTaskCreateWithCaps(SearchTask, "music_find", 10 * 1024, holder, 4, nullptr, MALLOC_CAP_SPIRAM) != pdPASS) {
+    if (xTaskCreateWithCaps(SearchTask, "music_find", 10 * 1024, holder, 4, nullptr,
+                            MALLOC_CAP_SPIRAM) != pdPASS) {
         delete holder;
         searching_--;
         return Json({{"status", "unreachable"}});
@@ -243,7 +268,9 @@ std::string MusicPlayer::RunSearch(const MusicQuery& query, const std::string& k
     if (!search->tracks.empty()) {
         const MusicTrack first = search->tracks.front();
         Start(std::move(search->tracks), EndChat::kAfterReply, search->asked_ms);
-        return Json({{"status", "playing"}, {"title", first.title}, {"artist", first.artist},
+        return Json({{"status", "playing"},
+                     {"title", first.title},
+                     {"artist", first.artist},
                      {"source", search->source}});
     }
     CJsonUniquePtr root(cJSON_CreateObject());
@@ -266,10 +293,12 @@ void MusicPlayer::SearchTask(void* arg) {
             } else if (search->kind.empty()) {
                 self.SearchSong(*search);
             } else {
-                const bool reached = search->kind == "trending" ? AudiusTrending(search->tracks)
-                                                                : self.moods_.Find(search->kind, search->tracks);
-                std::erase_if(search->tracks,
-                              [&](const MusicTrack& track) { return search->taste.IsDisliked(track); });
+                const bool reached = search->kind == "trending"
+                                         ? AudiusTrending(search->tracks)
+                                         : self.moods_.Find(search->kind, search->tracks);
+                std::erase_if(search->tracks, [&](const MusicTrack& track) {
+                    return search->taste.IsDisliked(track);
+                });
                 search->source = search->kind;
                 search->answer = {{"status", reached ? "nothing_yet" : "unreachable"}};
             }
@@ -277,14 +306,16 @@ void MusicPlayer::SearchTask(void* arg) {
         self.searching_--;
         if (search->tracks.empty()) {
             Application::GetInstance().Schedule([&self]() {
-                if (!self.IsBusy() && Application::GetInstance().GetDeviceState() == kDeviceStateIdle) {
+                if (!self.IsBusy() &&
+                    Application::GetInstance().GetDeviceState() == kDeviceStateIdle) {
                     Board::GetInstance().SetPowerSaveLevel(PowerSaveLevel::LOW_POWER);
                 }
             });
         }
         xSemaphoreGive(search->done);
         // Whoever takes the semaphore first delivers the result.
-        if (search->late && xSemaphoreTake(search->done, 0) == pdTRUE && search->id == self.search_id_) {
+        if (search->late && xSemaphoreTake(search->done, 0) == pdTRUE &&
+            search->id == self.search_id_) {
             Application::GetInstance().Schedule([&self, search]() {
                 if (search->id != self.search_id_) {
                     return;
@@ -292,7 +323,8 @@ void MusicPlayer::SearchTask(void* arg) {
                 if (!search->tracks.empty()) {
                     self.Start(std::move(search->tracks), EndChat::kAfterReply, search->asked_ms);
                 } else {
-                    Board::GetInstance().GetDisplay()->ShowNotification("Không tìm được nguồn phát", 5000);
+                    Board::GetInstance().GetDisplay()->ShowNotification("Không tìm được nguồn phát",
+                                                                        5000);
                 }
             });
         }
@@ -334,12 +366,14 @@ void MusicPlayer::SearchSong(Search& search) {
                 }
             }
             std::erase_if(tracks, [&](const MusicTrack& track) {
-                const bool credited = std::any_of(credits.begin(), credits.end(), [&](const std::string& credit) {
-                    return music::CreditNames(credit, track.artist);
-                });
-                return !track.trusted && !credited && std::none_of(known.begin(), known.end(), [&](const MusicTrack& real) {
-                    return music::SameArtist(real.artist, track.artist);
-                });
+                const bool credited =
+                    std::any_of(credits.begin(), credits.end(), [&](const std::string& credit) {
+                        return music::CreditNames(credit, track.artist);
+                    });
+                return !track.trusted && !credited &&
+                       std::none_of(known.begin(), known.end(), [&](const MusicTrack& real) {
+                           return music::SameArtist(real.artist, track.artist);
+                       });
             });
         }
         if (tracks.empty()) {
@@ -354,7 +388,8 @@ void MusicPlayer::SearchSong(Search& search) {
             const int first_liking = search.taste.ArtistScore(tracks.front().artist);
             const int other_liking = search.taste.ArtistScore(other->artist);
             if (std::abs(first_liking - other_liking) < 20) {
-                search.answer = {{"status", "ambiguous"}, {"title", tracks.front().title},
+                search.answer = {{"status", "ambiguous"},
+                                 {"title", tracks.front().title},
                                  {"options", tracks.front().artist + "; " + other->artist}};
                 return;
             }
@@ -497,7 +532,8 @@ void MusicPlayer::ShowMenuPage() {
     if (menu_timer_ == nullptr) {
         esp_timer_create_args_t args = {};
         args.callback = [](void* self) {
-            Application::GetInstance().Schedule([self]() { static_cast<MusicPlayer*>(self)->CloseMenu(); });
+            Application::GetInstance().Schedule(
+                [self]() { static_cast<MusicPlayer*>(self)->CloseMenu(); });
         };
         args.arg = this;
         args.name = "music_menu";
@@ -523,7 +559,8 @@ bool MusicPlayer::ChooseMarkedInMenu() {
     if (!menu_open_) {
         return false;
     }
-    if (const auto choice = menu_->ChooseMarked(); choice.kind == music::Menu::Choice::Kind::kPlay) {
+    if (const auto choice = menu_->ChooseMarked();
+        choice.kind == music::Menu::Choice::Kind::kPlay) {
         PlayChoice(choice, EndChat::kNow);
     }
     return true;
@@ -546,9 +583,11 @@ std::string MusicPlayer::DescribeMenu() {
     for (const auto& item : menu_->items()) {
         options += (options.empty() ? "" : "; ") + item.label;
     }
-    return Json({{"status", menu_open_ ? "list_shown" : "stored"},
-                 {"options", options},
-                 {"instruction", "Ask in one very short sentence which one to play. Do not read the list aloud."}});
+    return Json(
+        {{"status", menu_open_ ? "list_shown" : "stored"},
+         {"options", options},
+         {"instruction",
+          "Ask in one very short sentence which one to play. Do not read the list aloud."}});
 }
 
 void MusicPlayer::PlayChoice(const music::Menu::Choice& choice, EndChat end) {
@@ -688,7 +727,8 @@ void MusicPlayer::OnUserSpeech(const std::string& text) {
     }
     if (!tracks.empty()) {
         search_id_++;
-        ESP_LOGI(TAG, "Request understood: %s, %u tracks", collection != nullptr ? collection : intent.artist.c_str(),
+        ESP_LOGI(TAG, "Request understood: %s, %u tracks",
+                 collection != nullptr ? collection : intent.artist.c_str(),
                  static_cast<unsigned>(tracks.size()));
         Start(std::move(tracks), EndChat::kNow);
         return;
@@ -798,7 +838,8 @@ bool MusicPlayer::MayPlay() {
         ending_ = EndChat::kNo;
         return true;
     }
-    if (ending_ == EndChat::kNo || (state != kDeviceStateSpeaking && state != kDeviceStateListening)) {
+    if (ending_ == EndChat::kNo ||
+        (state != kDeviceStateSpeaking && state != kDeviceStateListening)) {
         return false;
     }
 
@@ -839,7 +880,9 @@ void MusicPlayer::Run() {
         skipped_ = false;
         const bool completed = PlayTrack(track, generation);
         const int heard = completed ? 100
-                          : track.duration_s > 0 ? static_cast<int>(heard_ms_ / 10 / track.duration_s) : 50;
+                          : track.duration_s > 0
+                              ? static_cast<int>(heard_ms_ / 10 / track.duration_s)
+                              : 50;
         // Stopping early says nothing about the song; skipping it does.
         if (!track.live && heard_ms_ > 0 && (heard >= 20 || skipped_)) {
             Application::GetInstance().Schedule([this, track, heard]() {
@@ -867,7 +910,8 @@ void MusicPlayer::Run() {
 
 void MusicPlayer::DownloadTask(void* arg) {
     {
-        std::unique_ptr<std::shared_ptr<Download>> holder(static_cast<std::shared_ptr<Download>*>(arg));
+        std::unique_ptr<std::shared_ptr<Download>> holder(
+            static_cast<std::shared_ptr<Download>*>(arg));
         auto download = *holder;
         if (download->live) {
             DownloadStation(*download);
@@ -883,7 +927,8 @@ void MusicPlayer::DownloadFile(Download& download) {
     std::vector<char> chunk(4096);
     size_t offset = 0;
     int reconnects = 0;
-    for (size_t sent = 0; download.data != nullptr && sent < download.size && !download.cancelled;) {
+    for (size_t sent = 0;
+         download.data != nullptr && sent < download.size && !download.cancelled;) {
         const size_t count = std::min(chunk.size(), download.size - sent);
         sent += xStreamBufferSend(download.buffer, download.data + sent, count, pdMS_TO_TICKS(200));
     }
@@ -906,7 +951,8 @@ void MusicPlayer::DownloadFile(Download& download) {
                 break;
             }
             for (size_t sent = 0; sent < static_cast<size_t>(*size) && !download.cancelled;) {
-                sent += xStreamBufferSend(download.buffer, chunk.data() + sent, *size - sent, pdMS_TO_TICKS(200));
+                sent += xStreamBufferSend(download.buffer, chunk.data() + sent, *size - sent,
+                                          pdMS_TO_TICKS(200));
             }
             received += *size;
             offset += *size;
@@ -964,7 +1010,8 @@ void MusicPlayer::DownloadStation(Download& download) {
                     break;
                 }
                 for (size_t sent = 0; sent < static_cast<size_t>(*size) && !download.cancelled;) {
-                    sent += xStreamBufferSend(download.buffer, chunk.data() + sent, *size - sent, pdMS_TO_TICKS(200));
+                    sent += xStreamBufferSend(download.buffer, chunk.data() + sent, *size - sent,
+                                              pdMS_TO_TICKS(200));
                 }
             }
             if (whole) {
@@ -999,7 +1046,8 @@ bool MusicPlayer::PlayTrack(const MusicTrack& track, uint32_t generation) {
         return false;
     }
     auto* holder = new std::shared_ptr<Download>(download);
-    if (xTaskCreateWithCaps(DownloadTask, "music_http", 10 * 1024, holder, 3, nullptr, MALLOC_CAP_SPIRAM) != pdPASS) {
+    if (xTaskCreateWithCaps(DownloadTask, "music_http", 10 * 1024, holder, 3, nullptr,
+                            MALLOC_CAP_SPIRAM) != pdPASS) {
         delete holder;
         return false;
     }
@@ -1052,7 +1100,8 @@ bool MusicPlayer::PlayTrack(const MusicTrack& track, uint32_t generation) {
             });
         }
 
-        const size_t size = xStreamBufferReceive(download->buffer, input.data(), input.size(), pdMS_TO_TICKS(100));
+        const size_t size =
+            xStreamBufferReceive(download->buffer, input.data(), input.size(), pdMS_TO_TICKS(100));
         if (size == 0) {
             if (download->finished && xStreamBufferIsEmpty(download->buffer)) {
                 ok = !download->failed;
@@ -1103,7 +1152,8 @@ bool MusicPlayer::PlayTrack(const MusicTrack& track, uint32_t generation) {
             const size_t frames = frame.decoded_size / sizeof(int16_t) / info.channel;
             mono.resize(frames);
             for (size_t i = 0; i < frames; i++) {
-                mono[i] = info.channel == 1 ? samples[i] : (samples[2 * i] + samples[2 * i + 1]) / 2;
+                mono[i] =
+                    info.channel == 1 ? samples[i] : (samples[2 * i] + samples[2 * i + 1]) / 2;
             }
 
             if (resampler_rate != info.sample_rate) {
@@ -1122,14 +1172,16 @@ bool MusicPlayer::PlayTrack(const MusicTrack& track, uint32_t generation) {
                     cvt.perf_type = ESP_AE_RATE_CVT_PERF_TYPE_SPEED;
                     esp_ae_rate_cvt_open(&cvt, &resampler);
                 }
-                ESP_LOGI(TAG, "%lu Hz, %u ch, %lu bit/s", info.sample_rate, info.channel, info.bitrate);
+                ESP_LOGI(TAG, "%lu Hz, %u ch, %lu bit/s", info.sample_rate, info.channel,
+                         info.bitrate);
             }
             if (resampler != nullptr) {
                 uint32_t count = 0;
                 esp_ae_rate_cvt_get_max_out_sample_num(resampler, frames, &count);
                 const size_t old_size = pending.size();
                 pending.resize(old_size + count);
-                esp_ae_rate_cvt_process(resampler, mono.data(), frames, pending.data() + old_size, &count);
+                esp_ae_rate_cvt_process(resampler, mono.data(), frames, pending.data() + old_size,
+                                        &count);
                 pending.resize(old_size + count);
             } else {
                 pending.insert(pending.end(), mono.begin(), mono.end());

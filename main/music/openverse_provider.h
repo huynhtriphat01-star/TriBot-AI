@@ -10,8 +10,8 @@
 // allows only ten searches a day. Results are therefore kept until the next restart.
 class OpenverseMoods {
 public:
-    // `mood` is focus, sleep, workout, happy, sad or relax. Returns false for any other word or when
-    // the service cannot be reached.
+    // `mood` is focus, sleep, workout, happy, sad or relax. Returns false for any other word or
+    // when the service cannot be reached.
     bool Find(const std::string& mood, std::vector<MusicTrack>& tracks);
 
 private:

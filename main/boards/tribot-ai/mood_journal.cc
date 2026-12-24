@@ -8,7 +8,8 @@ namespace {
 constexpr size_t kMaxNote = 120;
 
 std::string Clean(std::string text) {
-    std::replace_if(text.begin(), text.end(), [](char c) { return c == '\t' || c == '\n' || c == '\r'; }, ' ');
+    std::replace_if(
+        text.begin(), text.end(), [](char c) { return c == '\t' || c == '\n' || c == '\r'; }, ' ');
     size_t limit = kMaxNote;
     if (text.size() > limit) {
         while (limit > 0 && (static_cast<unsigned char>(text[limit]) & 0xC0) == 0x80) {
@@ -40,7 +41,8 @@ int MoodJournal::Add(int mood, const std::string& note, int64_t now) {
 }
 
 bool MoodJournal::Edit(int id, int mood, const std::string& note) {
-    const auto it = std::find_if(entries_.begin(), entries_.end(), [id](const Entry& e) { return e.id == id; });
+    const auto it =
+        std::find_if(entries_.begin(), entries_.end(), [id](const Entry& e) { return e.id == id; });
     if (it == entries_.end() || mood < 1 || mood > 5) {
         return false;
     }
@@ -56,7 +58,8 @@ bool MoodJournal::Remove(int id) {
 std::string MoodJournal::Save() const {
     std::string text = allowed_ ? "allowed\n" : "";
     for (const auto& e : entries_) {
-        text += std::to_string(e.id) + '\t' + std::to_string(e.time) + '\t' + std::to_string(e.mood) + '\t' + e.note + '\n';
+        text += std::to_string(e.id) + '\t' + std::to_string(e.time) + '\t' +
+                std::to_string(e.mood) + '\t' + e.note + '\n';
     }
     return text;
 }
@@ -74,7 +77,8 @@ void MoodJournal::Load(const std::string& text) {
         if (c == std::string::npos) {
             continue;
         }
-        Entry e{std::atoi(line.c_str()), std::atoll(line.c_str() + a + 1), std::atoi(line.c_str() + b + 1), line.substr(c + 1)};
+        Entry e{std::atoi(line.c_str()), std::atoll(line.c_str() + a + 1),
+                std::atoi(line.c_str() + b + 1), line.substr(c + 1)};
         if (e.id > 0 && e.mood >= 1 && e.mood <= 5 && entries_.size() < kMaxEntries) {
             next_id_ = std::max(next_id_, e.id + 1);
             entries_.push_back(std::move(e));

@@ -19,11 +19,11 @@ public:
         State state = State::kIdle;
         const char* emotion = "neutral";  // From the assistant, or the name of a status icon
         bool emotion_is_fresh = false;
-        bool resting = false;             // Left alone for a while
+        bool resting = false;  // Left alone for a while
         const char* resting_as = "sleepy";
         bool music = false;
         int beats_per_minute = 0;
-        bool tender = false;              // The user spoke of something hard
+        bool tender = false;  // The user spoke of something hard
         Humour humour = Humour::kLight;
     };
 

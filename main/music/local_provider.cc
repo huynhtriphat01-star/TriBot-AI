@@ -1,7 +1,7 @@
 #include "local_provider.h"
 
-#include <cJSON.h>
 #include <esp_log.h>
+#include <cJSON.h>
 #include <algorithm>
 #include <cstring>
 
@@ -13,13 +13,15 @@
 LocalProvider::LocalProvider() {
     static constexpr char kMagic[] = "TRISONG1";
     static constexpr size_t kHeader = 12;
-    auto partition = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, "songs");
+    auto partition =
+        esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, "songs");
     if (partition == nullptr) {
         return;
     }
     // Mapped, because the player's stack is in PSRAM and may not call the flash driver.
     const void* mapped = nullptr;
-    if (esp_partition_mmap(partition, 0, partition->size, ESP_PARTITION_MMAP_DATA, &mapped, &mapping_) != ESP_OK) {
+    if (esp_partition_mmap(partition, 0, partition->size, ESP_PARTITION_MMAP_DATA, &mapped,
+                           &mapping_) != ESP_OK) {
         ESP_LOGE(TAG, "Failed to map the songs partition");
         return;
     }
@@ -30,15 +32,16 @@ LocalProvider::LocalProvider() {
         ESP_LOGI(TAG, "No songs stored");
         return;
     }
-    CJsonUniquePtr root(cJSON_ParseWithLength(reinterpret_cast<const char*>(base) + kHeader, index_size));
+    CJsonUniquePtr root(
+        cJSON_ParseWithLength(reinterpret_cast<const char*>(base) + kHeader, index_size));
     const cJSON* item = nullptr;
-    cJSON_ArrayForEach(item, root.get()) {
+    cJSON_ArrayForEach (item, root.get()) {
         auto title = cJSON_GetObjectItem(item, "title");
         auto artist = cJSON_GetObjectItem(item, "artist");
         auto offset = cJSON_GetObjectItem(item, "offset");
         auto size = cJSON_GetObjectItem(item, "size");
-        if (!cJSON_IsString(title) || !cJSON_IsString(artist) || !cJSON_IsNumber(offset) || !cJSON_IsNumber(size) ||
-            offset->valuedouble < 0 || size->valuedouble <= 0 ||
+        if (!cJSON_IsString(title) || !cJSON_IsString(artist) || !cJSON_IsNumber(offset) ||
+            !cJSON_IsNumber(size) || offset->valuedouble < 0 || size->valuedouble <= 0 ||
             offset->valuedouble + size->valuedouble > partition->size) {
             ESP_LOGW(TAG, "Skipping an invalid entry");
             continue;
@@ -82,8 +85,10 @@ void LocalProvider::FindMentioned(const std::string& speech, std::vector<MusicTr
         const int position = music::FindRequest(speech, song.title);
         if (position >= 0) {
             tracks.push_back(song);
-            // In the order they were named. The longer title wins: "Kẻ Say Tình 2" also holds "Kẻ Say Tình".
-            tracks.back().score = (1000 - position) * 256 + static_cast<int>(std::min<size_t>(song.title.size(), 255));
+            // In the order they were named. The longer title wins: "Kẻ Say Tình 2" also holds "Kẻ
+            // Say Tình".
+            tracks.back().score = (1000 - position) * 256 +
+                                  static_cast<int>(std::min<size_t>(song.title.size(), 255));
         }
     }
     std::stable_sort(tracks.begin(), tracks.end(),

@@ -5,7 +5,7 @@ Problems and ideas are welcome as GitHub issues, in Vietnamese or English. Probl
 Before a pull request:
 
 1. Run `sh scripts/tests/run_tribot_tests.sh` and build the firmware.
-2. Format the C++ files you touched with the repository's `.clang-format`.
+2. Format the C++ files you touched with the repository's `.clang-format` (clang-format 23). GitHub checks TriBot's own files.
 3. Say what you tested on a real board and what you did not.
 
 Rules of this project:

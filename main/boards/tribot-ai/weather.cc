@@ -8,15 +8,24 @@
 
 namespace {
 const char* Describe(int code) {
-    if (code == 0) return "trời quang";
-    if (code <= 2) return "có mây rải rác";
-    if (code == 3) return "nhiều mây";
-    if (code <= 48) return "sương mù";
-    if (code <= 57) return "mưa phùn";
-    if (code <= 67) return "có mưa";
-    if (code <= 77) return "có tuyết";
-    if (code <= 82) return "mưa rào";
-    if (code <= 86) return "mưa tuyết";
+    if (code == 0)
+        return "trời quang";
+    if (code <= 2)
+        return "có mây rải rác";
+    if (code == 3)
+        return "nhiều mây";
+    if (code <= 48)
+        return "sương mù";
+    if (code <= 57)
+        return "mưa phùn";
+    if (code <= 67)
+        return "có mưa";
+    if (code <= 77)
+        return "có tuyết";
+    if (code <= 82)
+        return "mưa rào";
+    if (code <= 86)
+        return "mưa tuyết";
     return "có dông";
 }
 
@@ -51,8 +60,9 @@ std::string GetWeather(const std::string& city) {
             return Status("ask_user_for_city");
         }
     } else {
-        auto found = Fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=vi&name=" +
-                           music::UrlEncode(city));
+        auto found =
+            Fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=vi&name=" +
+                  music::UrlEncode(city));
         if (!found) {
             return Status("unreachable");
         }
@@ -66,10 +76,11 @@ std::string GetWeather(const std::string& city) {
                 "&longitude=" + std::to_string(Number(first, "longitude"));
     }
 
-    auto forecast = Fetch("https://api.open-meteo.com/v1/forecast?" + place +
-                          "&current=temperature_2m,relative_humidity_2m,weather_code"
-                          "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-                          "&timezone=auto&forecast_days=2");
+    auto forecast = Fetch(
+        "https://api.open-meteo.com/v1/forecast?" + place +
+        "&current=temperature_2m,relative_humidity_2m,weather_code"
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+        "&timezone=auto&forecast_days=2");
     const cJSON* now = cJSON_GetObjectItem(forecast.get(), "current");
     const cJSON* daily = cJSON_GetObjectItem(forecast.get(), "daily");
     if (!cJSON_IsObject(now) || !cJSON_IsObject(daily)) {
@@ -84,15 +95,21 @@ std::string GetWeather(const std::string& city) {
     CJsonUniquePtr root(cJSON_CreateObject());
     cJSON_AddStringToObject(root.get(), "city", name.c_str());
     cJSON* current = cJSON_AddObjectToObject(root.get(), "now");
-    cJSON_AddNumberToObject(current, "celsius", static_cast<int>(Number(now, "temperature_2m") + 0.5));
+    cJSON_AddNumberToObject(current, "celsius",
+                            static_cast<int>(Number(now, "temperature_2m") + 0.5));
     cJSON_AddNumberToObject(current, "humidity_percent", Number(now, "relative_humidity_2m"));
-    cJSON_AddStringToObject(current, "sky", Describe(static_cast<int>(Number(now, "weather_code"))));
+    cJSON_AddStringToObject(current, "sky",
+                            Describe(static_cast<int>(Number(now, "weather_code"))));
     for (int day = 0; day < 2; day++) {
         cJSON* item = cJSON_AddObjectToObject(root.get(), day == 0 ? "today" : "tomorrow");
-        cJSON_AddNumberToObject(item, "max", static_cast<int>(Number(daily, "temperature_2m_max", day) + 0.5));
-        cJSON_AddNumberToObject(item, "min", static_cast<int>(Number(daily, "temperature_2m_min", day) + 0.5));
-        cJSON_AddNumberToObject(item, "rain_chance_percent", Number(daily, "precipitation_probability_max", day));
-        cJSON_AddStringToObject(item, "sky", Describe(static_cast<int>(Number(daily, "weather_code", day))));
+        cJSON_AddNumberToObject(item, "max",
+                                static_cast<int>(Number(daily, "temperature_2m_max", day) + 0.5));
+        cJSON_AddNumberToObject(item, "min",
+                                static_cast<int>(Number(daily, "temperature_2m_min", day) + 0.5));
+        cJSON_AddNumberToObject(item, "rain_chance_percent",
+                                Number(daily, "precipitation_probability_max", day));
+        cJSON_AddStringToObject(item, "sky",
+                                Describe(static_cast<int>(Number(daily, "weather_code", day))));
     }
     CJsonStringUniquePtr text(cJSON_PrintUnformatted(root.get()));
     return text ? text.get() : Status("error");

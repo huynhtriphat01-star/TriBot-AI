@@ -10,7 +10,16 @@
 // and must outlive the pack. They are checked once, in Load(): a pack may come from anybody.
 class MascotPack {
 public:
-    enum class Role : uint8_t { kBody, kEyes, kMouth, kArmLeft, kArmRight, kProp, kShadow, kFrames };
+    enum class Role : uint8_t {
+        kBody,
+        kEyes,
+        kMouth,
+        kArmLeft,
+        kArmRight,
+        kProp,
+        kShadow,
+        kFrames
+    };
     static constexpr uint16_t kNone = 0xFFFF;
 
     struct Sprite {

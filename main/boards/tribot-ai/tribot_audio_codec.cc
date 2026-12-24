@@ -1,5 +1,5 @@
-#include "config.h"
 #include "tribot_audio_codec.h"
+#include "config.h"
 
 #include <esp_timer.h>
 #include <algorithm>
@@ -22,19 +22,22 @@ float TriBotAudioCodec::HighPass::Process(float x) {
     return y;
 }
 
-TriBotAudioCodec::TriBotAudioCodec(int input_sample_rate, int output_sample_rate, gpio_num_t spk_bclk,
-                                   gpio_num_t spk_ws, gpio_num_t spk_dout, gpio_num_t mic_sck, gpio_num_t mic_ws,
-                                   gpio_num_t mic_din)
-    : NoAudioCodecSimplex(input_sample_rate, output_sample_rate, spk_bclk, spk_ws, spk_dout, mic_sck, mic_ws, mic_din) {
-    static_assert(AUDIO_INPUT_SAMPLE_RATE == EchoReference::kMicRate && AUDIO_OUTPUT_SAMPLE_RATE == EchoReference::kPlayRate);
+TriBotAudioCodec::TriBotAudioCodec(int input_sample_rate, int output_sample_rate,
+                                   gpio_num_t spk_bclk, gpio_num_t spk_ws, gpio_num_t spk_dout,
+                                   gpio_num_t mic_sck, gpio_num_t mic_ws, gpio_num_t mic_din)
+    : NoAudioCodecSimplex(input_sample_rate, output_sample_rate, spk_bclk, spk_ws, spk_dout,
+                          mic_sck, mic_ws, mic_din) {
+    static_assert(AUDIO_INPUT_SAMPLE_RATE == EchoReference::kMicRate &&
+                  AUDIO_OUTPUT_SAMPLE_RATE == EchoReference::kPlayRate);
     input_reference_ = true;
     input_channels_ = 2;
 
     i2s_event_callbacks_t played = {};
     played.on_sent = [](i2s_chan_handle_t, i2s_event_data_t* event, void* self) {
         // The driver clears the buffer only after this call.
-        static_cast<TriBotAudioCodec*>(self)->reference_.OnPlayed(static_cast<const int32_t*>(event->dma_buf),
-                                                                 event->size / sizeof(int32_t), esp_timer_get_time());
+        static_cast<TriBotAudioCodec*>(self)->reference_.OnPlayed(
+            static_cast<const int32_t*>(event->dma_buf), event->size / sizeof(int32_t),
+            esp_timer_get_time());
         return false;
     };
     ESP_ERROR_CHECK(i2s_channel_register_event_callback(tx_handle_, &played, this));
@@ -62,7 +65,8 @@ int TriBotAudioCodec::Read(int16_t* dest, int samples) {
     int frames = samples / 2;
     raw_.resize(frames);
     size_t bytes_read = 0;
-    if (i2s_channel_read(rx_handle_, raw_.data(), frames * sizeof(int32_t), &bytes_read, 200) != ESP_OK) {
+    if (i2s_channel_read(rx_handle_, raw_.data(), frames * sizeof(int32_t), &bytes_read, 200) !=
+        ESP_OK) {
         return 0;
     }
     frames = bytes_read / sizeof(int32_t);

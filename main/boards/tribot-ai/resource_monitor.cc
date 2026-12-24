@@ -1,7 +1,7 @@
 #include "resource_monitor.h"
 
-#include <cJSON.h>
 #include <esp_heap_caps.h>
+#include <cJSON.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <algorithm>
@@ -45,10 +45,12 @@ std::string DescribeResources() {
             busy.emplace_back(used, &task);
         }
     }
-    std::sort(busy.begin(), busy.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::sort(busy.begin(), busy.end(),
+              [](const auto& a, const auto& b) { return a.first > b.first; });
     cJSON* top = cJSON_AddObjectToObject(root.get(), "tasks_percent");
     for (size_t i = 0; i < busy.size() && i < 8; i++) {
-        cJSON_AddNumberToObject(top, busy[i].second->pcTaskName, static_cast<int>(1000.0 * busy[i].first / elapsed) / 10.0);
+        cJSON_AddNumberToObject(top, busy[i].second->pcTaskName,
+                                static_cast<int>(1000.0 * busy[i].first / elapsed) / 10.0);
     }
     cJSON* stacks = cJSON_AddObjectToObject(root.get(), "stack_bytes_never_used");
     for (const auto& task : tasks) {

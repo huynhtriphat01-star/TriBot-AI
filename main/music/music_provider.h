@@ -9,18 +9,18 @@
 struct MusicTrack {
     std::string title;
     std::string artist;
-    std::string url;  // Must answer with a full-length MP3, redirects allowed
+    std::string url;                // Must answer with a full-length MP3, redirects allowed
     const uint8_t* data = nullptr;  // Or the MP3 itself, valid for the life of the program
     size_t size = 0;
     int duration_s = 0;
-    int score = 0;  // Higher is a better match
+    int score = 0;         // Higher is a better match
     bool trusted = false;  // The source vouches that this account is the artist
-    bool live = false;  // A radio station: `url` is an HLS playlist of AAC segments
+    bool live = false;     // A radio station: `url` is an HLS playlist of AAC segments
 };
 
 struct MusicQuery {
     std::string song;
-    std::string artist;  // Empty when the user named none
+    std::string artist;   // Empty when the user named none
     bool newest = false;  // The latest release first
 };
 

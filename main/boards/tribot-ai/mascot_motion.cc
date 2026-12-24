@@ -39,12 +39,9 @@ constexpr Key kKeysBounce[] = {
     {0.8f, {0, -3, 1.07f, 0, 12, 12, -2}},
 };
 constexpr Key kKeysHop[] = {
-    {0.0f, {0, 0, 1, 0, 0, 0, 0}},
-    {0.12f, {0, 0, 0.82f, 0, -10, -10, 1}},
-    {0.35f, {0, -14, 1.1f, 0, 35, 35, -7}},
-    {0.58f, {0, 0, 0.84f, 0, 0, 0, 1}},
-    {0.72f, {0, 0, 1.05f, 0, 0, 0, 0}},
-    {0.85f, {0, 0, 1, 0, 0, 0, 0}},
+    {0.0f, {0, 0, 1, 0, 0, 0, 0}},          {0.12f, {0, 0, 0.82f, 0, -10, -10, 1}},
+    {0.35f, {0, -14, 1.1f, 0, 35, 35, -7}}, {0.58f, {0, 0, 0.84f, 0, 0, 0, 1}},
+    {0.72f, {0, 0, 1.05f, 0, 0, 0, 0}},     {0.85f, {0, 0, 1, 0, 0, 0, 0}},
 };
 constexpr Key kKeysSway[] = {
     {0.0f, {0, 0, 1, -5, 8, -4, -1}},
@@ -57,19 +54,14 @@ constexpr Key kKeysRock[] = {
     {0.75f, {0, -3, 1.03f, 0, 10, 10, -3}},
 };
 constexpr Key kKeysNod[] = {
-    {0.0f, {0, 0, 1, 0, 0, 0, 0}},
-    {0.2f, {0, 1, 0.92f, 2, 0, 0, 1}},
-    {0.4f, {0, 0, 1.02f, 0, 0, 0, 0}},
-    {0.6f, {0, 1, 0.93f, 2, 0, 0, 1}},
+    {0.0f, {0, 0, 1, 0, 0, 0, 0}},     {0.2f, {0, 1, 0.92f, 2, 0, 0, 1}},
+    {0.4f, {0, 0, 1.02f, 0, 0, 0, 0}}, {0.6f, {0, 1, 0.93f, 2, 0, 0, 1}},
     {0.8f, {0, 0, 1, 0, 0, 0, 0}},
 };
 constexpr Key kKeysShake[] = {
-    {0.0f, {0, 0, 1, 0, 0, 0, 0}},
-    {0.15f, {-4, 0, 1, -4, 0, 0, 0}},
-    {0.35f, {4, 0, 1, 4, 0, 0, 0}},
-    {0.55f, {-3, 0, 1, -3, 0, 0, 0}},
-    {0.75f, {2, 0, 1, 2, 0, 0, 0}},
-    {0.9f, {0, 0, 1, 0, 0, 0, 0}},
+    {0.0f, {0, 0, 1, 0, 0, 0, 0}},  {0.15f, {-4, 0, 1, -4, 0, 0, 0}},
+    {0.35f, {4, 0, 1, 4, 0, 0, 0}}, {0.55f, {-3, 0, 1, -3, 0, 0, 0}},
+    {0.75f, {2, 0, 1, 2, 0, 0, 0}}, {0.9f, {0, 0, 1, 0, 0, 0, 0}},
 };
 constexpr Key kKeysWiggle[] = {
     {0.0f, {-2, 0, 1, -6, 15, -10, 0}},
@@ -84,10 +76,8 @@ constexpr Key kKeysTremble[] = {
     {0.75f, {1, 0, 0.96f, 0, 4, 4, 0}},
 };
 constexpr Key kKeysSquash[] = {
-    {0.0f, {0, 0, 1, 0, 0, 0, 0}},
-    {0.3f, {0, 0, 0.78f, 0, 25, 25, 3}},
-    {0.5f, {0, 0, 1.1f, 0, -5, -5, -3}},
-    {0.65f, {0, 0, 0.95f, 0, 0, 0, 0}},
+    {0.0f, {0, 0, 1, 0, 0, 0, 0}},       {0.3f, {0, 0, 0.78f, 0, 25, 25, 3}},
+    {0.5f, {0, 0, 1.1f, 0, -5, -5, -3}}, {0.65f, {0, 0, 0.95f, 0, 0, 0, 0}},
     {0.8f, {0, 0, 1, 0, 0, 0, 0}},
 };
 constexpr Key kKeysStretch[] = {
@@ -143,10 +133,8 @@ constexpr Key kKeysWake[] = {
     {0.85f, {0, 0, 0.97f, 0, 10, 10, 0}},
 };
 constexpr Key kKeysPop[] = {
-    {0.0f, {0, 0, 0.8f, 0, 0, 0, 2}},
-    {0.15f, {0, -6, 1.16f, 0, 30, 30, -6}},
-    {0.35f, {0, 0, 0.94f, 0, 8, 8, 0}},
-    {0.5f, {0, 0, 1.02f, 0, 8, 8, -1}},
+    {0.0f, {0, 0, 0.8f, 0, 0, 0, 2}},   {0.15f, {0, -6, 1.16f, 0, 30, 30, -6}},
+    {0.35f, {0, 0, 0.94f, 0, 8, 8, 0}}, {0.5f, {0, 0, 1.02f, 0, 8, 8, -1}},
     {0.7f, {0, 0, 1, 0, 8, 8, 0}},
 };
 constexpr Key kKeysDroop[] = {
@@ -171,43 +159,19 @@ constexpr Key kKeysStep[] = {
     {0.75f, {4, -5, 1.05f, 0, 10, 10, -3}},
 };
 constexpr Key kKeysJig[] = {
-    {0.0f, {-6, 0, 0.92f, -8, 50, 0, 0}},
-    {0.17f, {-2, -8, 1.08f, 0, 20, 20, -4}},
-    {0.33f, {4, 0, 0.92f, 8, 0, 50, 0}},
-    {0.5f, {6, -8, 1.08f, 4, 0, 60, -4}},
-    {0.67f, {2, 0, 0.92f, -6, 40, 0, 0}},
-    {0.83f, {-4, -8, 1.08f, 0, 20, 20, -4}},
+    {0.0f, {-6, 0, 0.92f, -8, 50, 0, 0}}, {0.17f, {-2, -8, 1.08f, 0, 20, 20, -4}},
+    {0.33f, {4, 0, 0.92f, 8, 0, 50, 0}},  {0.5f, {6, -8, 1.08f, 4, 0, 60, -4}},
+    {0.67f, {2, 0, 0.92f, -6, 40, 0, 0}}, {0.83f, {-4, -8, 1.08f, 0, 20, 20, -4}},
 };
 
 constexpr Track kTracks[] = {
-    {kKeysStill, 1},
-    {kKeysBreathe, 2},
-    {kKeysDeepBreathe, 2},
-    {kKeysBob, 2},
-    {kKeysBounce, 4},
-    {kKeysHop, 6},
-    {kKeysSway, 2},
-    {kKeysRock, 4},
-    {kKeysNod, 5},
-    {kKeysShake, 6},
-    {kKeysWiggle, 4},
-    {kKeysTremble, 4},
-    {kKeysSquash, 5},
-    {kKeysStretch, 4},
-    {kKeysWave, 4},
-    {kKeysCheer, 4},
-    {kKeysClap, 4},
-    {kKeysLeanIn, 3},
-    {kKeysLeanBack, 3},
-    {kKeysPeek, 4},
-    {kKeysDoze, 4},
-    {kKeysWake, 4},
-    {kKeysPop, 5},
-    {kKeysDroop, 2},
-    {kKeysTwist, 4},
-    {kKeysHeadbang, 3},
-    {kKeysStep, 4},
-    {kKeysJig, 6},
+    {kKeysStill, 1},  {kKeysBreathe, 2},  {kKeysDeepBreathe, 2}, {kKeysBob, 2},
+    {kKeysBounce, 4}, {kKeysHop, 6},      {kKeysSway, 2},        {kKeysRock, 4},
+    {kKeysNod, 5},    {kKeysShake, 6},    {kKeysWiggle, 4},      {kKeysTremble, 4},
+    {kKeysSquash, 5}, {kKeysStretch, 4},  {kKeysWave, 4},        {kKeysCheer, 4},
+    {kKeysClap, 4},   {kKeysLeanIn, 3},   {kKeysLeanBack, 3},    {kKeysPeek, 4},
+    {kKeysDoze, 4},   {kKeysWake, 4},     {kKeysPop, 5},         {kKeysDroop, 2},
+    {kKeysTwist, 4},  {kKeysHeadbang, 3}, {kKeysStep, 4},        {kKeysJig, 6},
 };
 static_assert(std::size(kTracks) == static_cast<size_t>(Motion::kCount));
 

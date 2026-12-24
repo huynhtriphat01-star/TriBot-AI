@@ -19,8 +19,10 @@ public:
     static constexpr size_t kMaxTextBytes = 120;
     static constexpr int64_t kGraceSeconds = 10 * 60;
 
-    // Due after `minutes`, or at the next `clock` ("HH:MM") when minutes is 0. Returns the id, 0 if invalid.
-    int Add(int64_t now, int minutes, const std::string& clock, bool daily, const std::string& text);
+    // Due after `minutes`, or at the next `clock` ("HH:MM") when minutes is 0. Returns the id, 0 if
+    // invalid.
+    int Add(int64_t now, int minutes, const std::string& clock, bool daily,
+            const std::string& text);
     bool Cancel(int id);
     // Removes and returns what is due. Daily entries move on to their next day; one that was missed
     // by more than the grace period, for example while switched off, is skipped.

@@ -59,7 +59,8 @@ SoundMeter::SoundMeter(int sample_rate) : rate_(sample_rate / 2) {
 void SoundMeter::Feed(const int16_t* samples, int count, uint32_t now_ms) {
     uint32_t at = written_.load(std::memory_order_relaxed);
     for (int i = 0; i + 1 < count; i += 2) {
-        ring_[at++ % ring_.size()].store((samples[i] + samples[i + 1]) / 2, std::memory_order_relaxed);
+        ring_[at++ % ring_.size()].store((samples[i] + samples[i + 1]) / 2,
+                                         std::memory_order_relaxed);
     }
     written_.store(at, std::memory_order_release);
     fed_ms_.store(now_ms, std::memory_order_relaxed);
@@ -82,7 +83,8 @@ void SoundMeter::Analyze(uint32_t now_ms) {
     const uint32_t end = written_.load(std::memory_order_acquire);
     float power = 0;
     for (int i = 0; i < kSize; i++) {
-        const float value = ring_[(end - kSize + i) % ring_.size()].load(std::memory_order_relaxed) / 32768.0f;
+        const float value =
+            ring_[(end - kSize + i) % ring_.size()].load(std::memory_order_relaxed) / 32768.0f;
         power += value * value;
         re[i] = value * window_[i];
         im[i] = 0;

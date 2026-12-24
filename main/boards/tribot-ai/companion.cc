@@ -1,8 +1,8 @@
 #include "companion.h"
 
-#include <cJSON.h>
 #include <esp_log.h>
 #include <esp_timer.h>
+#include <cJSON.h>
 #include <algorithm>
 #include <ctime>
 
@@ -10,9 +10,9 @@
 #include "assets/lang_config.h"
 #include "cjson_utils.h"
 #include "mcp_server.h"
-#include "resource_monitor.h"
 #include "music/music_match.h"
 #include "music/music_player.h"
+#include "resource_monitor.h"
 #include "settings.h"
 #include "tribot_display.h"
 #include "weather.h"
@@ -51,7 +51,8 @@ void Companion::Start() {
     esp_timer_handle_t timer = nullptr;
     esp_timer_create_args_t args = {};
     args.callback = [](void* arg) {
-        Application::GetInstance().Schedule([self = static_cast<Companion*>(arg)]() { self->Tick(); });
+        Application::GetInstance().Schedule(
+            [self = static_cast<Companion*>(arg)]() { self->Tick(); });
     };
     args.arg = this;
     args.name = "companion";
@@ -62,41 +63,48 @@ void Companion::Start() {
 
 void Companion::RegisterTools() {
     auto& mcp = McpServer::GetInstance();
-    mcp.AddUserOnlyTool("self.system.get_animation", "Frames and drawing time of the mascot since the last call.",
-                        PropertyList(), [this](const PropertyList&) -> ToolResult { return display_->DescribeAnimation(); });
-    mcp.AddUserOnlyTool("self.system.get_resources", "Load of each core since the last call, memory and stacks.",
-                        PropertyList(), [](const PropertyList&) -> ToolResult { return DescribeResources(); });
-    mcp.AddTool("self.reminder.add",
-                "Set a reminder, alarm or countdown on the robot. It rings and speaks at the right time, even "
-                "without a conversation (nhắc tôi, báo thức, hẹn giờ). Give either `minutes` or `time`.\n"
-                "Args:\n"
-                "  `text`: What to remind of, short, in the user's language.\n"
-                "  `minutes`: Minutes from now, for example 10 for \"10 phút nữa\". 0 to use `time`.\n"
-                "  `time`: 24-hour clock \"HH:MM\" for the next time it is that hour, for example \"06:30\".\n"
-                "  `daily`: true to repeat every day at that time.",
-                PropertyList({Property("text", kPropertyTypeString),
-                              Property("minutes", kPropertyTypeInteger, 0, 0, 7 * 24 * 60),
-                              Property("time", kPropertyTypeString, std::string()),
-                              Property("daily", kPropertyTypeBoolean, false)}),
-                [this](const PropertyList& properties) -> ReturnValue {
-                    const int64_t now = Now();
-                    if (!ClockIsSet(now)) {
-                        return Status("clock_not_set");
-                    }
-                    Load(now);
-                    const int id = reminders_.Add(now, properties["minutes"].value<int>(),
-                                                  properties["time"].value<std::string>(),
-                                                  properties["daily"].value<bool>(),
-                                                  properties["text"].value<std::string>());
-                    if (id == 0) {
-                        return Status("invalid_time_or_list_full");
-                    }
-                    SaveReminders();
-                    return ListReminders(now);
-                });
-    mcp.AddTool("self.reminder.list", "List the reminders and alarms, with the current time.", PropertyList(),
+    mcp.AddUserOnlyTool(
+        "self.system.get_animation", "Frames and drawing time of the mascot since the last call.",
+        PropertyList(),
+        [this](const PropertyList&) -> ToolResult { return display_->DescribeAnimation(); });
+    mcp.AddUserOnlyTool("self.system.get_resources",
+                        "Load of each core since the last call, memory and stacks.", PropertyList(),
+                        [](const PropertyList&) -> ToolResult { return DescribeResources(); });
+    mcp.AddTool(
+        "self.reminder.add",
+        "Set a reminder, alarm or countdown on the robot. It rings and speaks at the right time, "
+        "even "
+        "without a conversation (nhắc tôi, báo thức, hẹn giờ). Give either `minutes` or `time`.\n"
+        "Args:\n"
+        "  `text`: What to remind of, short, in the user's language.\n"
+        "  `minutes`: Minutes from now, for example 10 for \"10 phút nữa\". 0 to use `time`.\n"
+        "  `time`: 24-hour clock \"HH:MM\" for the next time it is that hour, for example "
+        "\"06:30\".\n"
+        "  `daily`: true to repeat every day at that time.",
+        PropertyList({Property("text", kPropertyTypeString),
+                      Property("minutes", kPropertyTypeInteger, 0, 0, 7 * 24 * 60),
+                      Property("time", kPropertyTypeString, std::string()),
+                      Property("daily", kPropertyTypeBoolean, false)}),
+        [this](const PropertyList& properties) -> ReturnValue {
+            const int64_t now = Now();
+            if (!ClockIsSet(now)) {
+                return Status("clock_not_set");
+            }
+            Load(now);
+            const int id = reminders_.Add(
+                now, properties["minutes"].value<int>(), properties["time"].value<std::string>(),
+                properties["daily"].value<bool>(), properties["text"].value<std::string>());
+            if (id == 0) {
+                return Status("invalid_time_or_list_full");
+            }
+            SaveReminders();
+            return ListReminders(now);
+        });
+    mcp.AddTool("self.reminder.list", "List the reminders and alarms, with the current time.",
+                PropertyList(),
                 [this](const PropertyList&) -> ReturnValue { return ListReminders(Now()); });
-    mcp.AddTool("self.reminder.cancel", "Delete a reminder or alarm. Get its `id` from self.reminder.list first.",
+    mcp.AddTool("self.reminder.cancel",
+                "Delete a reminder or alarm. Get its `id` from self.reminder.list first.",
                 PropertyList({Property("id", kPropertyTypeInteger)}),
                 [this](const PropertyList& properties) -> ReturnValue {
                     if (!reminders_.Cancel(properties["id"].value<int>())) {
@@ -106,9 +114,11 @@ void Companion::RegisterTools() {
                     return ListReminders(Now());
                 });
     mcp.AddTool("self.focus.start",
-                "Start a study or work session (Pomodoro, học bài, tập trung). The robot shows the time left and "
+                "Start a study or work session (Pomodoro, học bài, tập trung). The robot shows the "
+                "time left and "
                 "announces every break.\n"
-                "Args:\n  `minutes`: Length of one round.\n  `rest`: Break in minutes.\n  `rounds`: Number of rounds.",
+                "Args:\n  `minutes`: Length of one round.\n  `rest`: Break in minutes.\n  "
+                "`rounds`: Number of rounds.",
                 PropertyList({Property("minutes", kPropertyTypeInteger, 25, 1, 180),
                               Property("rest", kPropertyTypeInteger, 5, 1, 60),
                               Property("rounds", kPropertyTypeInteger, 1, 1, 8)}),
@@ -125,20 +135,26 @@ void Companion::RegisterTools() {
                     phase_end_ = 0;
                     return Status("stopped");
                 });
-    mcp.AddTool("self.focus.get_status", "Get the time left in the study or work session.", PropertyList(),
+    mcp.AddTool("self.focus.get_status", "Get the time left in the study or work session.",
+                PropertyList(),
                 [this](const PropertyList&) -> ReturnValue { return DescribeFocus(Now()); });
-    mcp.AddTool("self.weather.get",
-                "Get the real weather now, today and tomorrow. Always use this for questions about weather, rain or "
-                "what to wear.\n"
-                "Args:\n  `city`: City name; empty for the user's usual city, which the robot remembers.",
-                PropertyList({Property("city", kPropertyTypeString, std::string())}),
-                [](const PropertyList& properties) -> ReturnValue {
-                    return GetWeather(properties["city"].value<std::string>());
-                });
+    mcp.AddTool(
+        "self.weather.get",
+        "Get the real weather now, today and tomorrow. Always use this for questions about "
+        "weather, rain or "
+        "what to wear.\n"
+        "Args:\n  `city`: City name; empty for the user's usual city, which the robot remembers.",
+        PropertyList({Property("city", kPropertyTypeString, std::string())}),
+        [](const PropertyList& properties) -> ReturnValue {
+            return GetWeather(properties["city"].value<std::string>());
+        });
     mcp.AddTool("self.companion.get_feelings",
-                "Get your own feelings as a robot: mood, friendship level with the user and days together. Use it "
-                "when the user asks how you are or about your friendship. Never make the user feel guilty for being away.",
-                PropertyList(), [this](const PropertyList&) -> ReturnValue { return DescribeBond(Now()); });
+                "Get your own feelings as a robot: mood, friendship level with the user and days "
+                "together. Use it "
+                "when the user asks how you are or about your friendship. Never make the user feel "
+                "guilty for being away.",
+                PropertyList(),
+                [this](const PropertyList&) -> ReturnValue { return DescribeBond(Now()); });
 }
 
 void Companion::Load(int64_t now) {
@@ -155,19 +171,22 @@ void Companion::Load(int64_t now) {
     std::vector<Reminder> items;
     CJsonUniquePtr root(cJSON_Parse(settings.GetString("reminders", "[]").c_str()));
     const cJSON* item = nullptr;
-    cJSON_ArrayForEach(item, root.get()) {
+    cJSON_ArrayForEach (item, root.get()) {
         const cJSON* id = cJSON_GetArrayItem(item, 0);
         const cJSON* due = cJSON_GetArrayItem(item, 1);
         const cJSON* daily = cJSON_GetArrayItem(item, 2);
         const cJSON* text = cJSON_GetArrayItem(item, 3);
-        if (cJSON_IsNumber(id) && cJSON_IsNumber(due) && cJSON_IsNumber(daily) && cJSON_IsString(text)) {
-            items.push_back({id->valueint, static_cast<int64_t>(due->valuedouble), daily->valueint != 0,
-                             text->valuestring});
+        if (cJSON_IsNumber(id) && cJSON_IsNumber(due) && cJSON_IsNumber(daily) &&
+            cJSON_IsString(text)) {
+            items.push_back({id->valueint, static_cast<int64_t>(due->valuedouble),
+                             daily->valueint != 0, text->valuestring});
         }
     }
     reminders_.Restore(std::move(items));
-    ESP_LOGI(TAG, "Clock %s, %u reminders, friendship %s (%ld points)", ClockText(now, "%d/%m/%Y %H:%M").c_str(),
-             static_cast<unsigned>(reminders_.items().size()), bond_.level_name(), bond_.state().points);
+    ESP_LOGI(TAG, "Clock %s, %u reminders, friendship %s (%ld points)",
+             ClockText(now, "%d/%m/%Y %H:%M").c_str(),
+             static_cast<unsigned>(reminders_.items().size()), bond_.level_name(),
+             bond_.state().points);
 }
 
 void Companion::SaveReminders() {
@@ -244,8 +263,12 @@ void Companion::Tick() {
 
     if (++ticks_ % 60 == 0) {
         switch (bond_.GetMood(now)) {
-            case Bond::Mood::kHappy: display_->SetRestingEmotion("relaxed"); break;
-            default: display_->SetRestingEmotion("sleepy"); break;
+            case Bond::Mood::kHappy:
+                display_->SetRestingEmotion("relaxed");
+                break;
+            default:
+                display_->SetRestingEmotion("sleepy");
+                break;
         }
         if (bond_dirty_ && ticks_ % 600 == 0) {
             SaveBond();
@@ -261,7 +284,8 @@ void Companion::TickFocus(int64_t now) {
         const int left = static_cast<int>(phase_end_ - now);
         if (left % 15 == 0) {
             char text[48];
-            snprintf(text, sizeof(text), "%s: %d:%02d", resting_ ? "Nghỉ" : "Tập trung", left / 60, left % 60);
+            snprintf(text, sizeof(text), "%s: %d:%02d", resting_ ? "Nghỉ" : "Tập trung", left / 60,
+                     left % 60);
             display_->SetChatMessage("system", text);
         }
         return;
@@ -299,11 +323,13 @@ void Companion::TickAlarm() {
         return;
     }
     if (ring_ticks_ == kSpeakAfterTicks) {
-        // Opens a conversation, so that the reminder is also spoken. If that fails it keeps ringing.
+        // Opens a conversation, so that the reminder is also spoken. If that fails it keeps
+        // ringing.
         std::string spoken = "Đến giờ rồi, hãy nhắc tôi: " + ring_text_;
         std::replace_if(
             spoken.begin(), spoken.end(),
-            [](char c) { return c == '"' || c == '\\' || static_cast<unsigned char>(c) < 0x20; }, ' ');
+            [](char c) { return c == '"' || c == '\\' || static_cast<unsigned char>(c) < 0x20; },
+            ' ');
         app.WakeWordInvoke(spoken);
     } else if (ring_ticks_ % kRingEveryTicks == 0) {
         app.PlaySound(Lang::Sounds::OGG_SUCCESS);
@@ -348,7 +374,8 @@ std::string Companion::DescribeFocus(int64_t now) const {
     }
     CJsonUniquePtr root(cJSON_CreateObject());
     cJSON_AddStringToObject(root.get(), "status", resting_ ? "resting" : "focusing");
-    cJSON_AddNumberToObject(root.get(), "minutes_left", static_cast<int>((phase_end_ - now + 59) / 60));
+    cJSON_AddNumberToObject(root.get(), "minutes_left",
+                            static_cast<int>((phase_end_ - now + 59) / 60));
     cJSON_AddNumberToObject(root.get(), "rounds_left", rounds_left_);
     return Print(root.get());
 }

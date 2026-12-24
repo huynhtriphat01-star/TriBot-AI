@@ -5,7 +5,8 @@
 
 #include "music_provider.h"
 
-// The owner's own MP3 or Ogg Opus files, stored in the "songs" flash partition by scripts/pack_songs.py:
+// The owner's own MP3 or Ogg Opus files, stored in the "songs" flash partition by
+// scripts/pack_songs.py:
 //   "TRISONG1", uint32 index size, JSON index [{"title","artist","offset","size","seconds"}], files
 class LocalProvider : public MusicProvider {
 public:

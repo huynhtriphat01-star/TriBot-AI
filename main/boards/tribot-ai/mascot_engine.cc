@@ -13,17 +13,19 @@ using mascot::Pose;
 using Role = MascotPack::Role;
 
 namespace {
-constexpr float kScale = 1.15f;       // Of layered mascots; leaves room above the head for hats and hops
+constexpr float kScale = 1.15f;  // Of layered mascots; leaves room above the head for hats and hops
 constexpr int kGroundFromBottom = 3;
-constexpr int kHeadroom = 17;         // For the status bar
-constexpr uint32_t kBlendMs = 220;    // From the old pose into the new one
-constexpr uint32_t kBlinkMs = 100;    // The eyes close while the expression changes
+constexpr int kHeadroom = 17;       // For the status bar
+constexpr uint32_t kBlendMs = 220;  // From the old pose into the new one
+constexpr uint32_t kBlinkMs = 100;  // The eyes close while the expression changes
 constexpr size_t kCacheBytes = 224 * 1024;
 constexpr int kBarWidth = 7, kBarStep = 10, kBarHeight = 52;
 
 float Radians(float degrees) { return degrees * 0.01745329f; }
 
-uint16_t To565(uint32_t r, uint32_t g, uint32_t b) { return (r & 0xF8) << 8 | (g & 0xFC) << 3 | b >> 3; }
+uint16_t To565(uint32_t r, uint32_t g, uint32_t b) {
+    return (r & 0xF8) << 8 | (g & 0xFC) << 3 | b >> 3;
+}
 
 // Lays a colour that is already multiplied by its alpha over a pixel.
 uint16_t Over(uint32_t color, uint16_t under) {
@@ -34,7 +36,8 @@ uint16_t Over(uint32_t color, uint16_t under) {
     const uint32_t r = (color & 0xFF) + ((under >> 8 & 0xF8) * left >> 8);
     const uint32_t g = (color >> 8 & 0xFF) + ((under >> 3 & 0xFC) * left >> 8);
     const uint32_t b = (color >> 16 & 0xFF) + ((under << 3 & 0xF8) * left >> 8);
-    return To565(std::min<uint32_t>(r, 255), std::min<uint32_t>(g, 255), std::min<uint32_t>(b, 255));
+    return To565(std::min<uint32_t>(r, 255), std::min<uint32_t>(g, 255),
+                 std::min<uint32_t>(b, 255));
 }
 
 // Shortens from..to to where start + (x - origin) * step lies within -1..size, in 16.16.
@@ -48,8 +51,10 @@ void Narrow(int start, int step, int size, int origin, int& from, int& to) {
     }
     const float enter = static_cast<float>((step > 0 ? low : high) - start) / step;
     const float leave = static_cast<float>((step > 0 ? high : low) - start) / step;
-    from = std::max(from, origin + static_cast<int>(std::floor(std::clamp(enter, -1000.0f, 1000.0f))));
-    to = std::min(to, origin + static_cast<int>(std::ceil(std::clamp(leave, -1000.0f, 1000.0f))) + 1);
+    from =
+        std::max(from, origin + static_cast<int>(std::floor(std::clamp(enter, -1000.0f, 1000.0f))));
+    to = std::min(to,
+                  origin + static_cast<int>(std::ceil(std::clamp(leave, -1000.0f, 1000.0f))) + 1);
 }
 }  // namespace
 
@@ -85,8 +90,9 @@ const uint32_t* MascotEngine::Pixels(uint16_t sprite) {
     const auto& info = pack_.sprite(sprite);
     const size_t bytes = static_cast<size_t>(info.width) * info.height * 4;
     const auto drop_oldest = [this]() {
-        auto oldest = std::min_element(cache_.begin(), cache_.end(),
-                                       [](const Cached& a, const Cached& b) { return a.used < b.used; });
+        auto oldest =
+            std::min_element(cache_.begin(), cache_.end(),
+                             [](const Cached& a, const Cached& b) { return a.used < b.used; });
         cached_bytes_ -= oldest->bytes;
         cache_.erase(oldest);
     };
@@ -110,7 +116,8 @@ const uint32_t* MascotEngine::Pixels(uint16_t sprite) {
 
 void MascotEngine::Arrange(const Input& in) {
     const uint32_t age = in.now_ms - started_ms_;
-    pose_ = mascot::Sample(clip_->motion, static_cast<float>(age % clip_->period_ms) / clip_->period_ms);
+    pose_ = mascot::Sample(clip_->motion,
+                           static_cast<float>(age % clip_->period_ms) / clip_->period_ms);
     if (age < kBlendMs) {
         const float u = static_cast<float>(age) / kBlendMs;
         pose_ = Pose::Mix(from_, pose_, u * u * (3 - 2 * u));
@@ -149,14 +156,25 @@ void MascotEngine::Arrange(const Input& in) {
                 x += in.gaze_x * 0.6f;
                 y += in.gaze_y * 0.6f;
                 if (in.mouth > 0 && layer.second != MascotPack::kNone) {
-                    sprite = in.mouth > 1 && layer.third != MascotPack::kNone ? layer.third : layer.second;
+                    sprite = in.mouth > 1 && layer.third != MascotPack::kNone ? layer.third
+                                                                              : layer.second;
                 }
                 break;
-            case Role::kArmLeft: angle = layer.angle + pose.arm_left; mirror = -1; break;
-            case Role::kArmRight: angle = layer.angle + pose.arm_right; break;
-            case Role::kProp: y += pose.prop; break;
-            case Role::kFrames: sprite += age / layer.third % layer.second; break;
-            default: break;
+            case Role::kArmLeft:
+                angle = layer.angle + pose.arm_left;
+                mirror = -1;
+                break;
+            case Role::kArmRight:
+                angle = layer.angle + pose.arm_right;
+                break;
+            case Role::kProp:
+                y += pose.prop;
+                break;
+            case Role::kFrames:
+                sprite += age / layer.third % layer.second;
+                break;
+            default:
+                break;
         }
         const float ac = std::cos(Radians(angle)), as = std::sin(Radians(angle));
         // Sprite axes: turned by the arm, squashed by the body, then tilted.
@@ -183,7 +201,8 @@ void MascotEngine::Arrange(const Input& in) {
 
 void MascotEngine::Blit(const Draw& d) {
     const auto& sprite = pack_.sprite(d.sprite);
-    const float det = (static_cast<float>(d.xx) * d.yy - static_cast<float>(d.yx) * d.xy) / (1024.0f * 1024.0f);
+    const float det =
+        (static_cast<float>(d.xx) * d.yy - static_cast<float>(d.yx) * d.xy) / (1024.0f * 1024.0f);
     if (std::fabs(det) < 0.01f) {
         return;
     }
@@ -197,21 +216,26 @@ void MascotEngine::Blit(const Draw& d) {
 
     float left = 1e6f, right = -1e6f, top = 1e6f, bottom = -1e6f;
     for (int corner = 0; corner < 4; corner++) {
-        const float u = (corner & 1 ? w : 0) - sprite.pivot_x, v = (corner & 2 ? h : 0) - sprite.pivot_y;
+        const float u = (corner & 1 ? w : 0) - sprite.pivot_x,
+                    v = (corner & 2 ? h : 0) - sprite.pivot_y;
         const float x = ox + u * xx + v * yx, y = oy + u * xy + v * yy;
         left = std::min(left, x);
         right = std::max(right, x);
         top = std::min(top, y);
         bottom = std::max(bottom, y);
     }
-    const int x0 = std::max(0, static_cast<int>(std::floor(left))), x1 = std::min(width_, static_cast<int>(std::ceil(right)) + 1);
-    const int y0 = std::max(0, static_cast<int>(std::floor(top))), y1 = std::min(height_, static_cast<int>(std::ceil(bottom)) + 1);
+    const int x0 = std::max(0, static_cast<int>(std::floor(left))),
+              x1 = std::min(width_, static_cast<int>(std::ceil(right)) + 1);
+    const int y0 = std::max(0, static_cast<int>(std::floor(top))),
+              y1 = std::min(height_, static_cast<int>(std::ceil(bottom)) + 1);
 
     // Walk the screen and look up the sprite, in 16.16 fixed point.
     const int du = std::lround(yy / det * 65536), dv = std::lround(-xy / det * 65536);
     const auto texel = [&](int u, int v) -> uint32_t {
-        return static_cast<unsigned>(u) < static_cast<unsigned>(w) && static_cast<unsigned>(v) < static_cast<unsigned>(h)
-                   ? pixels[v * w + u] : 0;
+        return static_cast<unsigned>(u) < static_cast<unsigned>(w) &&
+                       static_cast<unsigned>(v) < static_cast<unsigned>(h)
+                   ? pixels[v * w + u]
+                   : 0;
     };
     for (int y = y0; y < y1; y++) {
         const float rx = x0 + 0.5f - ox, ry = y + 0.5f - oy;
@@ -246,11 +270,16 @@ void MascotEngine::Blit(const Draw& d) {
             if (a != b || a != e || a != f) {
                 // Mix four neighbours, two colour channels at a time.
                 const uint32_t fu = u >> 12 & 15, fv = v >> 12 & 15;
-                const uint32_t wf = fu * fv, wb = fu * 16 - wf, we = fv * 16 - wf, wa = 256 - wf - wb - we;
+                const uint32_t wf = fu * fv, wb = fu * 16 - wf, we = fv * 16 - wf,
+                               wa = 256 - wf - wb - we;
                 constexpr uint32_t kMask = 0x00FF00FF;
-                const uint32_t low = ((a & kMask) * wa + (b & kMask) * wb + (e & kMask) * we + (f & kMask) * wf) >> 8 & kMask;
-                const uint32_t high = ((a >> 8 & kMask) * wa + (b >> 8 & kMask) * wb + (e >> 8 & kMask) * we +
-                                       (f >> 8 & kMask) * wf) & ~kMask;
+                const uint32_t low =
+                    ((a & kMask) * wa + (b & kMask) * wb + (e & kMask) * we + (f & kMask) * wf) >>
+                        8 &
+                    kMask;
+                const uint32_t high = ((a >> 8 & kMask) * wa + (b >> 8 & kMask) * wb +
+                                       (e >> 8 & kMask) * we + (f >> 8 & kMask) * wf) &
+                                      ~kMask;
                 color = low | high;
             }
             *out = Over(color, *out);
@@ -263,7 +292,8 @@ MascotEngine::Rect MascotEngine::Render(const Input& in) {
         return {};
     }
     Arrange(in);
-    if (draws_ == last_draws_ && bars_ == last_bars_ && floor_ == last_floor_ && in.background == last_background_) {
+    if (draws_ == last_draws_ && bars_ == last_bars_ && floor_ == last_floor_ &&
+        in.background == last_background_) {
         return {};
     }
     std::fill(back_.begin(), back_.end(),

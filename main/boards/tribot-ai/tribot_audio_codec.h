@@ -2,6 +2,7 @@
 #define TRIBOT_AUDIO_CODEC_H
 
 #include "codecs/no_audio_codec.h"
+#include "config.h"
 #include "echo_reference.h"
 #include "sound_meter.h"
 
@@ -10,8 +11,9 @@
 // The second input channel is what the speaker plays, read back from its DMA buffers.
 class TriBotAudioCodec : public NoAudioCodecSimplex {
 public:
-    TriBotAudioCodec(int input_sample_rate, int output_sample_rate, gpio_num_t spk_bclk, gpio_num_t spk_ws,
-                     gpio_num_t spk_dout, gpio_num_t mic_sck, gpio_num_t mic_ws, gpio_num_t mic_din);
+    TriBotAudioCodec(int input_sample_rate, int output_sample_rate, gpio_num_t spk_bclk,
+                     gpio_num_t spk_ws, gpio_num_t spk_dout, gpio_num_t mic_sck, gpio_num_t mic_ws,
+                     gpio_num_t mic_din);
 
     void EnableInput(bool enable) override;
     SoundMeter& output_meter() { return output_meter_; }

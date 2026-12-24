@@ -17,11 +17,11 @@ public:
     struct Input {
         uint32_t now_ms = 0;
         bool blink = false;
-        int mouth = 0;            // 0 as drawn, 1 half open, 2 open
+        int mouth = 0;  // 0 as drawn, 1 half open, 2 open
         float gaze_x = 0, gaze_y = 0;
-        float beat = 0;           // 0..1, a push on the beat of the music
+        float beat = 0;               // 0..1, a push on the beat of the music
         const float* bars = nullptr;  // kBars heights 0..1 behind the mascot, or none
-        float lift = 0;           // Pixels covered at the bottom; the mascot stands higher and gets smaller
+        float lift = 0;  // Pixels covered at the bottom; the mascot stands higher and gets smaller
         uint32_t background = 0;  // 0xRRGGBB
     };
     struct Rect {
@@ -47,8 +47,8 @@ public:
 private:
     struct Draw {
         uint16_t sprite;
-        int x, y;                // 1/8 pixel
-        int xx, xy, yx, yy;      // 1/1024: where the sprite's axes point
+        int x, y;            // 1/8 pixel
+        int xx, xy, yx, yy;  // 1/1024: where the sprite's axes point
         bool operator==(const Draw&) const = default;
     };
     struct Cached {

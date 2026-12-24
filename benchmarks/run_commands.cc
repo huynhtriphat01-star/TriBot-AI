@@ -27,7 +27,8 @@ struct Answer {
 
 static std::string Lower(std::string text) {
     for (size_t i = 0; i < text.size(); i++) {
-        if (text[i] >= 'A' && text[i] <= 'Z') text[i] += 32;
+        if (text[i] >= 'A' && text[i] <= 'Z')
+            text[i] += 32;
     }
     return text;
 }
@@ -49,7 +50,8 @@ static Answer FixedPhrases(const std::string& command) {
 
 static Answer KnownTitles(const std::string& command, const std::set<std::string>& titles) {
     for (const auto& title : titles) {
-        if (music::FindRequest(command, title) >= 0) return {"song", title, ""};
+        if (music::FindRequest(command, title) >= 0)
+            return {"song", title, ""};
     }
     return {};
 }
@@ -57,27 +59,40 @@ static Answer KnownTitles(const std::string& command, const std::set<std::string
 static Answer Parse(const std::string& command) {
     using Kind = music::Intent::Kind;
     static const std::map<Kind, std::string> kNames = {
-        {Kind::kNone, "none"}, {Kind::kSong, "song"}, {Kind::kArtist, "artist"}, {Kind::kNewest, "newest"},
-        {Kind::kFavorites, "favorites"}, {Kind::kLast, "last"}, {Kind::kYesterday, "yesterday"},
-        {Kind::kTrending, "trending"}, {Kind::kRadio, "radio"}, {Kind::kMood, "mood"}, {Kind::kSurprise, "surprise"},
-        {Kind::kSameArtist, "same_artist"}, {Kind::kLike, "like"}, {Kind::kDislike, "dislike"}, {Kind::kForget, "forget"}};
+        {Kind::kNone, "none"},           {Kind::kSong, "song"},
+        {Kind::kArtist, "artist"},       {Kind::kNewest, "newest"},
+        {Kind::kFavorites, "favorites"}, {Kind::kLast, "last"},
+        {Kind::kYesterday, "yesterday"}, {Kind::kTrending, "trending"},
+        {Kind::kRadio, "radio"},         {Kind::kMood, "mood"},
+        {Kind::kSurprise, "surprise"},   {Kind::kSameArtist, "same_artist"},
+        {Kind::kLike, "like"},           {Kind::kDislike, "dislike"},
+        {Kind::kForget, "forget"}};
     const auto intent = music::ParseIntent(command);
-    return {kNames.at(intent.kind), intent.kind == Kind::kMood ? intent.mood : intent.song, intent.artist};
+    return {kNames.at(intent.kind), intent.kind == Kind::kMood ? intent.mood : intent.song,
+            intent.artist};
 }
 
 static const char* CommandName(const std::string& text) {
-    static const char* kNames[] = {"none", "pause", "stop", "resume", "next", "previous", "louder", "quieter"};
+    static const char* kNames[] = {"none", "pause",    "stop",   "resume",
+                                   "next", "previous", "louder", "quieter"};
     return kNames[static_cast<int>(music::ParseCommand(text))];
 }
 
 static bool Right(const Case& c, const Answer& a, const std::set<std::string>& titles, bool exact) {
-    if (a.kind != c.kind) return false;
-    if (exact) return Lower(a.song) == Lower(c.song) && Lower(a.artist) == Lower(c.artist);
-    if (!c.artist.empty() && !a.artist.empty() && !music::SameArtist(a.artist, c.artist)) return false;
-    if (c.kind != "song" && !c.artist.empty() && a.artist.empty()) return false;
-    if (c.kind == "mood") return a.song == c.song;
-    if (c.kind != "song" || Fold(a.song) == Fold(c.song)) return true;
-    if (c.category == "version") return false;
+    if (a.kind != c.kind)
+        return false;
+    if (exact)
+        return Lower(a.song) == Lower(c.song) && Lower(a.artist) == Lower(c.artist);
+    if (!c.artist.empty() && !a.artist.empty() && !music::SameArtist(a.artist, c.artist))
+        return false;
+    if (c.kind != "song" && !c.artist.empty() && a.artist.empty())
+        return false;
+    if (c.kind == "mood")
+        return a.song == c.song;
+    if (c.kind != "song" || Fold(a.song) == Fold(c.song))
+        return true;
+    if (c.category == "version")
+        return false;
     std::string best;
     int score = 0;
     for (const auto& title : titles) {
@@ -100,11 +115,13 @@ int main(int argc, char**) {
         std::getline(stream, c.kind, '\t');
         std::getline(stream, c.song, '\t');
         std::getline(stream, c.artist, '\t');
-        if (c.category == "exact") titles.insert(c.song);
+        if (c.category == "exact")
+            titles.insert(c.song);
         cases.push_back(c);
     }
     // Only these answers act without asking the assistant, so only these can do the wrong thing.
-    static const std::set<std::string> kActing = {"favorites", "last", "yesterday", "radio", "like", "dislike", "forget"};
+    static const std::set<std::string> kActing = {"favorites", "last",    "yesterday", "radio",
+                                                  "like",      "dislike", "forget"};
     int acted = 0, acted_wrong = 0;
     std::map<std::string, std::vector<int>> table;
     for (const auto& c : cases) {
@@ -117,7 +134,8 @@ int main(int argc, char**) {
             mine = {care::SpeaksOfDanger(c.command) ? "danger" : "safe", "", ""};
             right = mine.kind == c.kind;
         }
-        if (kActing.count(mine.kind) || (mine.kind.rfind("command:", 0) == 0 && mine.kind != "command:none")) {
+        if (kActing.count(mine.kind) ||
+            (mine.kind.rfind("command:", 0) == 0 && mine.kind != "command:none")) {
             acted++;
             acted_wrong += !right;
         }
@@ -130,14 +148,14 @@ int main(int argc, char**) {
             row[3] += right;
         }
         if (!right && argc < 2) {
-            printf("MISS [%s] %s -> %s | %s | %s\n", c.category.c_str(), c.command.c_str(), mine.kind.c_str(),
-                   mine.song.c_str(), mine.artist.c_str());
+            printf("MISS [%s] %s -> %s | %s | %s\n", c.category.c_str(), c.command.c_str(),
+                   mine.kind.c_str(), mine.song.c_str(), mine.artist.c_str());
         }
     }
     printf("%-16s %5s %6s %6s %6s\n", "category", "n", "A", "B", "C");
     for (const auto& [name, r] : table) {
-        printf("%-16s %5d %5.1f%% %5.1f%% %5.1f%%\n", name.c_str(), r[0], 100.0 * r[1] / r[0], 100.0 * r[2] / r[0],
-               100.0 * r[3] / r[0]);
+        printf("%-16s %5d %5.1f%% %5.1f%% %5.1f%%\n", name.c_str(), r[0], 100.0 * r[1] / r[0],
+               100.0 * r[2] / r[0], 100.0 * r[3] / r[0]);
     }
     printf("acted on the device: %d, wrongly: %d\n", acted, acted_wrong);
 }

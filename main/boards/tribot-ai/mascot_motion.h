@@ -8,18 +8,45 @@ namespace mascot {
 
 // How far the body is from standing still.
 struct Pose {
-    float x = 0, y = 0;    // Pixels, y < 0 is up
-    float stretch = 1;     // Height. The width makes up for it, like something soft
-    float tilt = 0;        // Degrees
+    float x = 0, y = 0;                 // Pixels, y < 0 is up
+    float stretch = 1;                  // Height. The width makes up for it, like something soft
+    float tilt = 0;                     // Degrees
     float arm_left = 0, arm_right = 0;  // Degrees added to the arms, upward
-    float prop = 0;        // Pixels for things floating beside the body
+    float prop = 0;                     // Pixels for things floating beside the body
 
     static Pose Mix(const Pose& a, const Pose& b, float amount);
 };
 
 enum class Motion : uint8_t {
-    kStill, kBreathe, kDeepBreathe, kBob, kBounce, kHop, kSway, kRock, kNod, kShake, kWiggle, kTremble, kSquash, kStretch,
-    kWave, kCheer, kClap, kLeanIn, kLeanBack, kPeek, kDoze, kWake, kPop, kDroop, kTwist, kHeadbang, kStep, kJig, kCount
+    kStill,
+    kBreathe,
+    kDeepBreathe,
+    kBob,
+    kBounce,
+    kHop,
+    kSway,
+    kRock,
+    kNod,
+    kShake,
+    kWiggle,
+    kTremble,
+    kSquash,
+    kStretch,
+    kWave,
+    kCheer,
+    kClap,
+    kLeanIn,
+    kLeanBack,
+    kPeek,
+    kDoze,
+    kWake,
+    kPop,
+    kDroop,
+    kTwist,
+    kHeadbang,
+    kStep,
+    kJig,
+    kCount
 };
 
 // The pose of a motion at `phase` 0..1 of its period.

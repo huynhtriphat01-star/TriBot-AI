@@ -16,17 +16,17 @@ public:
 
     struct Entry {
         int id = 0;
-        std::string who;    // Empty for the owner
-        std::string topic;  // "món ăn yêu thích"
-        std::string text;   // "phở bò"
+        std::string who;     // Empty for the owner
+        std::string topic;   // "món ăn yêu thích"
+        std::string text;    // "phở bò"
         int confidence = 0;  // 1-100. Guesses start low and rise when they are heard again.
         int64_t updated = 0;
         int64_t expires = 0;  // 0 for never
     };
 
     // One text per person and topic: a new text replaces the old one, the same text confirms it.
-    Result Remember(const std::string& who, const std::string& topic, const std::string& text, bool certain, int days,
-                    int64_t now);
+    Result Remember(const std::string& who, const std::string& topic, const std::string& text,
+                    bool certain, int days, int64_t now);
     // The entries that share words with the question, best first.
     std::vector<Entry> Recall(const std::string& question, int64_t now) const;
     // Every entry that has not expired, newest first.

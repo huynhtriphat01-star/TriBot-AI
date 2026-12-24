@@ -11,7 +11,8 @@ bool Same(const char* a, const char* b) { return strcmp(a, b) == 0; }
 
 bool HasClips(const char* cue, Tone limit) {
     const auto clips = mascot::Clips();
-    return std::any_of(clips.begin(), clips.end(), [&](const Clip& c) { return Same(c.cue, cue) && c.tone <= limit; });
+    return std::any_of(clips.begin(), clips.end(),
+                       [&](const Clip& c) { return Same(c.cue, cue) && c.tone <= limit; });
 }
 }  // namespace
 
@@ -20,8 +21,12 @@ const char* MascotDirector::CueFor(const Scene& scene) {
     static constexpr struct {
         const char* icon;
         const char* cue;
-    } kIcons[] = {{"triangle_exclamation", "trouble"}, {"cloud_slash", "trouble"}, {"gear", "busy"}, {"link", "busy"},
-                  {"download", "busy"}, {"robot_2", "neutral"}};
+    } kIcons[] = {{"triangle_exclamation", "trouble"},
+                  {"cloud_slash", "trouble"},
+                  {"gear", "busy"},
+                  {"link", "busy"},
+                  {"download", "busy"},
+                  {"robot_2", "neutral"}};
     const char* emotion = scene.emotion;
     for (const auto& icon : kIcons) {
         if (Same(emotion, icon.icon)) {
@@ -29,14 +34,21 @@ const char* MascotDirector::CueFor(const Scene& scene) {
         }
     }
     switch (scene.state) {
-        case State::kListening: return scene.tender ? "tender" : "listen";
-        case State::kConnecting: return "think";
-        case State::kBusy: return Same(emotion, "trouble") ? "trouble" : "busy";
-        case State::kSpeaking: return emotion;
-        case State::kIdle: break;
+        case State::kListening:
+            return scene.tender ? "tender" : "listen";
+        case State::kConnecting:
+            return "think";
+        case State::kBusy:
+            return Same(emotion, "trouble") ? "trouble" : "busy";
+        case State::kSpeaking:
+            return emotion;
+        case State::kIdle:
+            break;
     }
     if (scene.music) {
-        return scene.tender || scene.beats_per_minute < 70 ? "music_calm" : scene.beats_per_minute > 125 ? "music_fast" : "music";
+        return scene.tender || scene.beats_per_minute < 70 ? "music_calm"
+               : scene.beats_per_minute > 125              ? "music_fast"
+                                                           : "music";
     }
     if (scene.emotion_is_fresh || Same(emotion, "trouble")) {
         return emotion;
@@ -48,7 +60,9 @@ Tone MascotDirector::Limit(const Scene& scene) {
     if (scene.tender) {
         return Tone::kGentle;
     }
-    return scene.humour == Humour::kFull ? Tone::kSilly : scene.humour == Humour::kLight ? Tone::kPlayful : Tone::kNormal;
+    return scene.humour == Humour::kFull    ? Tone::kSilly
+           : scene.humour == Humour::kLight ? Tone::kPlayful
+                                            : Tone::kNormal;
 }
 
 void MascotDirector::Announce(const char* cue, uint32_t now_ms, uint32_t ms) {
@@ -67,9 +81,11 @@ const Clip* MascotDirector::Choose(const Scene& scene, uint32_t now_ms, uint32_t
         // Nothing fitting: an unknown emotion, or a joke at the wrong moment.
         cue = scene.tender ? "tender" : "neutral";
     }
-    // The tempo is only an estimate that wanders, so a dance is finished before another kind starts.
+    // The tempo is only an estimate that wanders, so a dance is finished before another kind
+    // starts.
     const bool dancing = strncmp(cue, "music", 5) == 0 && strncmp(cue_, "music", 5) == 0;
-    if (clip_ != nullptr && (dancing || Same(cue, cue_)) && limit == limit_ && static_cast<int32_t>(now_ms - until_) < 0) {
+    if (clip_ != nullptr && (dancing || Same(cue, cue_)) && limit == limit_ &&
+        static_cast<int32_t>(now_ms - until_) < 0) {
         return clip_;
     }
     const Clip* fitting[24];

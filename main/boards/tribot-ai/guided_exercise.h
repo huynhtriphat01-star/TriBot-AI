@@ -9,8 +9,8 @@ public:
     enum class Kind { kNone, kBreathing, kGrounding };
 
     struct Step {
-        std::string text;    // Empty when the screen stays as it is
-        bool cue = false;    // Play a soft sound: the next movement begins
+        std::string text;  // Empty when the screen stays as it is
+        bool cue = false;  // Play a soft sound: the next movement begins
         bool ended = false;
     };
 

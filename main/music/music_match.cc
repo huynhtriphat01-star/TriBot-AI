@@ -11,19 +11,38 @@ namespace {
 // Base letter for the Latin characters used in Vietnamese; 0 = combining mark, ' ' = separator.
 char BaseLetter(uint32_t c) {
     if (c < 0x80) {
-        if (c >= 'A' && c <= 'Z') return static_cast<char>(c + 32);
+        if (c >= 'A' && c <= 'Z')
+            return static_cast<char>(c + 32);
         return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ? static_cast<char>(c) : ' ';
     }
-    if (c >= 0x300 && c <= 0x36F) return 0;
+    if (c >= 0x300 && c <= 0x36F)
+        return 0;
     if (c >= 0x1EA0 && c <= 0x1EF9) {
-        return c <= 0x1EB7 ? 'a' : c <= 0x1EC7 ? 'e' : c <= 0x1ECB ? 'i' : c <= 0x1EE3 ? 'o' : c <= 0x1EF1 ? 'u' : 'y';
+        return c <= 0x1EB7   ? 'a'
+               : c <= 0x1EC7 ? 'e'
+               : c <= 0x1ECB ? 'i'
+               : c <= 0x1EE3 ? 'o'
+               : c <= 0x1EF1 ? 'u'
+                             : 'y';
     }
     switch (c) {
-        case 0x102: case 0x103: return 'a';
-        case 0x110: case 0x111: return 'd';
-        case 0x128: case 0x129: return 'i';
-        case 0x168: case 0x169: case 0x1AF: case 0x1B0: return 'u';
-        case 0x1A0: case 0x1A1: return 'o';
+        case 0x102:
+        case 0x103:
+            return 'a';
+        case 0x110:
+        case 0x111:
+            return 'd';
+        case 0x128:
+        case 0x129:
+            return 'i';
+        case 0x168:
+        case 0x169:
+        case 0x1AF:
+        case 0x1B0:
+            return 'u';
+        case 0x1A0:
+        case 0x1A1:
+            return 'o';
     }
     if (c >= 0xC0 && c <= 0xFF) {
         static const char kLatin1[] = "aaaaaaaceeeeiiiidnooooo ouuuuy s";
@@ -43,7 +62,8 @@ std::vector<std::string> Words(const std::string& folded) {
 
 // Speech recognition writes the number in a title either way: "Cao Ốc 20", "Cao Ốc hai mươi".
 std::string SpellNumbers(const std::string& folded) {
-    static const char* const kNumbers[] = {"khong", "mot", "hai", "ba", "bon", "nam", "sau", "bay", "tam", "chin", "muoi"};
+    static const char* const kNumbers[] = {"khong", "mot", "hai", "ba",   "bon", "nam",
+                                           "sau",   "bay", "tam", "chin", "muoi"};
     std::string spelled;
     for (std::string word : Words(folded)) {
         if (word == "20") {
@@ -79,7 +99,8 @@ bool OneLetterApart(const std::string& a, const std::string& b) {
 }
 
 std::vector<std::string> ArtistWords(const std::string& name) {
-    static const std::vector<std::string> kNoise = {"official", "music", "channel", "vn", "ca", "si"};
+    static const std::vector<std::string> kNoise = {"official", "music", "channel",
+                                                    "vn",       "ca",    "si"};
     auto all = Words(Fold(name));
     std::vector<std::string> words;
     for (const auto& word : all) {
@@ -96,7 +117,11 @@ std::string Fold(const std::string& text) {
     std::string out;
     for (size_t i = 0; i < text.size();) {
         const uint8_t lead = text[i];
-        const int length = lead < 0x80 ? 1 : lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : lead >= 0xC0 ? 2 : 1;
+        const int length = lead < 0x80    ? 1
+                           : lead >= 0xF0 ? 4
+                           : lead >= 0xE0 ? 3
+                           : lead >= 0xC0 ? 2
+                                          : 1;
         uint32_t c = length == 1 ? lead : lead & (0xFF >> (length + 1));
         for (int k = 1; k < length && i + k < text.size(); k++) {
             c = (c << 6) | (text[i + k] & 0x3F);
@@ -119,11 +144,12 @@ namespace {
 // writes 97.
 const std::vector<std::vector<std::string>>& Aliases() {
     static const std::vector<std::vector<std::string>> kAliases = {
-        {"jack", "j97", "j 97", "jack j97", "jack j 97", "jack 97", "trinh tran phuong tuan", "jay 97",
-         "jack jay chin muoi bay", "j chin muoi bay", "jay chin muoi bay", "jack chin muoi bay", "jay chin bay",
-         "gi chin bay", "jack jay 97", "giac", "jac"},
-        {"son tung m tp", "son tung", "son tung mtp", "m tp", "mtp", "sep tung", "son tung em ti pi", "tung m tp",
-         "son tung mtv", "son tung m tv", "song tung", "song tung m tp", "song tung mtp"},
+        {"jack", "j97", "j 97", "jack j97", "jack j 97", "jack 97", "trinh tran phuong tuan",
+         "jay 97", "jack jay chin muoi bay", "j chin muoi bay", "jay chin muoi bay",
+         "jack chin muoi bay", "jay chin bay", "gi chin bay", "jack jay 97", "giac", "jac"},
+        {"son tung m tp", "son tung", "son tung mtp", "m tp", "mtp", "sep tung",
+         "son tung em ti pi", "tung m tp", "son tung mtv", "son tung m tv", "song tung",
+         "song tung m tp", "song tung mtp"},
         {"dat g", "dat gi", "dat ge", "dat go", "dat gy", "dat dj"},
         {"hieuthuhai", "hieu thu hai", "hieu 2", "hieu thu 2", "hth"},
         {"k icm", "icm", "kicm", "k i c m", "ka i xi em"},
@@ -133,14 +159,55 @@ const std::vector<std::vector<std::string>>& Aliases() {
         {"mono", "nguyen viet hoang"},
         {"hoang thuy linh", "htl"},
         {"noo phuoc thinh", "noo"},
-        {"dong nhi"}, {"ho ngoc ha", "ha ho"}, {"bich phuong"}, {"duc phuc"}, {"erik"}, {"min"}, {"amee"},
-        {"vu", "vu hoang thai vu"}, {"justatee", "jus ta tee"}, {"binz"}, {"rhymastic"}, {"karik"}, {"chi pu"},
-        {"obito"}, {"tlinh"}, {"wren evans"}, {"grey d"}, {"mck", "nger"}, {"low g"}, {"trang"}, {"da lab"},
-        {"dan truong"}, {"cam ly"}, {"dam vinh hung", "mr dam"}, {"ha anh tuan"}, {"bui anh tuan"},
-        {"trinh thang binh"}, {"quang dung"}, {"le quyen"}, {"thanh tuyen"}, {"nhu quynh"}, {"quang le"},
-        {"truc nhan"}, {"toc tien"}, {"dinh dung"}, {"hoa minzy"}, {"phan manh quynh"}, {"orange"},
-        {"quang hung masterd", "quang hung"}, {"duong domic"}, {"rhyder"}, {"negav"}, {"phuong my chi"},
-        {"phuong ly"}, {"tang duy tan"}, {"hoang dung"}, {"thinh suy"}, {"chillies"}, {"ngot"},
+        {"dong nhi"},
+        {"ho ngoc ha", "ha ho"},
+        {"bich phuong"},
+        {"duc phuc"},
+        {"erik"},
+        {"min"},
+        {"amee"},
+        {"vu", "vu hoang thai vu"},
+        {"justatee", "jus ta tee"},
+        {"binz"},
+        {"rhymastic"},
+        {"karik"},
+        {"chi pu"},
+        {"obito"},
+        {"tlinh"},
+        {"wren evans"},
+        {"grey d"},
+        {"mck", "nger"},
+        {"low g"},
+        {"trang"},
+        {"da lab"},
+        {"dan truong"},
+        {"cam ly"},
+        {"dam vinh hung", "mr dam"},
+        {"ha anh tuan"},
+        {"bui anh tuan"},
+        {"trinh thang binh"},
+        {"quang dung"},
+        {"le quyen"},
+        {"thanh tuyen"},
+        {"nhu quynh"},
+        {"quang le"},
+        {"truc nhan"},
+        {"toc tien"},
+        {"dinh dung"},
+        {"hoa minzy"},
+        {"phan manh quynh"},
+        {"orange"},
+        {"quang hung masterd", "quang hung"},
+        {"duong domic"},
+        {"rhyder"},
+        {"negav"},
+        {"phuong my chi"},
+        {"phuong ly"},
+        {"tang duy tan"},
+        {"hoang dung"},
+        {"thinh suy"},
+        {"chillies"},
+        {"ngot"},
     };
     return kAliases;
 }
@@ -162,7 +229,8 @@ std::string Canonical(const std::string& name) {
 // Splits "Jack, K-ICM", "ICM & Jack" and "A feat. B".
 std::vector<std::string> Credits(const std::string& name) {
     std::string text = name;
-    for (const char* mark : {" feat. ", " feat ", " ft. ", " ft ", " x ", " X ", " Feat. ", " Ft. ", " & ", "; ", " va ", " và "}) {
+    for (const char* mark : {" feat. ", " feat ", " ft. ", " ft ", " x ", " X ", " Feat. ", " Ft. ",
+                             " & ", "; ", " va ", " và "}) {
         for (size_t at; (at = text.find(mark)) != std::string::npos;) {
             text.replace(at, std::string(mark).size(), ",");
         }
@@ -184,14 +252,15 @@ std::string ArtistKey(const std::string& name) { return Canonical(name); }
 bool IsKnownArtist(const std::string& name) {
     const std::string folded = Fold(name);
     // Single everyday words are names only after "nhạc" or "của".
-    static const std::vector<std::string> kEveryday = {"den", "vu", "min", "trang", "orange", "giac", "ngot", "noo",
-                                                       "mono", "tuan", "jac", "hoang son"};
+    static const std::vector<std::string> kEveryday = {"den",    "vu",   "min",  "trang",
+                                                       "orange", "giac", "ngot", "noo",
+                                                       "mono",   "tuan", "jac",  "hoang son"};
     if (Contains(kEveryday, folded)) {
         return false;
     }
-    return std::any_of(Aliases().begin(), Aliases().end(), [&](const std::vector<std::string>& group) {
-        return Contains(group, folded);
-    });
+    return std::any_of(
+        Aliases().begin(), Aliases().end(),
+        [&](const std::vector<std::string>& group) { return Contains(group, folded); });
 }
 
 bool SameArtist(const std::string& left, const std::string& right) {
@@ -224,9 +293,10 @@ int Match(const MusicQuery& query, const std::string& title, const std::string& 
     const auto title_words = Words(folded_title);
 
     static const std::vector<std::string> kVariants = {
-        "remix", "cover", "karaoke", "edit", "nightcore", "speed", "sped", "slowed", "reverb", "bootleg",
-        "mashup", "instrumental", "beat", "pitch", "pitched", "flip", "vinahouse", "tribute", "mix", "stem",
-        "snippet", "teaser", "preview", "wip"};
+        "remix", "cover",  "karaoke", "edit",    "nightcore", "speed",
+        "sped",  "slowed", "reverb",  "bootleg", "mashup",    "instrumental",
+        "beat",  "pitch",  "pitched", "flip",    "vinahouse", "tribute",
+        "mix",   "stem",   "snippet", "teaser",  "preview",   "wip"};
     for (const auto& variant : kVariants) {
         if (Contains(title_words, variant) && !Contains(song_words, variant)) {
             return 0;
@@ -242,9 +312,10 @@ int Match(const MusicQuery& query, const std::string& title, const std::string& 
     int misheard = 0;
     for (const auto& word : song_words) {
         if (!Contains(title_words, word)) {
-            const bool close = song_words.size() > 1 &&
-                               std::any_of(title_words.begin(), title_words.end(),
-                                           [&](const std::string& other) { return OneLetterApart(word, other); });
+            const bool close =
+                song_words.size() > 1 &&
+                std::any_of(title_words.begin(), title_words.end(),
+                            [&](const std::string& other) { return OneLetterApart(word, other); });
             if (!close || ++misheard > 1) {
                 return 0;
             }
@@ -269,11 +340,13 @@ int Match(const MusicQuery& query, const std::string& title, const std::string& 
 }
 
 int FindRequest(const std::string& speech, const std::string& title) {
-    static const std::vector<std::string> kVerbs = {"mo", "phat", "bat", "nghe", "choi", "hat", "play"};
+    static const std::vector<std::string> kVerbs = {"mo",   "phat", "bat", "nghe",
+                                                    "choi", "hat",  "play"};
     static const std::vector<std::string> kRefusals = {"dung", "tat", "khong", "ngung"};
     static constexpr size_t kLastVerbWord = 5;  // A request comes to the point early
     const std::string folded = " " + Fold(speech) + " ";
-    for (const char* question : {" la ai ", " la gi ", " cua ai ", " ai hat ", " ai la ", " chua ", " bao gio "}) {
+    for (const char* question :
+         {" la ai ", " la gi ", " cua ai ", " ai hat ", " ai la ", " chua ", " bao gio "}) {
         if (folded.find(question) != std::string::npos) {
             return -1;
         }
@@ -297,7 +370,8 @@ int FindRequest(const std::string& speech, const std::string& title) {
         int misheard = 0;
         for (size_t i = 0; i < wanted.size() && misheard < 2; i++) {
             if (words[start + i] != wanted[i]) {
-                misheard += wanted.size() > 1 && OneLetterApart(words[start + i], wanted[i]) ? 1 : 2;
+                misheard +=
+                    wanted.size() > 1 && OneLetterApart(words[start + i], wanted[i]) ? 1 : 2;
             }
         }
         if (misheard < 2) {
@@ -314,13 +388,15 @@ bool IsSongCredit(const std::string& description) {
             return text.find(" " + std::string(word) + " ") != std::string::npos;
         });
     };
-    return has({"bai hat", "ca khuc", "dia don", "song", "single", "track", "recording"}) && has({"cua", "do", "by"});
+    return has({"bai hat", "ca khuc", "dia don", "song", "single", "track", "recording"}) &&
+           has({"cua", "do", "by"});
 }
 
 bool CreditNames(const std::string& description, const std::string& artist) {
     const std::string name = Fold(artist);
     // Shorter names also turn up inside ordinary words of a sentence.
-    return name.size() >= 4 && (" " + Fold(description) + " ").find(" " + name + " ") != std::string::npos;
+    return name.size() >= 4 &&
+           (" " + Fold(description) + " ").find(" " + name + " ") != std::string::npos;
 }
 
 }  // namespace music

@@ -28,8 +28,8 @@ private:
     UserMemory memory_;
     MoodJournal journal_;
     GuidedExercise exercise_;
-    int waiting_ticks_ = 0;     // Since the exercise was asked for, while the chat goes on
-    int help_ticks_ = 0;        // The help numbers stay for this many seconds
+    int waiting_ticks_ = 0;  // Since the exercise was asked for, while the chat goes on
+    int help_ticks_ = 0;     // The help numbers stay for this many seconds
 
     void RegisterMemoryTools();
     void RegisterCareTools();

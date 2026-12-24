@@ -13,7 +13,7 @@ public:
         int32_t points = 0;
         int32_t first_day = 0;
         int32_t last_day = 0;
-        int32_t today = 0;   // Points earned today
+        int32_t today = 0;  // Points earned today
     };
 
     // Counts one sentence from the user. Returns true when the friendship reached a new level.

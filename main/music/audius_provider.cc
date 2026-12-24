@@ -20,12 +20,14 @@ std::string Text(const cJSON* object, const char* key) {
 bool Fetch(const std::string& url, const MusicQuery& query, std::vector<MusicTrack>& tracks);
 
 bool Request(const std::string& words, const MusicQuery& query, std::vector<MusicTrack>& tracks) {
-    return Fetch(std::string(kApi) + "search?" + kApp + "&limit=8&query=" + music::UrlEncode(words), query, tracks);
+    return Fetch(std::string(kApi) + "search?" + kApp + "&limit=8&query=" + music::UrlEncode(words),
+                 query, tracks);
 }
 
 // The verified account of an artist, or empty.
 bool FindArtist(const std::string& artist, std::string& id) {
-    const std::string url = std::string(kUsers) + "search?" + kApp + "&limit=4&query=" + music::UrlEncode(artist);
+    const std::string url =
+        std::string(kUsers) + "search?" + kApp + "&limit=4&query=" + music::UrlEncode(artist);
     auto http = music::OpenUrl(url);
     if (!http) {
         return false;
@@ -34,7 +36,7 @@ bool FindArtist(const std::string& artist, std::string& id) {
     music::Recycle(std::move(http), url);
     CJsonUniquePtr root(cJSON_ParseWithLength(body.data(), body.size()));
     const cJSON* user = nullptr;
-    cJSON_ArrayForEach(user, cJSON_GetObjectItem(root.get(), "data")) {
+    cJSON_ArrayForEach (user, cJSON_GetObjectItem(root.get(), "data")) {
         if (cJSON_IsTrue(cJSON_GetObjectItem(user, "is_verified")) &&
             music::Fold(Text(user, "name")) == music::Fold(artist)) {
             id = Text(user, "id");
@@ -57,7 +59,7 @@ bool Fetch(const std::string& url, const MusicQuery& query, std::vector<MusicTra
         return false;
     }
     const cJSON* item = nullptr;
-    cJSON_ArrayForEach(item, data) {
+    cJSON_ArrayForEach (item, data) {
         const cJSON* user = cJSON_GetObjectItem(item, "user");
         const std::string id = Text(item, "id");
         MusicTrack track;
@@ -70,7 +72,8 @@ bool Fetch(const std::string& url, const MusicQuery& query, std::vector<MusicTra
         const bool declared_cover = !Text(item, "cover_original_song_title").empty() ||
                                     !Text(item, "cover_original_artist").empty();
         // Longer uploads are compilations and shorter ones are snippets.
-        if (id.empty() || !playable || declared_cover || track.duration_s < 60 || track.duration_s > 900) {
+        if (id.empty() || !playable || declared_cover || track.duration_s < 60 ||
+            track.duration_s > 900) {
             continue;
         }
         const bool chart = query.song.empty() && query.artist.empty();
@@ -83,8 +86,9 @@ bool Fetch(const std::string& url, const MusicQuery& query, std::vector<MusicTra
             track.score += 30;
         }
         track.url = std::string(kApi) + id + "/stream?" + kApp;
-        const bool known = std::any_of(tracks.begin(), tracks.end(),
-                                       [&](const MusicTrack& other) { return other.url == track.url; });
+        const bool known = std::any_of(tracks.begin(), tracks.end(), [&](const MusicTrack& other) {
+            return other.url == track.url;
+        });
         if (!known) {
             tracks.push_back(std::move(track));
         }
@@ -100,8 +104,9 @@ bool AudiusProvider::Search(const MusicQuery& query, std::vector<MusicTrack>& tr
             return false;
         }
         // Without a verified account there is no telling whose recordings these are.
-        return id.empty() || Fetch(std::string(kUsers) + id + "/tracks?" + kApp + "&limit=15&sort=" +
-                                       (query.newest ? "date" : "plays"), query, tracks);
+        return id.empty() || Fetch(std::string(kUsers) + id + "/tracks?" + kApp +
+                                       "&limit=15&sort=" + (query.newest ? "date" : "plays"),
+                                   query, tracks);
     }
     std::string words = query.song;
     if (!query.artist.empty()) {

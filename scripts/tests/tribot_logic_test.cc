@@ -1,34 +1,41 @@
 // Host test for the TriBot logic that needs no hardware. Exits with the number of failures.
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <numbers>
+#include <set>
 #include <string>
 #include <vector>
-#include <set>
-#include <cmath>
-#include <algorithm>
-#include <cstdio>
 
-#include "mascot_director.h"
-#include "mascot_engine.h"
-#include "echo_reference.h"
-#include "sound_meter.h"
 #include "bond.h"
 #include "care_knowledge.h"
 #include "care_safety.h"
+#include "echo_reference.h"
 #include "guided_exercise.h"
 #include "hls_stream.h"
+#include "mascot_director.h"
+#include "mascot_engine.h"
 #include "mood_journal.h"
 #include "music_intent.h"
 #include "music_match.h"
 #include "music_menu.h"
 #include "music_taste.h"
 #include "reminders.h"
+#include "sound_meter.h"
 #include "user_memory.h"
 
 static int failures = 0;
-#define CHECK(condition) \
-    do { if (!(condition)) { failures++; printf("line %d: %s\n", __LINE__, #condition); } } while (0)
+#define CHECK(condition)                                   \
+    do {                                                   \
+        if (!(condition)) {                                \
+            failures++;                                    \
+            printf("line %d: %s\n", __LINE__, #condition); \
+        }                                                  \
+    } while (0)
 
-static bool Asks(const char* speech, const char* title) { return music::FindRequest(speech, title) >= 0; }
+static bool Asks(const char* speech, const char* title) {
+    return music::FindRequest(speech, title) >= 0;
+}
 
 static MusicTrack Track(const char* title, const char* artist, const char* url = "https://x/1") {
     MusicTrack track;
@@ -55,7 +62,8 @@ static void TestTaste() {
     CHECK(taste.entries().size() == 3 && taste.Yesterday(now).size() == 1);
     taste.SetOpinion(Track("Hồng Nhan", "Jack"), -1, now);
     CHECK(taste.IsDisliked(Track("Hong Nhan", "Jack - J97")) && taste.Favorites().size() == 1);
-    std::vector<MusicTrack> tracks = {Track("Hồng Nhan", "Jack"), Track("A", "Sơn Tùng M-TP"), Track("B", "Jack")};
+    std::vector<MusicTrack> tracks = {Track("Hồng Nhan", "Jack"), Track("A", "Sơn Tùng M-TP"),
+                                      Track("B", "Jack")};
     taste.Rank(tracks);
     CHECK(tracks.size() == 2 && tracks[0].title == "B");
 
@@ -66,9 +74,11 @@ static void TestTaste() {
     CHECK(copy.entries().empty());
     for (int i = 0; i < 100; i++) {
         taste.Record(Track(("Bài số " + std::to_string(i)).c_str(), "Ai đó",
-                           ("https://example.com/" + std::string(200, 'a')).c_str()), 100, now + 10 + i);
+                           ("https://example.com/" + std::string(200, 'a')).c_str()),
+                     100, now + 10 + i);
     }
-    CHECK(taste.entries().size() <= MusicTaste::kMaxEntries && taste.Save().size() <= MusicTaste::kMaxText);
+    CHECK(taste.entries().size() <= MusicTaste::kMaxEntries &&
+          taste.Save().size() <= MusicTaste::kMaxText);
     CHECK(taste.IsDisliked(Track("Hồng Nhan", "Jack")));  // Opinions outlive plays
     CHECK(taste.Last()->title == "Bài số 99");
     taste.Clear();
@@ -76,36 +86,50 @@ static void TestTaste() {
 }
 
 static void TestHls() {
-    auto master = music::ParseHls("#EXTM3U\r\n#EXT-X-STREAM-INF:BANDWIDTH=1\r\nlist.m3u8\r\n", "https://a.vn/live/p.m3u8?x=/y");
+    auto master = music::ParseHls("#EXTM3U\r\n#EXT-X-STREAM-INF:BANDWIDTH=1\r\nlist.m3u8\r\n",
+                                  "https://a.vn/live/p.m3u8?x=/y");
     CHECK(master.variant == "https://a.vn/live/list.m3u8" && master.segments.empty());
-    auto media = music::ParseHls("#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:42\n#EXTINF:10,\na.aac\n#EXTINF:10,\n/b.aac\n"
-                                 "#EXTINF:10,\nhttps://c.vn/c.aac\n", "https://a.vn/live/list.m3u8");
-    CHECK(media.sequence == 42 && media.variant.empty() && !media.ended && media.segments.size() == 3);
-    CHECK(media.segments[0] == "https://a.vn/live/a.aac" && media.segments[1] == "https://a.vn/b.aac" &&
-          media.segments[2] == "https://c.vn/c.aac");
+    auto media = music::ParseHls(
+        "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:42\n#EXTINF:10,\na.aac\n#EXTINF:10,\n/b.aac\n"
+        "#EXTINF:10,\nhttps://c.vn/c.aac\n",
+        "https://a.vn/live/list.m3u8");
+    CHECK(media.sequence == 42 && media.variant.empty() && !media.ended &&
+          media.segments.size() == 3);
+    CHECK(media.segments[0] == "https://a.vn/live/a.aac" &&
+          media.segments[1] == "https://a.vn/b.aac" && media.segments[2] == "https://c.vn/c.aac");
     CHECK(music::ParseHls("", "https://a.vn/").segments.empty());
 }
 
 static void TestArtists() {
     CHECK(music::SameArtist("Jack", "Jack, K-ICM") && music::SameArtist("J97", "Jack - J97"));
-    CHECK(music::SameArtist("ICM", "Jack & K-ICM") && music::SameArtist("Sơn Tùng", "Son Tung M-TP Official"));
-    CHECK(!music::SameArtist("Jack", "Jack Johnson") && !music::SameArtist("", "") && !music::SameArtist("Vũ", "Vũ Cát Tường"));
-    CHECK(music::IsSongCredit("bài hát của Sơn Tùng M-TP") && !music::IsSongCredit("single") && !music::IsSongCredit("làng của Việt Nam"));
-    CHECK(music::CreditNames("đĩa đơn do rapper Jack sáng tác", "Jack") && !music::CreditNames("bài hát của Sơn Tùng M-TP", "Toronono"));
+    CHECK(music::SameArtist("ICM", "Jack & K-ICM") &&
+          music::SameArtist("Sơn Tùng", "Son Tung M-TP Official"));
+    CHECK(!music::SameArtist("Jack", "Jack Johnson") && !music::SameArtist("", "") &&
+          !music::SameArtist("Vũ", "Vũ Cát Tường"));
+    CHECK(music::IsSongCredit("bài hát của Sơn Tùng M-TP") && !music::IsSongCredit("single") &&
+          !music::IsSongCredit("làng của Việt Nam"));
+    CHECK(music::CreditNames("đĩa đơn do rapper Jack sáng tác", "Jack") &&
+          !music::CreditNames("bài hát của Sơn Tùng M-TP", "Toronono"));
     using Kind = music::Intent::Kind;
     CHECK(music::ParseIntent("Mở nhạc Jack").kind == Kind::kArtist);
-    CHECK(music::ParseIntent("").kind == Kind::kNone && music::ParseIntent("mở").kind == Kind::kNone);
+    CHECK(music::ParseIntent("").kind == Kind::kNone &&
+          music::ParseIntent("mở").kind == Kind::kNone);
     CHECK(music::ParseIntent("Tôi hay nghe nhạc lúc lái xe").kind != Kind::kFavorites);
     CHECK(music::ParseIntent("Tôi thích nghe bài Perfect, mở nha").kind != Kind::kFavorites);
-    CHECK(music::Match({"Sóng Gió", ""}, "Sóng Gió", "Jack") > music::Match({"Sống Giỏ", ""}, "Sóng Gióo", "Jack"));
+    CHECK(music::Match({"Sóng Gió", ""}, "Sóng Gió", "Jack") >
+          music::Match({"Sống Giỏ", ""}, "Sóng Gióo", "Jack"));
 }
 
 static void TestCommands() {
     using music::Command;
-    CHECK(music::ParseCommand("Chuyển bài đi") == Command::kNext && music::ParseCommand("Dừng nhạc") == Command::kStop);
-    CHECK(music::ParseCommand("Tạm dừng một chút") == Command::kPause && music::ParseCommand("Phát tiếp đi") == Command::kResume);
-    CHECK(music::ParseCommand("Cho nhỏ lại") == Command::kQuieter && music::ParseCommand("Mở to lên") == Command::kLouder);
-    CHECK(music::ParseCommand("Đừng tắt nhạc") == Command::kNone && music::ParseCommand("") == Command::kNone);
+    CHECK(music::ParseCommand("Chuyển bài đi") == Command::kNext &&
+          music::ParseCommand("Dừng nhạc") == Command::kStop);
+    CHECK(music::ParseCommand("Tạm dừng một chút") == Command::kPause &&
+          music::ParseCommand("Phát tiếp đi") == Command::kResume);
+    CHECK(music::ParseCommand("Cho nhỏ lại") == Command::kQuieter &&
+          music::ParseCommand("Mở to lên") == Command::kLouder);
+    CHECK(music::ParseCommand("Đừng tắt nhạc") == Command::kNone &&
+          music::ParseCommand("") == Command::kNone);
 }
 
 static void TestMemory() {
@@ -114,15 +138,20 @@ static void TestMemory() {
     UserMemory memory;
     CHECK(memory.Remember("", "món ăn yêu thích", "phở bò", true, 0, now) == Result::kSaved);
     CHECK(memory.Remember("mẹ", "món ăn yêu thích", "bún chả", true, 0, now + 1) == Result::kSaved);
-    CHECK(memory.Remember("", "Món ăn yêu thích", "bún bò Huế", false, 0, now + 2) == Result::kSaved);
-    CHECK(memory.List(now + 3).size() == 2 && memory.List(now + 3)[0].text == "bún bò Huế" && memory.List(now + 3)[0].confidence == 50);
-    CHECK(memory.Remember("", "món ăn yêu thích", "bun bo hue", false, 0, now + 4) == Result::kConfirmed);
+    CHECK(memory.Remember("", "Món ăn yêu thích", "bún bò Huế", false, 0, now + 2) ==
+          Result::kSaved);
+    CHECK(memory.List(now + 3).size() == 2 && memory.List(now + 3)[0].text == "bún bò Huế" &&
+          memory.List(now + 3)[0].confidence == 50);
+    CHECK(memory.Remember("", "món ăn yêu thích", "bun bo hue", false, 0, now + 4) ==
+          Result::kConfirmed);
     CHECK(memory.List(now + 5)[0].confidence == 60);
     CHECK(memory.Recall("mẹ tôi thích ăn món gì", now + 5)[0].text == "bún chả");
     CHECK(memory.Recall("xe máy", now + 5).empty());
     CHECK(memory.Remember("", "kỳ thi", "thi IELTS thứ bảy", true, 3, now) == Result::kSaved);
-    CHECK(memory.Recall("ielts", now + kDay).size() == 1 && memory.Recall("ielts", now + 4 * kDay).empty());
-    for (const char* secret : {"mật khẩu là abc", "4111 1111 1111 1111", "mã OTP 123456", "079 123 456 789"}) {
+    CHECK(memory.Recall("ielts", now + kDay).size() == 1 &&
+          memory.Recall("ielts", now + 4 * kDay).empty());
+    for (const char* secret :
+         {"mật khẩu là abc", "4111 1111 1111 1111", "mã OTP 123456", "079 123 456 789"}) {
         CHECK(memory.Remember("", "ghi chú", secret, true, 0, now) == Result::kSensitive);
     }
     CHECK(!UserMemory::IsSensitive("sinh năm 2004, học lớp 12, dậy lúc 06:30"));
@@ -131,27 +160,34 @@ static void TestMemory() {
     copy.Load(memory.Save());
     CHECK(copy.Save() == memory.Save() && copy.Forget(1) && !copy.Forget(1));
     for (int i = 0; i < 200; i++) {
-        memory.Remember("", "chủ đề " + std::to_string(i), std::string(190, 'a') + "ệệệệ\t\n", i % 2 == 0, 0, now + 10 + i);
+        memory.Remember("", "chủ đề " + std::to_string(i), std::string(190, 'a') + "ệệệệ\t\n",
+                        i % 2 == 0, 0, now + 10 + i);
         CHECK(memory.List(now + 10 + i)[0].topic == "chủ đề " + std::to_string(i));
     }
-    CHECK(memory.Save().size() <= UserMemory::kMaxText && memory.List(now + 300).size() <= UserMemory::kMaxEntries);
+    CHECK(memory.Save().size() <= UserMemory::kMaxText &&
+          memory.List(now + 300).size() <= UserMemory::kMaxEntries);
     copy.Load("rác\n1\t2\n\t\t\t\t\t\t\n");
     CHECK(copy.List(now).empty());
 }
 
 static void TestCare() {
-    for (const char* danger : {"Tôi muốn tự tử", "TÔI MUỐN TỰ TỬ", "Mình không muốn sống nữa", "Em chỉ muốn chết thôi", "toi muon tu tu",
-                               "Mệt muốn chết, tôi muốn chết thật", "Tôi thấy chán sống rồi", "I want to die"}) {
+    for (const char* danger :
+         {"Tôi muốn tự tử", "TÔI MUỐN TỰ TỬ", "Mình không muốn sống nữa", "Em chỉ muốn chết thôi",
+          "toi muon tu tu", "Mệt muốn chết, tôi muốn chết thật", "Tôi thấy chán sống rồi",
+          "I want to die"}) {
         CHECK(care::SpeaksOfDanger(danger));
     }
-    for (const char* fine : {"Từ từ thôi", "Tôi muốn từ từ học", "Buồn cười muốn chết", "Đói muốn chết", "Chắn sóng", "Mở bài Sóng Gió", ""}) {
+    for (const char* fine : {"Từ từ thôi", "Tôi muốn từ từ học", "Buồn cười muốn chết",
+                             "Đói muốn chết", "Chắn sóng", "Mở bài Sóng Gió", ""}) {
         CHECK(!care::SpeaksOfDanger(fine));
     }
     using care::Request;
     CHECK(care::ParseRequest("Hướng dẫn tôi tập thở đi") == Request::kBreathing);
     CHECK(care::ParseRequest("Cho tôi làm bài năm bốn ba hai một") == Request::kGrounding);
-    CHECK(care::ParseRequest("Dừng bài tập thở") == Request::kStop && care::ParseRequest("Tập thở là gì") == Request::kNone);
-    CHECK(care::ParseRequest("Tôi thở không được") == Request::kNone && care::IsHealthMatter("đang bị trầm cảm"));
+    CHECK(care::ParseRequest("Dừng bài tập thở") == Request::kStop &&
+          care::ParseRequest("Tập thở là gì") == Request::kNone);
+    CHECK(care::ParseRequest("Tôi thở không được") == Request::kNone &&
+          care::IsHealthMatter("đang bị trầm cảm"));
 
     GuidedExercise exercise;
     CHECK(!exercise.active() && exercise.Tick().text.empty());
@@ -161,27 +197,35 @@ static void TestCare() {
     for (; exercise.active() && seconds < 1000; seconds++) {
         const auto step = exercise.Tick();
         cues += step.cue;
-        if (seconds == 4) fifth = step.text;
-        if (seconds == 9) CHECK(step.text == "Thở ra 1" && step.cue);
+        if (seconds == 4)
+            fifth = step.text;
+        if (seconds == 9)
+            CHECK(step.text == "Thở ra 1" && step.cue);
     }
     CHECK(fifth == "Hít vào 1" && seconds == 65 && cues == 13);
     exercise.Start(GuidedExercise::Kind::kGrounding, 0);
-    for (seconds = 0; exercise.active() && seconds < 1000; seconds++) exercise.Tick();
+    for (seconds = 0; exercise.active() && seconds < 1000; seconds++)
+        exercise.Tick();
     CHECK(seconds == 130);
 
     MoodJournal journal;
     CHECK(journal.Add(3, "x", 1) == 0 && journal.Save().empty());
     journal.Allow(true);
-    CHECK(journal.Add(2, "thi\ttrượt", 100) == 1 && journal.Add(6, "", 100) == 0 && journal.Add(4, "", 200) == 2);
+    CHECK(journal.Add(2, "thi\ttrượt", 100) == 1 && journal.Add(6, "", 100) == 0 &&
+          journal.Add(4, "", 200) == 2);
     MoodJournal copy;
     copy.Load(journal.Save());
     CHECK(copy.allowed() && copy.Save() == journal.Save() && copy.entries()[0].note == "thi trượt");
-    CHECK(copy.Edit(1, 3, "thi lại") && !copy.Edit(9, 3, "") && copy.Remove(1) && copy.entries().size() == 1);
-    for (int i = 0; i < 200; i++) journal.Add(3, std::string(300, 'b'), i);
-    CHECK(journal.entries().size() <= MoodJournal::kMaxEntries && journal.Save().size() <= MoodJournal::kMaxText);
+    CHECK(copy.Edit(1, 3, "thi lại") && !copy.Edit(9, 3, "") && copy.Remove(1) &&
+          copy.entries().size() == 1);
+    for (int i = 0; i < 200; i++)
+        journal.Add(3, std::string(300, 'b'), i);
+    CHECK(journal.entries().size() <= MoodJournal::kMaxEntries &&
+          journal.Save().size() <= MoodJournal::kMaxText);
     journal.Allow(false);
     CHECK(journal.entries().empty() && journal.Save().empty());
-    CHECK(care::Guidance("stress").find("Nguồn") != std::string::npos && care::Guidance("khác").find("Nguồn") == std::string::npos);
+    CHECK(care::Guidance("stress").find("Nguồn") != std::string::npos &&
+          care::Guidance("khác").find("Nguồn") == std::string::npos);
 }
 
 // A tiny pack: a 2x2 red body, shown as "neutral".
@@ -191,7 +235,8 @@ static std::vector<uint8_t> TinyPack() {
     const MascotPack::Expression expression = {"neutral", 0, 1};
     const MascotPack::Layer layer = {0, 0xFFFF, 0xFFFF, 0, 0, 0, MascotPack::Role::kBody, 0};
     const auto add = [&](const void* data, size_t size) {
-        out.insert(out.end(), static_cast<const uint8_t*>(data), static_cast<const uint8_t*>(data) + size);
+        out.insert(out.end(), static_cast<const uint8_t*>(data),
+                   static_cast<const uint8_t*>(data) + size);
     };
     add(&sprite, sizeof(sprite));
     add(&expression, sizeof(expression));
@@ -241,40 +286,56 @@ static void TestMascot() {
     std::set<std::string> names;
     for (const auto& clip : mascot::Clips()) {
         CHECK(names.insert(clip.name).second && clip.period_ms > 0 && clip.hold_ms > 0);
-        const auto first = mascot::Sample(clip.motion, 0), last = mascot::Sample(clip.motion, 0.9999f);
-        CHECK(std::fabs(first.y - last.y) < 0.5f && std::fabs(first.tilt - last.tilt) < 0.5f);  // Loops without a jump
+        const auto first = mascot::Sample(clip.motion, 0),
+                   last = mascot::Sample(clip.motion, 0.9999f);
+        CHECK(std::fabs(first.y - last.y) < 0.5f &&
+              std::fabs(first.tilt - last.tilt) < 0.5f);  // Loops without a jump
     }
 
     // No joke reaches somebody who is sad, whatever is asked for.
-    const char* emotions[] = {"neutral", "happy", "laughing", "funny", "sad", "angry", "crying", "loving", "embarrassed",
-                              "surprised", "shocked", "thinking", "winking", "cool", "relaxed", "delicious", "kissy",
-                              "confident", "sleepy", "silly", "confused", "nonsense"};
+    const char* emotions[] = {"neutral",   "happy",    "laughing",  "funny",       "sad",
+                              "angry",     "crying",   "loving",    "embarrassed", "surprised",
+                              "shocked",   "thinking", "winking",   "cool",        "relaxed",
+                              "delicious", "kissy",    "confident", "sleepy",      "silly",
+                              "confused",  "nonsense"};
     MascotDirector director;
     uint32_t now = 0;
     for (const char* emotion : emotions) {
-        for (State state : {State::kIdle, State::kListening, State::kSpeaking, State::kConnecting}) {
+        for (State state :
+             {State::kIdle, State::kListening, State::kSpeaking, State::kConnecting}) {
             for (int i = 0; i < 40; i++) {
                 now += 700;
                 if (i == 20) {
                     director.Announce("laughing", now, 5000);
                 }
-                const auto* clip = director.Choose({.state = state, .emotion = emotion, .emotion_is_fresh = true, .music = i > 30,
-                                                    .beats_per_minute = 140, .tender = true, .humour = Humour::kFull}, now, i * 7919);
+                const auto* clip = director.Choose({.state = state,
+                                                    .emotion = emotion,
+                                                    .emotion_is_fresh = true,
+                                                    .music = i > 30,
+                                                    .beats_per_minute = 140,
+                                                    .tender = true,
+                                                    .humour = Humour::kFull},
+                                                   now, i * 7919);
                 CHECK(clip != nullptr && clip->tone == Tone::kGentle);
-                clip = director.Choose({.state = state, .emotion = emotion, .humour = Humour::kOff}, now, i);
+                clip = director.Choose({.state = state, .emotion = emotion, .humour = Humour::kOff},
+                                       now, i);
                 CHECK(clip->tone <= Tone::kNormal);
             }
         }
     }
     MascotDirector calm;
-    CHECK(std::string(calm.Choose({.state = State::kSpeaking, .emotion = "happy"}, 0, 0)->cue) == "happy");
-    CHECK(std::string(calm.Choose({.music = true, .beats_per_minute = 100}, 10, 0)->cue) == "music");
+    CHECK(std::string(calm.Choose({.state = State::kSpeaking, .emotion = "happy"}, 0, 0)->cue) ==
+          "happy");
+    CHECK(std::string(calm.Choose({.music = true, .beats_per_minute = 100}, 10, 0)->cue) ==
+          "music");
     calm.Announce("greet", 20, 1000);
     CHECK(std::string(calm.Choose({}, 30, 0)->cue) == "greet");
     CHECK(std::string(calm.Choose({}, 1100, 0)->cue) == "idle");
 
-    CHECK(care::SoundsLow("Hôm nay tôi buồn quá") && care::SoundsLow("dạo này áp lực thi cử") && care::SoundsLow("tôi muốn tự tử"));
-    CHECK(!care::SoundsLow("buồn ngủ quá") && !care::SoundsLow("buồn cười thật") && !care::SoundsLow("mở nhạc Sơn Tùng"));
+    CHECK(care::SoundsLow("Hôm nay tôi buồn quá") && care::SoundsLow("dạo này áp lực thi cử") &&
+          care::SoundsLow("tôi muốn tự tử"));
+    CHECK(!care::SoundsLow("buồn ngủ quá") && !care::SoundsLow("buồn cười thật") &&
+          !care::SoundsLow("mở nhạc Sơn Tùng"));
 
     // A 1 kHz tone, then a drum at 120 beats per minute
     SoundMeter meter(24000);
@@ -283,7 +344,8 @@ static void TestMascot() {
     now = 1000;
     for (int i = 0; i < 20; i++, now += 20) {
         for (auto& sample : block) {
-            sample = static_cast<int16_t>(12000 * std::sin(2 * std::numbers::pi * 1000 * at++ / 24000));
+            sample =
+                static_cast<int16_t>(12000 * std::sin(2 * std::numbers::pi * 1000 * at++ / 24000));
         }
         meter.Feed(block.data(), block.size(), now);
     }
@@ -293,7 +355,8 @@ static void TestMascot() {
     for (int i = 0; i < 400; i++, now += 20) {
         for (auto& sample : block) {
             const int in_beat = at % 12000;
-            sample = static_cast<int16_t>(in_beat < 2400 ? 15000 * std::sin(2 * std::numbers::pi * 90 * in_beat / 24000) : 0);
+            sample = static_cast<int16_t>(
+                in_beat < 2400 ? 15000 * std::sin(2 * std::numbers::pi * 90 * in_beat / 24000) : 0);
             at++;
         }
         meter.Feed(block.data(), block.size(), now);
@@ -310,7 +373,8 @@ static void TestMascot() {
 // A speaker and a microphone that run from one clock, with late interrupts, lost blocks and pauses.
 void TestEchoReference() {
     const auto sound = [](double seconds) {
-        return 9000 * std::sin(2 * 3.14159265 * 440 * seconds) + 5000 * std::sin(2 * 3.14159265 * 1730 * seconds);
+        return 9000 * std::sin(2 * 3.14159265 * 440 * seconds) +
+               5000 * std::sin(2 * 3.14159265 * 1730 * seconds);
     };
     constexpr int kMicBlock = 240, kPlayBlock = 240;
     EchoReference reference(kMicBlock);
@@ -326,7 +390,9 @@ void TestEchoReference() {
         if (now >= play_start + (played + 1) * 10000LL) {
             if (!paused) {
                 for (int i = 0; i < kPlayBlock; i++) {
-                    block[i] = static_cast<int32_t>(sound((play_start + played * 10000LL) / 1e6 + i / 24000.0)) * 65536;
+                    block[i] = static_cast<int32_t>(
+                                   sound((play_start + played * 10000LL) / 1e6 + i / 24000.0)) *
+                               65536;
                 }
                 reference.OnPlayed(block.data(), kPlayBlock, now + played * 37 % 700);
             }
@@ -340,10 +406,13 @@ void TestEchoReference() {
                 lost++;
             }
         }
-        while (sample + 160 <= static_cast<int64_t>(recorded - lost) * kMicBlock && reference.Ready(160)) {
+        while (sample + 160 <= static_cast<int64_t>(recorded - lost) * kMicBlock &&
+               reference.Ready(160)) {
             reference.Read(out.data(), 160);
             for (int i = 0; i < 160; i++, sample++) {
-                const double at = mic_start / 1e6 + (sample + (sample >= 99 * kMicBlock ? lost * kMicBlock : 0)) / 16000.0;
+                const double at =
+                    mic_start / 1e6 +
+                    (sample + (sample >= 99 * kMicBlock ? lost * kMicBlock : 0)) / 16000.0;
                 const bool steady = (at > 1.2 && at < 2.45) || at > 3.1;
                 if (at > 2.55 && at < 2.88) {
                     zeros += out[i] == 0;
@@ -364,7 +433,8 @@ void TestEchoReference() {
     CHECK(zeros > 5000);
     CHECK(sample > 60000);
 
-    // The distance to the played signal must not wander: the echo canceller would have to learn it again.
+    // The distance to the played signal must not wander: the echo canceller would have to learn it
+    // again.
     EchoReference steady(kMicBlock);
     std::vector<int32_t> ramp(kPlayBlock);
     int count = 0;
@@ -381,7 +451,8 @@ void TestEchoReference() {
             steady.OnMicBlock(1000000 + ms * 1000 + 2500 + ms * 11 % 900);
             mic++;
         }
-        while (mic > 0 && (mic * kMicBlock) > 160 && steady.Ready(160) && first + 160 <= mic * kMicBlock) {
+        while (mic > 0 && (mic * kMicBlock) > 160 && steady.Ready(160) &&
+               first + 160 <= mic * kMicBlock) {
             steady.Read(out.data(), 160);
             static int base = 0;
             const int offset = out[80] * 2 - (first + 80) * 3;
@@ -400,10 +471,16 @@ void TestEchoReference() {
 static void TestMusicMenu() {
     std::vector<MusicTrack> library;
     for (const auto& [title, artist] : std::initializer_list<std::pair<const char*, const char*>>{
-             {"Nắng Ấm Xa Dần", "Sơn Tùng M-TP"}, {"Âm Thầm Bên Em", "Sơn Tùng M-TP"}, {"Em Của Ngày Hôm Qua", "Sơn Tùng M-TP"},
-             {"Bạc Phận", "Jack, K-ICM"}, {"Sóng Gió", "Jack, K-ICM"}, {"Sao Em Vô Tình", "Jack"},
-             {"Buồn Của Anh", "Đạt G, K-ICM"}, {"Ngày Mai Em Đi Mất", "Khải Đăng, Đạt G"},
-             {"Kẻ Say Tình", "Quốc Thiên"}, {"Kẻ Say Tình 2", "Quốc Thiên"}}) {
+             {"Nắng Ấm Xa Dần", "Sơn Tùng M-TP"},
+             {"Âm Thầm Bên Em", "Sơn Tùng M-TP"},
+             {"Em Của Ngày Hôm Qua", "Sơn Tùng M-TP"},
+             {"Bạc Phận", "Jack, K-ICM"},
+             {"Sóng Gió", "Jack, K-ICM"},
+             {"Sao Em Vô Tình", "Jack"},
+             {"Buồn Của Anh", "Đạt G, K-ICM"},
+             {"Ngày Mai Em Đi Mất", "Khải Đăng, Đạt G"},
+             {"Kẻ Say Tình", "Quốc Thiên"},
+             {"Kẻ Say Tình 2", "Quốc Thiên"}}) {
         MusicTrack track;
         track.title = title;
         track.artist = artist;
@@ -420,8 +497,10 @@ static void TestMusicMenu() {
 
     const auto plays = [&](const char* speech) {
         const auto choice = menu.Choose(speech);
-        return choice.kind == Kind::kPlay && choice.groups.size() == 1 && choice.groups[0].size() == 1
-                   ? library[choice.groups[0][0]].title : std::string();
+        return choice.kind == Kind::kPlay && choice.groups.size() == 1 &&
+                       choice.groups[0].size() == 1
+                   ? library[choice.groups[0][0]].title
+                   : std::string();
     };
     const auto groups = [&](const char* speech) {
         const auto choice = menu.Choose(speech);
@@ -480,13 +559,17 @@ static void TestMusicMenu() {
     CHECK(menu.Mix("Jack với Sơn Tùng ai hát hay hơn").kind == Kind::kNone);
     CHECK(menu.Mix("Đừng mix Jack với Sơn Tùng").kind == Kind::kNone);
     CHECK(menu.Mix("Mở nhạc Jack").kind == Kind::kNone);
-    CHECK((music::Menu::Interleave({{0, 1, 2}, {3}, {4, 5}}) == std::vector<size_t>{0, 3, 4, 1, 5, 2}));
+    CHECK((music::Menu::Interleave({{0, 1, 2}, {3}, {4, 5}}) ==
+           std::vector<size_t>{0, 3, 4, 1, 5, 2}));
 
-    for (const char* speech : {"Tôi muốn nghe nhạc", "Mở nhạc đi", "Có những bài gì", "Cho tôi xem danh sách bài hát", "Gợi ý nhạc cho tôi"}) {
+    for (const char* speech : {"Tôi muốn nghe nhạc", "Mở nhạc đi", "Có những bài gì",
+                               "Cho tôi xem danh sách bài hát", "Gợi ý nhạc cho tôi"}) {
         CHECK(music::WantsMenu(speech));
     }
-    for (const char* speech : {"Mở nhạc Jack", "Mở bài Sóng Gió", "Tôi không muốn nghe nhạc", "Tắt nhạc", "Tự chọn nhạc đi",
-                               "Danh sách nhắc nhở", "Mở những bài tôi thích", "Mở nhạc buồn", "Bạn khỏe không", "Mở đài"}) {
+    for (const char* speech :
+         {"Mở nhạc Jack", "Mở bài Sóng Gió", "Tôi không muốn nghe nhạc", "Tắt nhạc",
+          "Tự chọn nhạc đi", "Danh sách nhắc nhở", "Mở những bài tôi thích", "Mở nhạc buồn",
+          "Bạn khỏe không", "Mở đài"}) {
         CHECK(!music::WantsMenu(speech));
     }
 
@@ -527,8 +610,10 @@ int main() {
     CHECK(music::Match({"", "Song Tùng"}, "Nắng Ấm Xa Dần", "Sơn Tùng M-TP") > 0);
     CHECK(music::Match({"", "Đạt Ghi"}, "Buồn Của Anh", "Đạt G, K-ICM") == 0);
     CHECK(music::Match({"", "Đạt G"}, "Ngày Mai Em Đi Mất", "Khải Đăng, Đạt G") > 0);
-    CHECK(music::Match({"Kẻ Say Tình 2", ""}, "Kẻ Say Tình 2", "Quốc Thiên") > music::Match({"Kẻ Say Tình 2", ""}, "Kẻ Say Tình", "Quốc Thiên"));
-    CHECK(music::Match({"Kẻ Say Tình", ""}, "Kẻ Say Tình", "Quốc Thiên") > music::Match({"Kẻ Say Tình", ""}, "Kẻ Say Tình 2", "Quốc Thiên"));
+    CHECK(music::Match({"Kẻ Say Tình 2", ""}, "Kẻ Say Tình 2", "Quốc Thiên") >
+          music::Match({"Kẻ Say Tình 2", ""}, "Kẻ Say Tình", "Quốc Thiên"));
+    CHECK(music::Match({"Kẻ Say Tình", ""}, "Kẻ Say Tình", "Quốc Thiên") >
+          music::Match({"Kẻ Say Tình", ""}, "Kẻ Say Tình 2", "Quốc Thiên"));
     CHECK(music::Match({"Lạc Trôi", ""}, "Lac Troi - Son Tung M-TP", "Toronono") == 0);
     CHECK(music::Match({"Lạc Trôi", "Sơn Tùng M-TP"}, "LẠC TRÔI", "Son Tung M-TP Official") > 0);
 

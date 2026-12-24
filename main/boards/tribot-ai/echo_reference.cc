@@ -70,7 +70,8 @@ void EchoReference::RestartMic() {
 }
 
 int64_t EchoReference::EndOf(uint64_t sample) const {
-    const uint32_t block = static_cast<uint32_t>(sample / mic_block_) + lost_.load(std::memory_order_acquire);
+    const uint32_t block =
+        static_cast<uint32_t>(sample / mic_block_) + lost_.load(std::memory_order_acquire);
     const uint32_t blocks = blocks_.load(std::memory_order_acquire);
     if (block >= blocks || blocks - block > kBlocks) {
         return kSilent;
@@ -84,7 +85,8 @@ bool EchoReference::Ready(int count) const {
     if (end == kSilent) {
         return true;
     }
-    const int64_t position = end - (mic_block_ - static_cast<int>(last % mic_block_)) * 3 / 2 + kLead + kTaps / 2 + 3;
+    const int64_t position =
+        end - (mic_block_ - static_cast<int>(last % mic_block_)) * 3 / 2 + kLead + kTaps / 2 + 3;
     return static_cast<int64_t>(play_count_.load(std::memory_order_acquire)) >= position;
 }
 
@@ -99,7 +101,8 @@ void EchoReference::Read(int16_t* out, int count) {
         const int64_t first = (twice >> 1) - (kTaps / 2 - 1);
         const int needed = run * 3 / 2 + kTaps + 1;
         const int64_t played = play_count_.load(std::memory_order_acquire);
-        if (end != kSilent && first >= 0 && first + needed <= played && played - first < kRing - 512) {
+        if (end != kSilent && first >= 0 && first + needed <= played &&
+            played - first < kRing - 512) {
             float window[kRun * 3 / 2 + kTaps + 1];
             for (int i = 0; i < needed; i++) {
                 window[i] = played_[static_cast<uint32_t>(first + i) % kRing];

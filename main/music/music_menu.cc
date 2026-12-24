@@ -32,16 +32,18 @@ bool Has(const std::string& folded, std::initializer_list<const char*> phrases) 
 
 bool IsFiller(const std::string& word) {
     static const char* const kFillers[] = {
-        "so",  "thu", "bai", "chon", "mo",   "phat", "bat", "nghe", "cho",    "toi",  "minh", "tui", "di",   "nhe",
-        "nha", "a",   "cai", "lua",  "muon", "la",   "voi", "va",   "mix",    "tron", "cung", "ban", "nhac", "choi",
-        "hat", "ca",  "si",  "cua",  "u",    "o",    "em",  "anh",  "tribot", "oi",   "roi",  "luon", "lay", "ok"};
-    return std::any_of(std::begin(kFillers), std::end(kFillers), [&](const char* filler) { return word == filler; });
+        "so",  "thu",  "bai",  "chon",   "mo",   "phat", "bat",  "nghe", "cho", "toi", "minh",
+        "tui", "di",   "nhe",  "nha",    "a",    "cai",  "lua",  "muon", "la",  "voi", "va",
+        "mix", "tron", "cung", "ban",    "nhac", "choi", "hat",  "ca",   "si",  "cua", "u",
+        "o",   "em",   "anh",  "tribot", "oi",   "roi",  "luon", "lay",  "ok"};
+    return std::any_of(std::begin(kFillers), std::end(kFillers),
+                       [&](const char* filler) { return word == filler; });
 }
 
 int Unit(const std::string& word) {
-    static const std::pair<const char*, int> kUnits[] = {{"mot", 1}, {"hai", 2}, {"ba", 3},  {"bon", 4},
-                                                         {"tu", 4},  {"nam", 5}, {"lam", 5}, {"sau", 6},
-                                                         {"bay", 7}, {"tam", 8}, {"chin", 9}};
+    static const std::pair<const char*, int> kUnits[] = {
+        {"mot", 1}, {"hai", 2}, {"ba", 3},  {"bon", 4}, {"tu", 4},  {"nam", 5},
+        {"lam", 5}, {"sau", 6}, {"bay", 7}, {"tam", 8}, {"chin", 9}};
     for (const auto& [name, value] : kUnits) {
         if (word == name) {
             return value;
@@ -50,7 +52,8 @@ int Unit(const std::string& word) {
     return 0;
 }
 
-// Reads "số 2", "bài mười hai" or "mix một với ba". Any other word means that it is no plain answer.
+// Reads "số 2", "bài mười hai" or "mix một với ba". Any other word means that it is no plain
+// answer.
 std::vector<size_t> ReadNumbers(const std::vector<std::string>& words) {
     std::vector<size_t> numbers;
     int current = 0;
@@ -95,7 +98,8 @@ std::vector<size_t> ReadNumbers(const std::vector<std::string>& words) {
 bool SaysNext(const std::string& speech) {
     std::istringstream stream(speech);
     for (std::string token; stream >> token;) {
-        token.erase(std::remove_if(token.begin(), token.end(), [](char c) { return c == '.' || c == ',' || c == '!'; }),
+        token.erase(std::remove_if(token.begin(), token.end(),
+                                   [](char c) { return c == '.' || c == ',' || c == '!'; }),
                     token.end());
         if (token == "sau" || token == "Sau") {
             return true;
@@ -108,12 +112,14 @@ bool SaysNext(const std::string& speech) {
 
 bool WantsMenu(const std::string& speech) {
     const std::string folded = Fold(speech);
-    if (Has(folded, {"thich", "bao thuc", "nhac nho", "nhac lich", "dung", "khong muon", "tat", "tu chon"})) {
+    if (Has(folded, {"thich", "bao thuc", "nhac nho", "nhac lich", "dung", "khong muon", "tat",
+                     "tu chon"})) {
         return false;
     }
-    if (Has(folded, {"danh sach nhac", "danh sach bai", "danh sach cac bai", "danh sach ca si", "list nhac", "list bai",
-                     "menu nhac", "co nhung bai", "co cac bai", "co bai gi", "co bai nao", "co nhac gi", "co nhung nhac",
-                     "goi y nhac", "goi y bai", "goi y vai bai", "nghe gi bay gio", "chon nhac"})) {
+    if (Has(folded, {"danh sach nhac", "danh sach bai", "danh sach cac bai", "danh sach ca si",
+                     "list nhac", "list bai", "menu nhac", "co nhung bai", "co cac bai",
+                     "co bai gi", "co bai nao", "co nhac gi", "co nhung nhac", "goi y nhac",
+                     "goi y bai", "goi y vai bai", "nghe gi bay gio", "chon nhac"})) {
         return true;
     }
     const Intent intent = ParseIntent(speech);
@@ -130,7 +136,8 @@ Menu::Menu(const std::vector<MusicTrack>& library) : library_(library) {
     for (size_t i = 0; i < library_.size(); i++) {
         for (const auto& text : Split(library_[i].artist, ',')) {
             const std::string key = ArtistKey(text);
-            auto name = std::find_if(names.begin(), names.end(), [&](const Name& known) { return known.key == key; });
+            auto name = std::find_if(names.begin(), names.end(),
+                                     [&](const Name& known) { return known.key == key; });
             if (name == names.end()) {
                 name = names.insert(names.end(), Name{text, key, {}});
             }
@@ -144,7 +151,8 @@ Menu::Menu(const std::vector<MusicTrack>& library) : library_(library) {
         const Name* best = nullptr;
         size_t most = 0;
         for (const auto& name : names) {
-            const size_t added = std::count_if(name.songs.begin(), name.songs.end(), [&](size_t i) { return !covered[i]; });
+            const size_t added = std::count_if(name.songs.begin(), name.songs.end(),
+                                               [&](size_t i) { return !covered[i]; });
             if (added > most) {
                 most = added;
                 best = &name;
@@ -244,15 +252,18 @@ Menu::Choice Menu::Mix(const std::string& speech) const {
             folded.erase(at);
         }
     }
-    if (Has(folded, {"khong", "dung", "ngung", "tat", "la gi", "la ai", "ai hat", "chua", "tai sao"})) {
+    if (Has(folded,
+            {"khong", "dung", "ngung", "tat", "la gi", "la ai", "ai hat", "chua", "tai sao"})) {
         return choice;
     }
     const auto words = Split(folded, ' ');
     const auto artists = FindArtists(words);
     const bool asked = Has(folded, {"mix", "tron", "xen ke", "lien khuc", "ket hop"});
     if (artists.size() < 2) {
-        const bool everything = Has(folded, {"mix nhac", "mix tat ca", "mix het", "mix list", "mix danh sach", "mix cac bai",
-                                             "tron nhac", "tron tat ca", "tron het", "tron danh sach", "tron cac bai"});
+        const bool everything =
+            Has(folded,
+                {"mix nhac", "mix tat ca", "mix het", "mix list", "mix danh sach", "mix cac bai",
+                 "tron nhac", "tron tat ca", "tron het", "tron danh sach", "tron cac bai"});
         // "Mix Jack với ..." someone who is not stored: the assistant has to say so.
         if (!everything || !artists.empty() || Has(folded, {"voi", "va", "cung", "cua"})) {
             return choice;
@@ -260,7 +271,8 @@ Menu::Choice Menu::Mix(const std::string& speech) const {
         return MixAll();
     }
     const bool plural = Has(folded, {"cac bai", "nhung bai", "may bai"});
-    const bool plain = Has(folded, {"mo", "phat", "bat", "nghe", "choi"}) && (!Has(folded, {"bai"}) || plural);
+    const bool plain =
+        Has(folded, {"mo", "phat", "bat", "nghe", "choi"}) && (!Has(folded, {"bai"}) || plural);
     if (!asked && !plain) {
         return choice;
     }
@@ -280,7 +292,8 @@ Menu::Choice Menu::Choose(const std::string& speech) {
     if (words.empty() || words.size() > 12) {
         return choice;
     }
-    if (folded == "thoi" || Has(folded, {"khong nghe", "thoi khoi", "thoi khong", "dong danh sach", "tat danh sach", "huy"})) {
+    if (folded == "thoi" || Has(folded, {"khong nghe", "thoi khoi", "thoi khong", "dong danh sach",
+                                         "tat danh sach", "huy"})) {
         choice.kind = Kind::kClose;
         return choice;
     }
@@ -296,9 +309,12 @@ Menu::Choice Menu::Choose(const std::string& speech) {
         return turn(page_ + pages() - 1);
     }
     // "Trang sau" often comes back as "chân sâu" or "trăng sâu".
-    const bool misheard_next = words.size() == 2 && words[1] == "sau" && !IsFiller(words[0]) && Unit(words[0]) == 0;
-    if (words.size() <= 6 && (misheard_next || SaysNext(speech) || Has(folded, {"trang tiep", "trang ke", "xem tiep", "xem them", "con gi nua",
-                                                                "con bai nao", "qua trang", "tiep theo"}))) {
+    const bool misheard_next =
+        words.size() == 2 && words[1] == "sau" && !IsFiller(words[0]) && Unit(words[0]) == 0;
+    if (words.size() <= 6 &&
+        (misheard_next || SaysNext(speech) ||
+         Has(folded, {"trang tiep", "trang ke", "xem tiep", "xem them", "con gi nua", "con bai nao",
+                      "qua trang", "tiep theo"}))) {
         return turn(page_ + 1);
     }
     if (about_page) {
@@ -309,7 +325,8 @@ Menu::Choice Menu::Choose(const std::string& speech) {
 
     const auto numbers = ReadNumbers(words);
     if (!numbers.empty()) {
-        if (std::any_of(numbers.begin(), numbers.end(), [&](size_t number) { return number > items_.size(); })) {
+        if (std::any_of(numbers.begin(), numbers.end(),
+                        [&](size_t number) { return number > items_.size(); })) {
             return choice;
         }
         if (numbers.size() == 1) {
@@ -341,7 +358,8 @@ Menu::Choice Menu::Choose(const std::string& speech) {
         for (size_t i = begin; i < end; i++) {
             name += (name.empty() ? "" : " ") + words[i];
         }
-        if (const auto key = std::find(keys_.begin(), keys_.end(), ArtistKey(name)); key != keys_.end()) {
+        if (const auto key = std::find(keys_.begin(), keys_.end(), ArtistKey(name));
+            key != keys_.end()) {
             choice.kind = Kind::kPlay;
             choice.groups.push_back(items_[key - keys_.begin()].songs);
             return choice;
@@ -379,7 +397,8 @@ std::vector<size_t> Menu::Interleave(const std::vector<std::vector<size_t>>& gro
     }
     for (size_t i = 0; i < longest; i++) {
         for (const auto& group : groups) {
-            if (i < group.size() && std::find(mixed.begin(), mixed.end(), group[i]) == mixed.end()) {
+            if (i < group.size() &&
+                std::find(mixed.begin(), mixed.end(), group[i]) == mixed.end()) {
                 mixed.push_back(group[i]);
             }
         }

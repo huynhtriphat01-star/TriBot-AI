@@ -1,12 +1,13 @@
 #ifndef SOUND_METER_H
 #define SOUND_METER_H
 
-#include <atomic>
 #include <array>
+#include <atomic>
 #include <cstdint>
 
-// Watches what the speaker plays, for the mouth and for dancing. The audio task only copies samples;
-// the analysis runs on the task that draws. A sample torn between the two is harmless here.
+// Watches what the speaker plays, for the mouth and for dancing. The audio task only copies
+// samples; the analysis runs on the task that draws. A sample torn between the two is harmless
+// here.
 class SoundMeter {
 public:
     static constexpr int kBands = 16;

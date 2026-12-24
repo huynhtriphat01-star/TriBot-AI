@@ -8,15 +8,15 @@ namespace music {
 struct Intent {
     enum class Kind {
         kNone,
-        kSong,       // song, and artist when named
-        kArtist,     // artist
-        kNewest,     // artist
+        kSong,    // song, and artist when named
+        kArtist,  // artist
+        kNewest,  // artist
         kFavorites,
         kLast,
         kYesterday,
         kTrending,
         kRadio,
-        kMood,       // mood: focus, sleep, workout, happy, sad or relax
+        kMood,  // mood: focus, sleep, workout, happy, sad or relax
         kSurprise,
         kSameArtist,
         kLike,

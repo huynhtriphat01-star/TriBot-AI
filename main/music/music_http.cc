@@ -26,7 +26,8 @@ std::string HostOf(const std::string& url) {
 
 std::unique_ptr<Http> TakeIdle(const std::string& url) {
     std::lock_guard<std::mutex> lock(idle_mutex);
-    if (!idle_http || idle_host != HostOf(url) || esp_timer_get_time() - idle_since > kIdleLimitUs) {
+    if (!idle_http || idle_host != HostOf(url) ||
+        esp_timer_get_time() - idle_since > kIdleLimitUs) {
         return nullptr;
     }
     return std::move(idle_http);

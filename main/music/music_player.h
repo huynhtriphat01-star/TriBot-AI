@@ -1,9 +1,9 @@
 #ifndef MUSIC_PLAYER_H
 #define MUSIC_PLAYER_H
 
+#include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
-#include <esp_timer.h>
 
 #include <atomic>
 #include <functional>
@@ -27,10 +27,11 @@ public:
     void RegisterTools();
     // Obeys plain music requests at once, without waiting for the server to call a tool.
     void OnUserSpeech(const std::string& text);
-    // Shows the list to choose from: the page, such as "1/6", and rows of number and label. No rows hide it.
-    // `marked` is the row that a button would choose, or -1.
-    using MenuView = std::function<void(const std::string& page,
-                                        const std::vector<std::pair<std::string, std::string>>& rows, int marked)>;
+    // Shows the list to choose from: the page, such as "1/6", and rows of number and label. No rows
+    // hide it. `marked` is the row that a button would choose, or -1.
+    using MenuView = std::function<void(
+        const std::string& page, const std::vector<std::pair<std::string, std::string>>& rows,
+        int marked)>;
     // Without a view, a request that names nothing is left to the assistant.
     void SetMenuView(MenuView view) { menu_view_ = std::move(view); }
     // The list can be used with one button. Both do nothing and return false when it is not shown.
@@ -56,8 +57,8 @@ private:
 
     std::atomic<Mode> mode_{Mode::kStopped};
     std::atomic<bool> held_{false};
-    std::atomic<bool> skipped_{false};  // The user asked for the next song
-    std::atomic<uint32_t> generation_{0};  // bumped to abandon the current track
+    std::atomic<bool> skipped_{false};       // The user asked for the next song
+    std::atomic<uint32_t> generation_{0};    // bumped to abandon the current track
     std::atomic<uint32_t> requested_ms_{0};  // When the music was asked for, 0 once it is heard
     // How to end the chat that asked for the music, so that it can be heard.
     enum class EndChat { kNo, kAfterReply, kNow };

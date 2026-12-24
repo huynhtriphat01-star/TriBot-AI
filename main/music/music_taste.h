@@ -17,12 +17,12 @@ public:
     struct Entry {
         std::string title;
         std::string artist;
-        std::string url;      // Empty for a stored song
+        std::string url;  // Empty for a stored song
         int64_t last = 0;
-        int64_t before = 0;   // Latest play on an earlier day than `last`
+        int64_t before = 0;  // Latest play on an earlier day than `last`
         int plays = 0;
-        int score = 0;        // Moving average of how much was heard, -100 to 100
-        int opinion = 0;      // 1 liked, -1 disliked, 0 never said
+        int score = 0;    // Moving average of how much was heard, -100 to 100
+        int opinion = 0;  // 1 liked, -1 disliked, 0 never said
     };
 
     // `heard` is the share of the track that was played, 0 to 100.

@@ -15,8 +15,8 @@
 #include "mascot_engine.h"
 #include "sound_meter.h"
 
-// 160x128 LCD with an animated mascot that fills the screen, and makes room for a subtitle. It comes from
-// `mascot.bin` in the assets; without that file a simple robot face is drawn instead.
+// 160x128 LCD with an animated mascot that fills the screen, and makes room for a subtitle. It
+// comes from `mascot.bin` in the assets; without that file a simple robot face is drawn instead.
 class TriBotDisplay : public SpiLcdDisplay {
 public:
     using SpiLcdDisplay::SpiLcdDisplay;
@@ -32,8 +32,10 @@ public:
     void BeTender(uint32_t ms);
     // Shows an event such as "greet" or "celebrate". `cue` must be a constant.
     void Announce(const char* cue, uint32_t ms);
-    // Covers the face with a numbered list, headed by whether the robot is listening. No rows remove it.
-    void ShowMenu(const std::string& page, const std::vector<std::pair<std::string, std::string>>& rows, int marked);
+    // Covers the face with a numbered list, headed by whether the robot is listening. No rows
+    // remove it.
+    void ShowMenu(const std::string& page,
+                  const std::vector<std::pair<std::string, std::string>>& rows, int marked);
     // Frames per second and drawing time since the last call, as JSON.
     std::string DescribeAnimation();
     // Keeps the Vietnamese font first; `text_font` only supplies other scripts.
@@ -42,7 +44,7 @@ public:
 private:
     // Everything the face is drawn from. Values ease toward the current target.
     struct Pose {
-        float eye_open = 1.0f;    // 0 closed .. 1.2 wide
+        float eye_open = 1.0f;  // 0 closed .. 1.2 wide
         float eye_width = 1.0f;
         float brow = 0.0f;        // -1 sad tilt .. +1 angry tilt
         float smile = 0.35f;      // -1 frown .. +1 grin
@@ -81,7 +83,8 @@ private:
     float idle_gaze_x_ = 0.0f;
     float idle_gaze_y_ = 0.0f;
 
-    // What is on the screen, in pixels. Drawing takes a third of a core, so equal frames are skipped.
+    // What is on the screen, in pixels. Drawing takes a third of a core, so equal frames are
+    // skipped.
     using Look = std::array<int, 13>;
     Look drawn_{};
 

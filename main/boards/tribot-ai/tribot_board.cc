@@ -1,21 +1,21 @@
 #include "application.h"
 #include "button.h"
-#include "companion.h"
 #include "codecs/no_audio_codec.h"
+#include "companion.h"
 #include "config.h"
-#include "tribot_audio_codec.h"
 #include "music/audius_provider.h"
 #include "music/catalog_provider.h"
 #include "music/local_provider.h"
 #include "music/music_player.h"
+#include "tribot_audio_codec.h"
 #include "tribot_display.h"
 #include "wifi_board.h"
 
 #include <driver/spi_common.h>
+#include <esp_heap_caps.h>
 #include <esp_lcd_panel_io.h>
 #include <esp_lcd_panel_ops.h>
 #include <esp_lcd_panel_vendor.h>
-#include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <cJSON.h>
 
@@ -86,10 +86,14 @@ private:
             {0xC4, 2, {0x8A, 0xEE}},
             {0xC5, 1, {0x0E}},
             {0x3A, 1, {0x05}},
-            {0xE0, 16, {0x02, 0x1C, 0x07, 0x12, 0x37, 0x32, 0x29, 0x2D,
-                        0x29, 0x25, 0x2B, 0x39, 0x00, 0x01, 0x03, 0x10}},
-            {0xE1, 16, {0x03, 0x1D, 0x07, 0x06, 0x2E, 0x2C, 0x29, 0x2D,
-                        0x2E, 0x2E, 0x37, 0x3F, 0x00, 0x00, 0x02, 0x10}},
+            {0xE0,
+             16,
+             {0x02, 0x1C, 0x07, 0x12, 0x37, 0x32, 0x29, 0x2D, 0x29, 0x25, 0x2B, 0x39, 0x00, 0x01,
+              0x03, 0x10}},
+            {0xE1,
+             16,
+             {0x03, 0x1D, 0x07, 0x06, 0x2E, 0x2C, 0x29, 0x2D, 0x2E, 0x2E, 0x37, 0x3F, 0x00, 0x00,
+              0x02, 0x10}},
         };
         for (const auto& command : commands) {
             ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(io, command.reg, command.data, command.size));
@@ -109,8 +113,10 @@ private:
         }
         app.Schedule([this, held]() {
             auto& music = MusicPlayer::GetInstance();
-            // Holding matters only while the song list is shown. Otherwise a slow press is still a press.
-            if (companion_->Dismiss() || (held && music.ChooseMarkedInMenu()) || music.MarkNextInMenu()) {
+            // Holding matters only while the song list is shown. Otherwise a slow press is still a
+            // press.
+            if (companion_->Dismiss() || (held && music.ChooseMarkedInMenu()) ||
+                music.MarkNextInMenu()) {
                 return;
             }
             Application::GetInstance().ToggleChatState();
@@ -120,9 +126,10 @@ private:
     void InitializeMusic() {
         // Search replies parse into thousands of small nodes; keep them out of internal RAM.
         cJSON_Hooks hooks = {
-            .malloc_fn = [](size_t size) {
-                return heap_caps_malloc_prefer(size, 2, MALLOC_CAP_SPIRAM, MALLOC_CAP_DEFAULT);
-            },
+            .malloc_fn =
+                [](size_t size) {
+                    return heap_caps_malloc_prefer(size, 2, MALLOC_CAP_SPIRAM, MALLOC_CAP_DEFAULT);
+                },
             .free_fn = free,
         };
         cJSON_InitHooks(&hooks);
@@ -149,7 +156,8 @@ public:
 
     void SetPowerSaveLevel(PowerSaveLevel level) override {
         // The end of a chat asks for low power, which would starve the music stream.
-        const bool streaming = level == PowerSaveLevel::LOW_POWER && MusicPlayer::GetInstance().IsBusy();
+        const bool streaming =
+            level == PowerSaveLevel::LOW_POWER && MusicPlayer::GetInstance().IsBusy();
         WifiBoard::SetPowerSaveLevel(streaming ? PowerSaveLevel::PERFORMANCE : level);
     }
 
@@ -161,9 +169,9 @@ public:
 
     AudioCodec* GetAudioCodec() override {
         static TriBotAudioCodec codec(AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE,
-                                         AUDIO_I2S_SPK_GPIO_BCLK, AUDIO_I2S_SPK_GPIO_LRCK,
-                                         AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK,
-                                         AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN);
+                                      AUDIO_I2S_SPK_GPIO_BCLK, AUDIO_I2S_SPK_GPIO_LRCK,
+                                      AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK,
+                                      AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN);
         return &codec;
     }
 

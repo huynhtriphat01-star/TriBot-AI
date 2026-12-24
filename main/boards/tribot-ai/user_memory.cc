@@ -13,7 +13,8 @@ constexpr int64_t kDay = 86400;
 
 // Cuts at a character boundary and drops the separators of the stored form.
 std::string Clean(std::string text, size_t limit) {
-    std::replace_if(text.begin(), text.end(), [](char c) { return c == '\t' || c == '\n' || c == '\r'; }, ' ');
+    std::replace_if(
+        text.begin(), text.end(), [](char c) { return c == '\t' || c == '\n' || c == '\r'; }, ' ');
     if (text.size() > limit) {
         while (limit > 0 && (static_cast<unsigned char>(text[limit]) & 0xC0) == 0x80) {
             limit--;
@@ -21,14 +22,15 @@ std::string Clean(std::string text, size_t limit) {
         text.resize(limit);
     }
     const size_t first = text.find_first_not_of(' ');
-    return first == std::string::npos ? "" : text.substr(first, text.find_last_not_of(' ') - first + 1);
+    return first == std::string::npos ? ""
+                                      : text.substr(first, text.find_last_not_of(' ') - first + 1);
 }
 
 std::set<std::string> Words(const std::string& text) {
     // Words that appear in any question
-    static const std::set<std::string> kCommon = {"toi", "minh", "la",  "gi",   "cua", "co",  "khong", "nao",
-                                                  "ban", "nho",  "biet", "ai",  "o",   "dau", "thi",   "ma",
-                                                  "va",  "cho",  "duoc", "bao", "nhieu", "khi"};
+    static const std::set<std::string> kCommon = {
+        "toi", "minh", "la",  "gi",  "cua", "co", "khong", "nao",  "ban", "nho",   "biet",
+        "ai",  "o",    "dau", "thi", "ma",  "va", "cho",   "duoc", "bao", "nhieu", "khi"};
     std::istringstream stream(music::Fold(text));
     std::set<std::string> words;
     for (std::string word; stream >> word;) {
@@ -52,8 +54,8 @@ bool UserMemory::IsSensitive(const std::string& text) {
         }
     }
     const std::string folded = " " + music::Fold(text) + " ";
-    for (const char* word : {"mat khau", "password", "ma pin", "ma otp", "otp", "so the", "can cuoc", "cccd", "cmnd",
-                             "so tai khoan", "cvv", "ho chieu"}) {
+    for (const char* word : {"mat khau", "password", "ma pin", "ma otp", "otp", "so the",
+                             "can cuoc", "cccd", "cmnd", "so tai khoan", "cvv", "ho chieu"}) {
         if (folded.find(" " + std::string(word) + " ") != std::string::npos) {
             return true;
         }
@@ -61,8 +63,9 @@ bool UserMemory::IsSensitive(const std::string& text) {
     return false;
 }
 
-UserMemory::Result UserMemory::Remember(const std::string& who, const std::string& topic, const std::string& text,
-                                        bool certain, int days, int64_t now) {
+UserMemory::Result UserMemory::Remember(const std::string& who, const std::string& topic,
+                                        const std::string& text, bool certain, int days,
+                                        int64_t now) {
     Entry entry;
     entry.who = Clean(who, 32);
     entry.topic = Clean(topic, 64);
@@ -78,7 +81,8 @@ UserMemory::Result UserMemory::Remember(const std::string& who, const std::strin
     entry.expires = days > 0 ? now + days * kDay : 0;
 
     const auto known = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& e) {
-        return music::Fold(e.who) == music::Fold(entry.who) && music::Fold(e.topic) == music::Fold(entry.topic);
+        return music::Fold(e.who) == music::Fold(entry.who) &&
+               music::Fold(e.topic) == music::Fold(entry.topic);
     });
     Result result = Result::kSaved;
     if (known != entries_.end()) {
@@ -100,7 +104,8 @@ std::vector<UserMemory::Entry> UserMemory::List(int64_t now) const {
     std::vector<Entry> valid;
     std::copy_if(entries_.begin(), entries_.end(), std::back_inserter(valid),
                  [&](const Entry& e) { return e.expires == 0 || e.expires > now; });
-    std::stable_sort(valid.begin(), valid.end(), [](const Entry& a, const Entry& b) { return a.updated > b.updated; });
+    std::stable_sort(valid.begin(), valid.end(),
+                     [](const Entry& a, const Entry& b) { return a.updated > b.updated; });
     return valid;
 }
 
@@ -118,7 +123,8 @@ std::vector<UserMemory::Entry> UserMemory::Recall(const std::string& question, i
             ranked.emplace_back(score + entry.confidence, entry);
         }
     }
-    std::stable_sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::stable_sort(ranked.begin(), ranked.end(),
+                     [](const auto& a, const auto& b) { return a.first > b.first; });
     std::vector<Entry> found;
     for (size_t i = 0; i < ranked.size() && i < 5; i++) {
         found.push_back(ranked[i].second);
@@ -151,8 +157,9 @@ void UserMemory::Shrink(int64_t now) {
 std::string UserMemory::Save() const {
     std::string text;
     for (const auto& e : entries_) {
-        text += std::to_string(e.id) + '\t' + std::to_string(e.confidence) + '\t' + std::to_string(e.updated) + '\t' +
-                std::to_string(e.expires) + '\t' + e.who + '\t' + e.topic + '\t' + e.text + '\n';
+        text += std::to_string(e.id) + '\t' + std::to_string(e.confidence) + '\t' +
+                std::to_string(e.updated) + '\t' + std::to_string(e.expires) + '\t' + e.who + '\t' +
+                e.topic + '\t' + e.text + '\n';
     }
     return text;
 }

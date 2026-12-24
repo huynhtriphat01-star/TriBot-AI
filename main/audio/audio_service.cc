@@ -797,7 +797,8 @@ bool AudioService::IsIdle() {
 bool AudioService::PushPcm(std::vector<int16_t>&& pcm) {
     std::unique_lock<std::mutex> lock(audio_queue_mutex_);
     const bool ready = audio_queue_cv_.wait_for(lock, std::chrono::milliseconds(200), [this]() {
-        return service_stopped_.load() || audio_playback_queue_.size() < MAX_PLAYBACK_TASKS_IN_QUEUE;
+        return service_stopped_.load() ||
+               audio_playback_queue_.size() < MAX_PLAYBACK_TASKS_IN_QUEUE;
     });
     if (!ready || service_stopped_.load()) {
         return false;
