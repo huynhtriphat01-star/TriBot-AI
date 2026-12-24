@@ -25,6 +25,14 @@ TriBot is a small robot that chats in Vietnamese, finds and plays music, remembe
 
 It is built on the open-source [XiaoZhi ESP32](https://github.com/78/xiaozhi-esp32) firmware, which provides the voice pipeline and the connection to the assistant server. The music system, echo reference, mascot engine, memory and self-care tools are [new in this project](docs/tribot/ARCHITECTURE.md#inherited-and-new).
 
+## See it work
+
+<p align="center"><a href="docs/images/demo.mp4"><img src="docs/images/demo.webp" alt="The robot on a breadboard answers, then its mascot dances to music" width="440"></a></p>
+
+<p align="center"><b><a href="docs/images/demo.mp4">▶ Watch with sound (39 s)</a></b></p>
+
+One continuous take on the real robot, in Vietnamese: it asks which city, reads out the weather, then finds music for studying. The music itself is muted here because its licence does not allow use in a video.
+
 ## Features
 
 | | |
@@ -59,6 +67,8 @@ Say **"Jarvis"**, wait for the robot to answer, then speak Vietnamese.
 The first five rows are understood on the chip once the sentence is recognised. The others go through the assistant. While music plays, say "Jarvis" before each command.
 
 ## Hardware
+
+![The real circuit: ESP32-S3, screen, microphone, amplifier and speaker](docs/images/photo.jpg)
 
 | Part | Pins on the ESP32-S3 |
 |---|---|

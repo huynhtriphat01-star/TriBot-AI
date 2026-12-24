@@ -25,6 +25,14 @@ TriBot là robot nhỏ biết trò chuyện bằng tiếng Việt, tìm và mở
 
 Dự án xây trên firmware mã nguồn mở [XiaoZhi ESP32](https://github.com/78/xiaozhi-esp32), nền tảng lo phần âm thanh và kết nối máy chủ trợ lý. Hệ thống nhạc, lọc tiếng loa, engine mascot, trí nhớ và công cụ tự chăm sóc là [phần mới của dự án này](docs/tribot/ARCHITECTURE.md#inherited-and-new).
 
+## Xem robot chạy
+
+<p align="center"><a href="docs/images/demo.mp4"><img src="docs/images/demo.webp" alt="Robot trên breadboard trả lời, rồi mascot nhảy theo nhạc" width="440"></a></p>
+
+<p align="center"><b><a href="docs/images/demo.mp4">▶ Xem bản có tiếng (39 giây)</a></b></p>
+
+Quay một mạch trên robot thật: robot hỏi thành phố, đọc thời tiết, rồi tìm nhạc để học bài. Riêng tiếng nhạc đã được tắt vì giấy phép của bài không cho dùng trong video.
+
 ## Tính năng
 
 | | |
@@ -59,6 +67,8 @@ Gọi **"Jarvis"**, đợi robot đáp rồi nói.
 Năm dòng đầu được hiểu ngay trên chip sau khi máy chủ nhận ra câu nói. Các dòng còn lại do trợ lý xử lý. Khi nhạc đang phát, hãy gọi "Jarvis" trước mỗi lệnh.
 
 ## Phần cứng
+
+![Mạch thật: ESP32-S3, màn hình, micro, mạch khuếch đại và loa](docs/images/photo.jpg)
 
 | Linh kiện | Chân trên ESP32-S3 |
 |---|---|
