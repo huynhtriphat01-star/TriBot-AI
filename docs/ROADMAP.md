@@ -11,7 +11,7 @@ Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột g
 | TriCare: an toàn, thở, grounding, nhật ký, phong cách | Xong phần lõi | `docs/tricare/SAFETY.md` |
 | TriCare: khảo sát 30 nghiên cứu và bộ dữ liệu | Chưa làm | |
 | TriCare: mô hình cảm xúc giọng nói | Chưa làm | Xem điểm chặn |
-| TriVoice: AEC, ngắt lời khi robot đang nói | Chưa làm | Xem điểm chặn |
+| TriVoice: AEC, ngắt lời khi robot đang nói | Một phần | Xem MAX 5 |
 | TriSearch: tra cứu Internet | Chưa làm | Thời tiết đã có |
 | TriAgent: nhắc việc, báo thức, Pomodoro | Xong | Chưa thử hết bằng giọng nói. Chưa có IoT |
 | TriEmotion: mascot, 122 clip, nhép miệng, phổ nhạc, nhảy theo nhịp | Xong | 11 đến 18 khung hình/giây, mục tiêu là 20. Nhịp là ước lượng. Chưa nén theo khung chênh lệch. Pack hình nguyên khối không nhép miệng |
@@ -19,7 +19,7 @@ Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột g
 | MAX 1: đo phần cứng | Xong | `docs/research/HARDWARE_BASELINE.md` |
 | MAX 3: điều phối theo tài nguyên | Một phần | Tự giảm khung hình khi bận; chưa có định tuyến mô hình |
 | MAX 4: các mô hình Tiny | Chưa làm | Xem điểm chặn. SRAM trống thấp nhất 33 KB |
-| MAX 5: AEC, ngắt lời, equalizer | Một phần | AEC chạy khi chờ từ đánh thức: nghe được 11/40 lần trong nhạc, trước là 3/40. Từ có sẵn "Jarvis" được 25/40, chờ chủ dự án chọn. Chưa có ngắt lời khi robot nói, equalizer |
+| MAX 5: AEC, ngắt lời, equalizer | Một phần | AEC chạy khi chờ từ đánh thức. "Jarvis" nghe được 25/40 lần trong nhạc. Ngắt lời khi robot nói mới được 5/19. Chưa có equalizer |
 | MAX 9: hoạt động ngoại tuyến | Một phần | Nhạc trong máy, nhắc việc, bài tập thở chạy tại chỗ, nhưng nhận dạng lời nói vẫn cần mạng |
 | MAX 11: so sánh từng phần | Chưa làm | |
 | Bộ câu lệnh | 1.175 câu + 100 câu cũ | Do người viết mã soạn, chưa có câu từ người dùng khác |
@@ -29,7 +29,7 @@ Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột g
 ## Điểm chặn
 
 - **Nhạc Việt phổ biến:** chưa tìm được nguồn vừa miễn phí vừa được phép phát trọn bài gốc.
-- **AEC:** loa MAX98357A không có đường tín hiệu hồi về vi điều khiển. Có thể thử AEC bằng phần mềm với tín hiệu đang phát làm tham chiếu; hiệu quả chưa biết. Muốn ra lệnh khi nhạc đang phát, hiện phải gọi "Hi TriBot" trước.
+- **Ra lệnh khi nhạc đang phát:** phải gọi "Jarvis" trước. AEC bằng phần mềm lấy tham chiếu từ bộ đệm loa; ở âm lượng 90 vẫn phải gọi to, gần.
 - **Mô hình cảm xúc giọng nói:** chưa có bộ dữ liệu tiếng Việt đã kiểm tra giấy phép; huấn luyện trên Kaggle hoặc Colab cần chủ dự án đăng nhập. Mô hình học từ giọng diễn tiếng Anh nhiều khả năng không đúng với tiếng Việt.
 - **MusicBrainz** trả lỗi 503 khoảng 5/6 lần khi thử ngày 24/12/2026. Đã dùng Wikidata trước, MusicBrainz là dự phòng.
 

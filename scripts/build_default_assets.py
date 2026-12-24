@@ -1072,15 +1072,12 @@ def main():
             "language": language,
             "duration": 3000,  # Default duration in ms
             "threshold": custom_wake_word_config['threshold'],
-            # ';' separates alternative pronunciations of the same wake word.
             "commands": [
                 {
-                    "command": spelling.strip(),
+                    "command": custom_wake_word_config['wake_word'],
                     "text": custom_wake_word_config['display'],
                     "action": "wake"
                 }
-                for spelling in custom_wake_word_config['wake_word'].split(';')
-                if spelling.strip()
             ]
         }
         print(f"  custom wake word: {custom_wake_word_config['wake_word']} ({custom_wake_word_config['display']})")

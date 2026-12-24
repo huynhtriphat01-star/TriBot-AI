@@ -91,6 +91,18 @@ Cùng firmware AEC, cùng bài hát, âm lượng và mức giọng. Mỗi ô 10
 60 giây nhạc không có lần đánh thức nhầm nào với hai từ WakeNet. Giọng thử là giọng Anh do máy đọc, trộn số vào micro;
 chưa thử giọng người Việt đọc "Jarvis", và chưa đo đánh thức nhầm lâu dài.
 
+### "Jarvis" qua toàn bộ đường xử lý
+
+Từ 24/12/2026 robot dùng "Jarvis". Giọng đọc tổng hợp trộn vào micro, robot tự nối máy chủ và trả lời như thật.
+
+| Phép thử | Kết quả |
+|---|---|
+| Gọi khi yên tĩnh | 8/8 |
+| Máy chủ nhận đúng câu hỏi mẫu và robot trả lời | 8/8 |
+| Gọi khi robot đang nói, âm lượng 90 | 2/10 lần gọi |
+| Gọi khi robot đang nói, âm lượng 60 | 3/9 lần gọi |
+| Gọi khi đang phát nhạc, âm lượng 60 | được, 2 lượt thử |
+
 ## Nhận xét
 
 - Tác vụ nặng nhất là `audio_afe` (từ đánh thức và lọc tiếng), 31 đến 39% nhân 1. Khi rảnh, nhân 0 gần như trống.

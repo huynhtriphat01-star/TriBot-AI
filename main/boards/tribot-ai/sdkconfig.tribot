@@ -1,14 +1,13 @@
 CONFIG_BOARD_TYPE_TRIBOT_AI=y
 CONFIG_LANGUAGE_VI_VN=y
 
-# Wake word "Hi TriBot": English MultiNet hears the Vietnamese "tr" and "ch" as an English "j"
+# Wake word "Jarvis": a ready-made WakeNet model, heard better than a custom phrase while music plays.
+# See docs/research/HARDWARE_BASELINE.md for the comparison.
 CONFIG_WAKE_WORD_DISABLED=n
-CONFIG_USE_CUSTOM_WAKE_WORD=y
+CONFIG_USE_AFE_WAKE_WORD=y
+CONFIG_SR_WN_WN9_JARVIS_TTS=y
 CONFIG_SR_MN_CN_NONE=y
-CONFIG_SR_MN_EN_MULTINET7_QUANT=y
-CONFIG_CUSTOM_WAKE_WORD="hi tribot;hi jai bot;hi jee bot;hi jay bot;hi jai bob;hi jai boat;hi chee bot"
-CONFIG_CUSTOM_WAKE_WORD_DISPLAY="Hi TriBot"
-CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=3
+CONFIG_SR_MN_EN_NONE=y
 
 # Logs on the USB port the board is flashed through
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

@@ -40,8 +40,8 @@ Cấu hình riêng của TriBot nằm trong `sdkconfig.tribot`. Sau khi sửa fi
 
 - Sai màu, lệch hoặc ngược hình: sửa các hằng `DISPLAY_*` trong `config.h`.
 - Micro: `AUDIO_INPUT_HIGH_PASS_HZ` (lọc ù) và `AUDIO_INPUT_GAIN` (độ to) trong `config.h`.
-- Wake word: `CONFIG_CUSTOM_WAKE_WORD` (các cách đọc cách nhau bằng `;`) và
-  `CONFIG_CUSTOM_WAKE_WORD_THRESHOLD` (nhỏ hơn thì nhạy hơn).
+- Wake word: "Jarvis", chọn bằng `CONFIG_SR_WN_WN9_JARVIS_TTS`. Đổi sang từ có sẵn khác thì thay dòng này bằng một mục
+  `CONFIG_SR_WN_WN9_*` khác của ESP-SR. Sau khi đổi phải nạp lại cả phân vùng `assets`, vì mô hình nằm ở đó.
 
 ## Âm nhạc
 
