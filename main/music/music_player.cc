@@ -29,6 +29,7 @@
 #include "music_match.h"
 #include "settings.h"
 #include "song_identifier.h"
+#include "user_store.h"
 
 #define TAG "MusicPlayer"
 
@@ -89,7 +90,15 @@ void MusicPlayer::RegisterTools() {
     xTaskCreatePinnedToCoreWithCaps([](void* arg) { static_cast<MusicPlayer*>(arg)->Run(); }, "music", 12 * 1024,
                                     this, 4, &task_, 0, MALLOC_CAP_SPIRAM);
 
-    taste_.Load(Settings("music").GetString("taste"));
+    std::string taste = user_store::Load("taste");
+    if (taste.empty()) {
+        // Kept in the system partition before the personal one existed
+        taste = Settings("music").GetString("taste");
+        if (!taste.empty() && user_store::Save("taste", taste)) {
+            Settings("music", true).EraseKey("taste");
+        }
+    }
+    taste_.Load(taste);
 
     auto& mcp = McpServer::GetInstance();
     mcp.AddTool("self.music.play",
@@ -275,6 +284,7 @@ void MusicPlayer::SearchSong(Search& search) {
     bool reached = true;
     bool identified = false;
     std::vector<MusicTrack> known;
+    std::vector<std::string> credits;
     for (auto& provider : providers_) {
         std::vector<MusicTrack> tracks;
         const bool ok = provider->Search(query, tracks);
@@ -297,10 +307,16 @@ void MusicPlayer::SearchSong(Search& search) {
             // that is meant only if its artist is one who recorded that song.
             if (!identified) {
                 identified = true;
-                music::Identify(query, known);
+                music::DescribeSong(query.song, credits);
+                if (credits.empty()) {
+                    music::Identify(query, known);
+                }
             }
             std::erase_if(tracks, [&](const MusicTrack& track) {
-                return !track.trusted && std::none_of(known.begin(), known.end(), [&](const MusicTrack& real) {
+                const bool credited = std::any_of(credits.begin(), credits.end(), [&](const std::string& credit) {
+                    return music::CreditNames(credit, track.artist);
+                });
+                return !track.trusted && !credited && std::none_of(known.begin(), known.end(), [&](const MusicTrack& real) {
                     return music::SameArtist(real.artist, track.artist);
                 });
             });
@@ -333,7 +349,9 @@ void MusicPlayer::SearchSong(Search& search) {
         return;
     }
     search.answer = {{"status", "not_available"}, {"title", query.song}, {"artist", query.artist}};
-    if (!known.empty()) {
+    if (!credits.empty()) {
+        search.answer[2].second = credits.front();
+    } else if (!known.empty()) {
         search.answer[2].second = known.front().artist;
     }
 }
@@ -421,7 +439,7 @@ bool MusicPlayer::Judge(int opinion) {
     return true;
 }
 
-void MusicPlayer::SaveTaste() { Settings("music", true).SetString("taste", taste_.Save()); }
+void MusicPlayer::SaveTaste() { user_store::Save("taste", taste_.Save()); }
 
 void MusicPlayer::Start(std::vector<MusicTrack> tracks, EndChat end, uint32_t asked_ms) {
     {
@@ -435,13 +453,6 @@ void MusicPlayer::Start(std::vector<MusicTrack> tracks, EndChat end, uint32_t as
 }
 
 void MusicPlayer::OnUserSpeech(const std::string& text) {
-    const std::string speech = " " + music::Fold(text) + " ";
-    const auto says = [&](std::initializer_list<const char*> phrases) {
-        return std::any_of(phrases.begin(), phrases.end(), [&](const char* phrase) {
-            return speech.find(" " + std::string(phrase) + " ") != std::string::npos;
-        });
-    };
-
     std::vector<MusicTrack> tracks;
     for (auto& provider : providers_) {
         provider->FindMentioned(text, tracks);
@@ -503,16 +514,38 @@ void MusicPlayer::OnUserSpeech(const std::string& text) {
     if (mode_ == Mode::kStopped) {
         return;
     }
-    if (says({"tam dung"})) {
-        Control("pause");
-    } else if (says({"dung nhac", "tat nhac", "dung bai", "tat bai", "dung lai", "dung phat", "ngung phat"})) {
-        Control("stop");
-    } else if (says({"chuyen bai", "bai tiep", "bai tiep theo", "bai khac", "bai ke tiep", "qua bai"}) && Skip(1)) {
-        Resume(EndChat::kNow);
-    } else if (says({"bai truoc", "bai truoc do"}) && Skip(-1)) {
-        Resume(EndChat::kNow);
-    } else if (says({"tiep tuc", "phat tiep", "mo tiep"})) {
-        Resume(EndChat::kNow);
+    using Command = music::Command;
+    const auto command = music::ParseCommand(text);
+    if (command != Command::kNone) {
+        ESP_LOGI(TAG, "Player command %d", static_cast<int>(command));
+    }
+    switch (command) {
+        case Command::kPause:
+            Control("pause");
+            break;
+        case Command::kStop:
+            Control("stop");
+            break;
+        case Command::kNext:
+        case Command::kPrevious:
+            // Going on at once also closes the chat, so the assistant cannot skip a second time.
+            if (Skip(command == Command::kNext ? 1 : -1)) {
+                Resume(EndChat::kNow);
+            }
+            break;
+        case Command::kResume:
+            Resume(EndChat::kNow);
+            break;
+        case Command::kLouder:
+        case Command::kQuieter: {
+            auto* codec = Board::GetInstance().GetAudioCodec();
+            const int step = command == Command::kLouder ? 10 : -10;
+            codec->SetOutputVolume(std::clamp(codec->output_volume() + step, 10, 100));
+            Resume(EndChat::kNow);
+            break;
+        }
+        case Command::kNone:
+            break;
     }
 }
 

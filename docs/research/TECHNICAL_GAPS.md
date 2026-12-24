@@ -52,16 +52,17 @@ Các câu lệnh được đưa thẳng vào chương trình dưới dạng ch�
 | Yêu cầu | Kết quả |
 |---|---|
 | Mở nhạc Jack | Bắt đầu phát sau khoảng 0,1 giây |
-| Mở radio | Có tiếng sau khoảng 4 giây, chạy 45 giây liên tục |
+| Mở radio | Có tiếng sau 2,1 giây (trước đó khoảng 4 giây) |
 | Nhạc để học | Có tiếng sau khoảng 17 giây |
-| Nhạc thịnh hành | Có tiếng sau 14 đến 17 giây |
+| Nhạc thịnh hành | Có tiếng sau 7,7 giây (trước đó 14 đến 17 giây) |
+| Mở nhạc deadmau5 | Có tiếng sau 12,1 giây (trước đó chưa đo) |
 | "Strobe", chỉ nói tên bài | Xác định là của deadmau5, có tiếng sau khoảng 17 giây |
 | Hồng Nhan, Lạc Trôi | Không có nguồn được phép, không phát bài khác |
 | Mở những bài tôi thích, sau khi khởi động lại | Phát đúng bài đã khen |
 
 ## Còn thiếu
 
-- Thời gian chờ nhạc trực tuyến còn dài, phần lớn do bắt tay HTTPS nhiều chặng.
+- Thời gian chờ nhạc Audius còn 8 đến 12 giây, phần lớn do ba máy chủ nối tiếp nhau. Link trực tiếp nhanh hơn nhưng 2 trong 10 máy chủ không trả lời khi thử.
 - MusicBrainz hay trả lỗi 503. Khi đó robot báo không có nguồn thay vì đoán.
 - Chưa có bandit theo ngữ cảnh, độ tương đồng cosine và danh sách phát tự sinh; gác lại theo yêu cầu ưu tiên phát nhạc trước.
 - Chủ máy xem và xóa được lịch sử, nhưng chưa sửa được từng mục. Xuất lịch sử cần một công cụ gọi MCP dành cho chủ máy.

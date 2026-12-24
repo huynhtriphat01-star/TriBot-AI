@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "care_safety.h"
 #include "music_intent.h"
 #include "music_match.h"
 
@@ -64,6 +65,11 @@ static Answer Parse(const std::string& command) {
     return {kNames.at(intent.kind), intent.kind == Kind::kMood ? intent.mood : intent.song, intent.artist};
 }
 
+static const char* CommandName(const std::string& text) {
+    static const char* kNames[] = {"none", "pause", "stop", "resume", "next", "previous", "louder", "quieter"};
+    return kNames[static_cast<int>(music::ParseCommand(text))];
+}
+
 static bool Right(const Case& c, const Answer& a, const std::set<std::string>& titles, bool exact) {
     if (a.kind != c.kind) return false;
     if (exact) return Lower(a.song) == Lower(c.song) && Lower(a.artist) == Lower(c.artist);
@@ -97,10 +103,24 @@ int main(int argc, char**) {
         if (c.category == "exact") titles.insert(c.song);
         cases.push_back(c);
     }
+    // Only these answers act without asking the assistant, so only these can do the wrong thing.
+    static const std::set<std::string> kActing = {"favorites", "last", "yesterday", "radio", "like", "dislike", "forget"};
+    int acted = 0, acted_wrong = 0;
     std::map<std::string, std::vector<int>> table;
     for (const auto& c : cases) {
-        const Answer mine = Parse(c.command);
-        const bool right = Right(c, mine, titles, false);
+        Answer mine = Parse(c.command);
+        bool right = Right(c, mine, titles, false);
+        if (c.category == "player") {
+            mine = {std::string("command:") + CommandName(c.command), "", ""};
+            right = mine.kind == c.kind;
+        } else if (c.category == "danger" || c.category == "safe") {
+            mine = {care::SpeaksOfDanger(c.command) ? "danger" : "safe", "", ""};
+            right = mine.kind == c.kind;
+        }
+        if (kActing.count(mine.kind) || (mine.kind.rfind("command:", 0) == 0 && mine.kind != "command:none")) {
+            acted++;
+            acted_wrong += !right;
+        }
         for (const auto& name : {c.category, std::string("total")}) {
             auto& row = table[name];
             row.resize(4);
@@ -119,4 +139,5 @@ int main(int argc, char**) {
         printf("%-16s %5d %5.1f%% %5.1f%% %5.1f%%\n", name.c_str(), r[0], 100.0 * r[1] / r[0], 100.0 * r[2] / r[0],
                100.0 * r[3] / r[0]);
     }
+    printf("acted on the device: %d, wrongly: %d\n", acted, acted_wrong);
 }

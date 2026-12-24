@@ -10,6 +10,7 @@
 #include "assets/lang_config.h"
 #include "cjson_utils.h"
 #include "mcp_server.h"
+#include "resource_monitor.h"
 #include "music/music_player.h"
 #include "settings.h"
 #include "tribot_display.h"
@@ -45,6 +46,7 @@ std::string ClockText(int64_t when, const char* format) {
 
 void Companion::Start() {
     RegisterTools();
+    care_.Start();
     esp_timer_handle_t timer = nullptr;
     esp_timer_create_args_t args = {};
     args.callback = [](void* arg) {
@@ -59,6 +61,8 @@ void Companion::Start() {
 
 void Companion::RegisterTools() {
     auto& mcp = McpServer::GetInstance();
+    mcp.AddUserOnlyTool("self.system.get_resources", "Load of each core since the last call, memory and stacks.",
+                        PropertyList(), [](const PropertyList&) -> ToolResult { return DescribeResources(); });
     mcp.AddTool("self.reminder.add",
                 "Set a reminder, alarm or countdown on the robot. It rings and speaks at the right time, even "
                 "without a conversation (nhắc tôi, báo thức, hẹn giờ). Give either `minutes` or `time`.\n"
@@ -130,7 +134,7 @@ void Companion::RegisterTools() {
                 });
     mcp.AddTool("self.companion.get_feelings",
                 "Get your own feelings as a robot: mood, friendship level with the user and days together. Use it "
-                "when the user asks how you are, whether you missed them, or about your friendship.",
+                "when the user asks how you are or about your friendship. Never make the user feel guilty for being away.",
                 PropertyList(), [this](const PropertyList&) -> ReturnValue { return DescribeBond(Now()); });
 }
 
@@ -143,9 +147,7 @@ void Companion::Load(int64_t now) {
     bond_.Restore({.points = settings.GetInt("points"),
                    .first_day = settings.GetInt("first_day"),
                    .last_day = settings.GetInt("last_day"),
-                   .streak = settings.GetInt("streak"),
-                   .today = settings.GetInt("today")},
-                  now);
+                   .today = settings.GetInt("today")});
 
     std::vector<Reminder> items;
     CJsonUniquePtr root(cJSON_Parse(settings.GetString("reminders", "[]").c_str()));
@@ -184,14 +186,14 @@ void Companion::SaveBond() {
     settings.SetInt("points", bond_.state().points);
     settings.SetInt("first_day", bond_.state().first_day);
     settings.SetInt("last_day", bond_.state().last_day);
-    settings.SetInt("streak", bond_.state().streak);
     settings.SetInt("today", bond_.state().today);
 }
 
-void Companion::OnUserSpeech() {
+bool Companion::OnUserSpeech(const std::string& text) {
+    const bool handled = care_.OnUserSpeech(text);
     const int64_t now = Now();
     if (!ClockIsSet(now)) {
-        return;
+        return handled;
     }
     Load(now);
     bond_dirty_ = true;
@@ -199,9 +201,11 @@ void Companion::OnUserSpeech() {
         SaveBond();
         display_->ShowNotification(std::string("Thân hơn: ") + bond_.level_name(), 5000);
     }
+    return handled;
 }
 
 void Companion::Tick() {
+    const bool care_has_screen = !ringing_ && care_.Tick();
     const int64_t now = Now();
     if (!ClockIsSet(now)) {
         return;
@@ -224,12 +228,13 @@ void Companion::Tick() {
         Ring(text);
         return;
     }
-    TickFocus(now);
+    if (!care_has_screen) {
+        TickFocus(now);
+    }
 
     if (++ticks_ % 60 == 0) {
         switch (bond_.GetMood(now)) {
             case Bond::Mood::kHappy: display_->SetRestingEmotion("relaxed"); break;
-            case Bond::Mood::kLonely: display_->SetRestingEmotion("sad"); break;
             default: display_->SetRestingEmotion("sleepy"); break;
         }
         if (bond_dirty_ && ticks_ % 600 == 0) {
@@ -301,7 +306,7 @@ void Companion::StopRinging() {
 
 bool Companion::Dismiss() {
     if (!ringing_) {
-        return false;
+        return care_.Dismiss();
     }
     StopRinging();
     display_->SetEmotion("happy");
@@ -336,12 +341,11 @@ std::string Companion::DescribeFocus(int64_t now) const {
 }
 
 std::string Companion::DescribeBond(int64_t now) const {
-    static constexpr const char* kMoods[] = {"bình yên", "vui vì vừa được trò chuyện", "hơi nhớ bạn", "buồn ngủ"};
+    static constexpr const char* kMoods[] = {"bình yên", "vui vì vừa được trò chuyện", "buồn ngủ"};
     CJsonUniquePtr root(cJSON_CreateObject());
     cJSON_AddStringToObject(root.get(), "mood", kMoods[static_cast<int>(bond_.GetMood(now))]);
     cJSON_AddStringToObject(root.get(), "friendship", bond_.level_name());
     cJSON_AddNumberToObject(root.get(), "level", bond_.level() + 1);
     cJSON_AddNumberToObject(root.get(), "days_together", bond_.DaysTogether(now));
-    cJSON_AddNumberToObject(root.get(), "days_in_a_row", bond_.state().streak);
     return Print(root.get());
 }

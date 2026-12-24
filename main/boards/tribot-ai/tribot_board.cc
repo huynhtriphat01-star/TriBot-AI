@@ -144,8 +144,9 @@ public:
     }
 
     void OnUserSpeech(const std::string& text) override {
-        companion_->OnUserSpeech();
-        MusicPlayer::GetInstance().OnUserSpeech(text);
+        if (!companion_->OnUserSpeech(text)) {
+            MusicPlayer::GetInstance().OnUserSpeech(text);
+        }
     }
 
     AudioCodec* GetAudioCodec() override {

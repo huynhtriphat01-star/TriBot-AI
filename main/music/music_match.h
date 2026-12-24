@@ -17,6 +17,11 @@ bool SameArtist(const std::string& left, const std::string& right);
 // only helps where speech recognition or habit gives an artist several names.
 bool IsKnownArtist(const std::string& name);
 
+// Whether a description in Vietnamese or English is about a song and says who performs it.
+bool IsSongCredit(const std::string& description);
+// Whether that description names this artist.
+bool CreditNames(const std::string& description, const std::string& artist);
+
 // Scores how well an upload answers the query, or returns 0 to reject it. Rejected are other songs,
 // remixes and covers that were not asked for, and songs uploaded by someone other than the artist.
 int Match(const MusicQuery& query, const std::string& title, const std::string& uploader);

@@ -33,6 +33,10 @@ struct Intent {
 // anything that is not clearly a request, such as a question or a refusal.
 Intent ParseIntent(const std::string& speech);
 
+enum class Command { kNone, kPause, kStop, kResume, kNext, kPrevious, kLouder, kQuieter };
+// Understands how to handle music that is playing already. Long sentences and refusals give kNone.
+Command ParseCommand(const std::string& speech);
+
 }  // namespace music
 
 #endif  // MUSIC_INTENT_H

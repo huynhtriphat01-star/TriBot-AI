@@ -26,6 +26,7 @@ public:
     void OnUserSpeech(const std::string& text);
     // Silences the music while an alarm rings.
     void Hold(bool hold) { held_ = hold; }
+    void Stop() { Control("stop"); }
     // Playing, or looking for something to play: the network must stay fast.
     bool IsBusy() const { return mode_ == Mode::kPlaying || searching_ > 0; }
 

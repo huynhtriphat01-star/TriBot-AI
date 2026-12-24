@@ -1,7 +1,7 @@
 """Writes benchmarks/test.tsv, the test set. Its songs, singers and wordings differ from commands.tsv.
 
-It was written before the first scoring. Do not tune the rules on its mistakes: write new sentences
-for that, and keep the published first score.
+It was written before the first scoring, which docs/research/test_first_score.txt keeps. The rules were
+then improved on its mistakes, so later scores on it say little. test2.tsv replaced it.
 """
 import pathlib
 

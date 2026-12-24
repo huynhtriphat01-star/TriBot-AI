@@ -18,6 +18,9 @@ Trợ lý giọng nói tiếng Việt trên ESP32-S3 N16R8, dựa trên XiaoZhi 
 - Phiên học Pomodoro, đếm giờ trên màn hình.
 - Thời tiết từ Open-Meteo, nhớ thành phố hay dùng (`weather.cc`).
 - Tâm trạng và mức độ thân thiết lớn dần theo thời gian (`bond.cc`).
+- Ghi nhớ điều người dùng kể, có độ chắc chắn và ngày hết hạn (`user_memory.cc`). Xem, sửa, xóa bằng lời nói.
+- TriCare: bài tập thở, grounding, nhật ký tâm trạng (tắt mặc định), lời khuyên có nguồn, số điện thoại hỗ trợ. Đọc
+  `docs/tricare/SAFETY.md` trước khi sửa phần này.
 - Khuôn mặt động (`tribot_display.cc`). Tính cách nằm trong `persona.txt`, dán vào phần giới thiệu vai trò ở xiaozhi.me.
 
 Phần tính toán có bài kiểm thử không cần board: `scripts/tests/tribot_logic_test.cc`.
@@ -43,7 +46,7 @@ Cấu hình riêng của TriBot nằm trong `sdkconfig.tribot`. Sau khi sửa fi
 Thêm nguồn nhạc bằng cách viết một lớp con của `MusicProvider` (`main/music/music_provider.h`) và gọi
 `AddProvider()` trong `tribot_board.cc`. Khi được yêu cầu một bài hoặc ca sĩ, robot tìm theo thứ tự: kho nhạc trong máy
 (`local_provider.h`), Audius, danh mục MP3 riêng trên mạng (`catalog_provider.h`). Nếu chỉ biết tên bài và người đăng
-chưa được xác minh, robot đối chiếu ca sĩ với MusicBrainz (`song_identifier.h`). Có nhiều ca sĩ cùng tên bài thì chọn theo
+chưa được xác minh, robot đối chiếu ca sĩ với Wikidata rồi MusicBrainz (`song_identifier.h`). Có nhiều ca sĩ cùng tên bài thì chọn theo
 sở thích hoặc hỏi lại. Không nguồn nào được phép phát thì robot nói thật, không mở bài khác.
 
 Nhạc theo hoàn cảnh lấy từ Openverse, giới hạn 10 lượt tìm mỗi ngày (`openverse_provider.h`). Radio là kênh VOV3.
@@ -54,6 +57,9 @@ vào thư mục `songs/`, đặt tên `Tên bài - Ca sĩ.mp3`, nén 24 kHz mono
 
     python scripts/pack_songs.py songs songs.bin
     python -m esptool --port COM16 --after watchdog-reset write-flash 0xb10000 songs.bin
+
+Sở thích, ghi nhớ và nhật ký nằm ở phân vùng `user`. Khi nâng cấp từ bản chưa có phân vùng này, phải nạp cả bảng phân vùng
+(`build/partition_table/partition-table.bin` tại 0x8000).
 
 ## Khôi phục firmware cũ
 

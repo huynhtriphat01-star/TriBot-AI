@@ -135,6 +135,9 @@ const char* FindMood(const Sentence& s) {
         {"buon", "sad"},          {"tam trang", "sad"},      {"thu gian", "relax"},    {"nhe nhang", "relax"},
         {"chill", "relax"},       {"lofi", "relax"},         {"lo fi", "relax"},       {"em diu", "relax"},       {"chuan bi ngu", "sleep"}, {"mat ngu", "sleep"},
         {"nhac nhe", "relax"},     {"quay", "happy"},          {"khong loi", "relax"},   {"bai tap", "focus"},
+        {"on thi", "focus"},      {"deadline", "focus"},     {"kho ngu", "sleep"},     {"be ngu", "sleep"},
+        {"tap ta", "workout"},    {"hit dat", "workout"},    {"sung len", "workout"},  {"that tinh", "sad"},
+        {"suy di", "sad"},        {"em em", "relax"},        {"ca phe", "relax"},      {"em dem", "relax"},
         {"sap ngu", "sleep"},     {"bi ngu", "sleep"},       {"tap ta", "workout"},    {"tiec", "happy"},
     };
     for (const auto& [phrase, mood] : kMoods) {
@@ -182,10 +185,10 @@ Intent ParseIntent(const std::string& speech) {
     }
     const bool this_song = s.Has({"bai nay", "bai hat nay", "bai vua roi", "bai do"});
     if (this_song && s.Has({"khong thich", "ko thich", "ghet", "chan", "dung mo bai nay", "khong hay", "do qua", "te qua",
-                             "dung phat bai nay", "dung bat bai nay"})) {
+                             "dung phat bai nay", "dung bat bai nay", "do ec", "khoi mo bai nay", "te that", "bo bai nay ra"})) {
         return is(Kind::kDislike);
     }
-    if (this_song && s.Has({"thich", "yeu bai", "hay qua", "me bai", "hay ghe", "hay that", "dinh qua"}) && !s.Has({"khong", "giong", "tuong tu"})) {
+    if (this_song && s.Has({"thich", "yeu bai", "hay qua", "me bai", "hay ghe", "hay that", "dinh qua", "dinh that", "ung bai", "hay lam"}) && !s.Has({"khong", "giong", "tuong tu"})) {
         return is(Kind::kLike);
     }
 
@@ -216,7 +219,16 @@ Intent ParseIntent(const std::string& speech) {
     }
     const int has = s.StartsWith("co bai") || s.StartsWith("co nhac") ? 0 : -1;
     size_t verb = 0;
-    if (s.StartsWith("chuyen sang") || s.StartsWith("chuyen qua")) {
+    // "Bài Hồng Nhan đi bạn"
+    if (s.StartsWith("bai") && s.size() > 2 && !s.Has({"bai nay", "bai do"})) {
+        Sentence request = s;
+        request.TrimBack({"ban", "tribot", "nha", "nhe"});
+        if (request.size() > 2 && request[request.size() - 1] == "di") {
+            intent.song = request.Sub(1, request.size() - 2).Text();
+            return is(Kind::kSong);
+        }
+    }
+    if (s.StartsWith("chuyen sang") || s.StartsWith("chuyen qua") || s.StartsWith("doi sang") || s.StartsWith("doi qua")) {
         s = s.Sub(1);
         verb = s.size();
         intent.kind = Kind::kSong;  // Decided below
@@ -243,7 +255,20 @@ Intent ParseIntent(const std::string& speech) {
                 "nghe", "tribot", "tribot oi", "ban oi", "bay gio", "duoc khong", "ngay lap tuc", "ngay bay gio",
                 "len", "cai", "choi"});
 
-    if (whole.Has({"toi thich", "minh thich", "yeu thich", "em thich", "anh thich", "tui thich", "ua thich", "ma toi hay nghe", "ma minh hay nghe",
+    // "giúp anh bài ...", "giùm con bài ..."
+    for (const char* self : {"anh", "chi", "em", "con", "chau", "me", "bac", "ong", "ba"}) {
+        if (s.StartsWith(std::string(self) + " bai")) {
+            s = s.Sub(1);
+        }
+    }
+    s.TrimBack({"ghe", "cai coi", "voi a", "len nghe cho vui", "nghe cho vui", "cho vui", "mo len nghe", "di", "thi"});
+    if (whole.Has({"them nghe", "muon nghe"})) {
+        s.TrimBack({"qua"});
+    }
+
+    // "Tôi thích nghe bài Hồng Nhan" names one song, not the favourites.
+    const int one = std::max(whole.Find("thich nghe bai"), whole.Find("thich bai"));
+    if (!(one >= 0 && whole.Find("nhung bai") < 0) && whole.Has({"toi thich", "minh thich", "yeu thich", "em thich", "anh thich", "tui thich", "ua thich", "ma toi hay nghe", "ma minh hay nghe",
                    "bai ruot", "nhac ruot"}) &&
         whole.Has({"nhac", "bai", "nhung bai", "danh sach", "bai hat", "playlist"}) && (s.Find("cua") < 0 || s.Has({"cua toi", "cua minh", "cua tui"}))) {
         return is(Kind::kFavorites);
@@ -291,7 +316,7 @@ Intent ParseIntent(const std::string& speech) {
     }
 
     // What is asked for: "nhạc ..." names a kind of music or a singer, "bài ..." names a song.
-    const bool plural = s.TrimFront({"nhung", "cac", "may", "vai", "mot vai", "mot so", "danh sach", "tat ca", "toan bo", "playlist", "album", "list nhac"});
+    const bool plural = s.TrimFront({"nhung", "cac", "may", "vai", "mot vai", "mot so", "danh sach", "tat ca", "toan bo", "playlist", "album", "list nhac", "tuyen tap", "it"});
     if (s.TrimFront({"mot"}) && s.empty()) {
         return intent;
     }
@@ -337,6 +362,9 @@ Intent ParseIntent(const std::string& speech) {
     if (s.empty()) {
         return titled ? is(Kind::kSurprise) : intent;
     }
+    if (titled && (s.StartsWith("nao do cua") || s.StartsWith("gi do cua") || s.StartsWith("nao cua"))) {
+        s = s.Sub(s.Find("cua"));
+    }
     if (s.StartsWith("cua") || (plural && titled)) {
         intent.artist = ArtistText(s);
         return is(Kind::kArtist);
@@ -367,6 +395,38 @@ Intent ParseIntent(const std::string& speech) {
     }
     intent.song = s.Text();
     return is(Kind::kSong);
+}
+
+Command ParseCommand(const std::string& speech) {
+    const Sentence s(speech);
+    if (s.empty() || s.size() > 12 ||
+        s.Has({"dung chuyen", "dung tat", "dung dung", "khong dung", "khong tat", "dung giam", "dung tang", "la gi", "tai sao",
+               "bao thuc", "den", "quat", "tuoi", "hoc"})) {
+        return Command::kNone;
+    }
+    if (s.Has({"am luong len", "tang am luong", "tang volume", "volume len", "to chut", "van to", "lon chut", "tang tieng", "to len", "lon len", "to hon", "lon hon", "to tieng len", "mo to"})) {
+        return Command::kLouder;
+    }
+    if (s.Has({"giam am luong", "am luong xuong", "giam bot am luong", "giam volume", "be xuong", "bot to", "nho chut", "nho di", "nho lai", "nho xuong", "nho hon chut", "nho hon di", "be lai", "nho tieng", "nho bot", "van nho", "giam tieng"})) {
+        return Command::kQuieter;
+    }
+    if (s.Has({"tam dung", "tam ngung", "ngung mot chut", "dung mot chut", "dung mot lat", "dung nhac mot", "tam nghi", "ngung xiu", "dung xiu", "dung chut", "cho xiu", "pause"})) {
+        return Command::kPause;
+    }
+    if (s.Has({"tiep tuc", "phat tiep", "mo tiep", "hat tiep", "nghe tiep", "choi tiep", "chay tiep", "lai tiep"})) {
+        return Command::kResume;
+    }
+    if (s.Has({"bai truoc", "quay lai bai", "lui bai", "lui lai"})) {
+        return Command::kPrevious;
+    }
+    if (s.Has({"chuyen bai", "bai tiep", "bai khac", "bai ke", "qua bai", "doi bai", "bo qua", "next", "bai sau", "skip", "bai moi di", "bo bai nay"})) {
+        return Command::kNext;
+    }
+    if (s.Has({"dung nhac", "tat nhac", "dung bai", "tat bai", "dung lai", "dung phat", "ngung phat", "ngung nhac", "tat di",
+               "dung hat", "khong nghe nua", "tat radio", "tat dai", "dung mo nhac", "im di", "stop", "nghi nghe", "cai nhac", "khoi nghe"})) {
+        return Command::kStop;
+    }
+    return Command::kNone;
 }
 
 }  // namespace music

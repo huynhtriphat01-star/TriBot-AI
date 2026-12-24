@@ -1,6 +1,8 @@
 #ifndef TRIBOT_DISPLAY_H
 #define TRIBOT_DISPLAY_H
 
+#include <array>
+
 #include "display/lcd_display.h"
 
 // 160x128 LCD with an animated robot face between the status bar and the subtitle.
@@ -52,6 +54,11 @@ private:
     float idle_gaze_x_ = 0.0f;
     float idle_gaze_y_ = 0.0f;
 
+    // What is on the screen, in pixels. Drawing takes a third of a core, so equal frames are skipped.
+    using Look = std::array<int, 13>;
+    Look drawn_{};
+
+    Look Measure(uint32_t now) const;
     void Animate();
     void Draw(lv_layer_t* layer, const lv_area_t& area) const;
 };

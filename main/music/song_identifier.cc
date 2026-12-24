@@ -17,6 +17,28 @@ std::string Quoted(std::string text) {
 }
 }  // namespace
 
+bool DescribeSong(const std::string& title, std::vector<std::string>& descriptions) {
+    const std::string url = "https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=10&"
+                            "language=vi&uselang=vi&search=" + UrlEncode(title);
+    auto http = OpenUrl(url, 0, 5000);
+    if (!http) {
+        return false;
+    }
+    const std::string body = http->ReadAll();
+    Recycle(std::move(http), url);
+    CJsonUniquePtr root(cJSON_ParseWithLength(body.data(), body.size()));
+    const cJSON* item = nullptr;
+    cJSON_ArrayForEach(item, cJSON_GetObjectItem(root.get(), "search")) {
+        const cJSON* label = cJSON_GetObjectItem(item, "label");
+        const cJSON* text = cJSON_GetObjectItem(item, "description");
+        if (cJSON_IsString(label) && cJSON_IsString(text) && Fold(label->valuestring) == Fold(title) &&
+            IsSongCredit(text->valuestring)) {
+            descriptions.push_back(text->valuestring);
+        }
+    }
+    return true;
+}
+
 bool Identify(const MusicQuery& query, std::vector<MusicTrack>& known) {
     std::string search = "recording:" + Quoted(query.song);
     if (!query.artist.empty()) {

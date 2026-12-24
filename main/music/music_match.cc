@@ -288,4 +288,20 @@ int FindRequest(const std::string& speech, const std::string& title) {
     return -1;
 }
 
+bool IsSongCredit(const std::string& description) {
+    const std::string text = " " + Fold(description) + " ";
+    const auto has = [&](std::initializer_list<const char*> words) {
+        return std::any_of(words.begin(), words.end(), [&](const char* word) {
+            return text.find(" " + std::string(word) + " ") != std::string::npos;
+        });
+    };
+    return has({"bai hat", "ca khuc", "dia don", "song", "single", "track", "recording"}) && has({"cua", "do", "by"});
+}
+
+bool CreditNames(const std::string& description, const std::string& artist) {
+    const std::string name = Fold(artist);
+    // Shorter names also turn up inside ordinary words of a sentence.
+    return name.size() >= 4 && (" " + Fold(description) + " ").find(" " + name + " ") != std::string::npos;
+}
+
 }  // namespace music

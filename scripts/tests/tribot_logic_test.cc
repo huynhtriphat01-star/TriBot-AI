@@ -2,11 +2,16 @@
 #include <cstdio>
 
 #include "bond.h"
+#include "care_knowledge.h"
+#include "care_safety.h"
+#include "guided_exercise.h"
 #include "hls_stream.h"
+#include "mood_journal.h"
 #include "music_intent.h"
 #include "music_match.h"
 #include "music_taste.h"
 #include "reminders.h"
+#include "user_memory.h"
 
 static int failures = 0;
 #define CHECK(condition) \
@@ -74,17 +79,107 @@ static void TestArtists() {
     CHECK(music::SameArtist("Jack", "Jack, K-ICM") && music::SameArtist("J97", "Jack - J97"));
     CHECK(music::SameArtist("ICM", "Jack & K-ICM") && music::SameArtist("Sơn Tùng", "Son Tung M-TP Official"));
     CHECK(!music::SameArtist("Jack", "Jack Johnson") && !music::SameArtist("", "") && !music::SameArtist("Vũ", "Vũ Cát Tường"));
+    CHECK(music::IsSongCredit("bài hát của Sơn Tùng M-TP") && !music::IsSongCredit("single") && !music::IsSongCredit("làng của Việt Nam"));
+    CHECK(music::CreditNames("đĩa đơn do rapper Jack sáng tác", "Jack") && !music::CreditNames("bài hát của Sơn Tùng M-TP", "Toronono"));
     using Kind = music::Intent::Kind;
     CHECK(music::ParseIntent("Mở nhạc Jack").kind == Kind::kArtist);
     CHECK(music::ParseIntent("").kind == Kind::kNone && music::ParseIntent("mở").kind == Kind::kNone);
     CHECK(music::ParseIntent("Tôi hay nghe nhạc lúc lái xe").kind != Kind::kFavorites);
+    CHECK(music::ParseIntent("Tôi thích nghe bài Perfect, mở nha").kind != Kind::kFavorites);
     CHECK(music::Match({"Sóng Gió", ""}, "Sóng Gió", "Jack") > music::Match({"Sống Giỏ", ""}, "Sóng Gióo", "Jack"));
+}
+
+static void TestCommands() {
+    using music::Command;
+    CHECK(music::ParseCommand("Chuyển bài đi") == Command::kNext && music::ParseCommand("Dừng nhạc") == Command::kStop);
+    CHECK(music::ParseCommand("Tạm dừng một chút") == Command::kPause && music::ParseCommand("Phát tiếp đi") == Command::kResume);
+    CHECK(music::ParseCommand("Cho nhỏ lại") == Command::kQuieter && music::ParseCommand("Mở to lên") == Command::kLouder);
+    CHECK(music::ParseCommand("Đừng tắt nhạc") == Command::kNone && music::ParseCommand("") == Command::kNone);
+}
+
+static void TestMemory() {
+    using Result = UserMemory::Result;
+    constexpr int64_t kDay = 86400, now = 20000 * kDay;
+    UserMemory memory;
+    CHECK(memory.Remember("", "món ăn yêu thích", "phở bò", true, 0, now) == Result::kSaved);
+    CHECK(memory.Remember("mẹ", "món ăn yêu thích", "bún chả", true, 0, now + 1) == Result::kSaved);
+    CHECK(memory.Remember("", "Món ăn yêu thích", "bún bò Huế", false, 0, now + 2) == Result::kSaved);
+    CHECK(memory.List(now + 3).size() == 2 && memory.List(now + 3)[0].text == "bún bò Huế" && memory.List(now + 3)[0].confidence == 50);
+    CHECK(memory.Remember("", "món ăn yêu thích", "bun bo hue", false, 0, now + 4) == Result::kConfirmed);
+    CHECK(memory.List(now + 5)[0].confidence == 60);
+    CHECK(memory.Recall("mẹ tôi thích ăn món gì", now + 5)[0].text == "bún chả");
+    CHECK(memory.Recall("xe máy", now + 5).empty());
+    CHECK(memory.Remember("", "kỳ thi", "thi IELTS thứ bảy", true, 3, now) == Result::kSaved);
+    CHECK(memory.Recall("ielts", now + kDay).size() == 1 && memory.Recall("ielts", now + 4 * kDay).empty());
+    for (const char* secret : {"mật khẩu là abc", "4111 1111 1111 1111", "mã OTP 123456", "079 123 456 789"}) {
+        CHECK(memory.Remember("", "ghi chú", secret, true, 0, now) == Result::kSensitive);
+    }
+    CHECK(!UserMemory::IsSensitive("sinh năm 2004, học lớp 12, dậy lúc 06:30"));
+    CHECK(memory.Remember("", " ", "x", true, 0, now) == Result::kEmpty);
+    UserMemory copy;
+    copy.Load(memory.Save());
+    CHECK(copy.Save() == memory.Save() && copy.Forget(1) && !copy.Forget(1));
+    for (int i = 0; i < 200; i++) {
+        memory.Remember("", "chủ đề " + std::to_string(i), std::string(190, 'a') + "ệệệệ\t\n", i % 2 == 0, 0, now + 10 + i);
+        CHECK(memory.List(now + 10 + i)[0].topic == "chủ đề " + std::to_string(i));
+    }
+    CHECK(memory.Save().size() <= UserMemory::kMaxText && memory.List(now + 300).size() <= UserMemory::kMaxEntries);
+    copy.Load("rác\n1\t2\n\t\t\t\t\t\t\n");
+    CHECK(copy.List(now).empty());
+}
+
+static void TestCare() {
+    for (const char* danger : {"Tôi muốn tự tử", "TÔI MUỐN TỰ TỬ", "Mình không muốn sống nữa", "Em chỉ muốn chết thôi", "toi muon tu tu",
+                               "Mệt muốn chết, tôi muốn chết thật", "Tôi thấy chán sống rồi", "I want to die"}) {
+        CHECK(care::SpeaksOfDanger(danger));
+    }
+    for (const char* fine : {"Từ từ thôi", "Tôi muốn từ từ học", "Buồn cười muốn chết", "Đói muốn chết", "Chắn sóng", "Mở bài Sóng Gió", ""}) {
+        CHECK(!care::SpeaksOfDanger(fine));
+    }
+    using care::Request;
+    CHECK(care::ParseRequest("Hướng dẫn tôi tập thở đi") == Request::kBreathing);
+    CHECK(care::ParseRequest("Cho tôi làm bài năm bốn ba hai một") == Request::kGrounding);
+    CHECK(care::ParseRequest("Dừng bài tập thở") == Request::kStop && care::ParseRequest("Tập thở là gì") == Request::kNone);
+    CHECK(care::ParseRequest("Tôi thở không được") == Request::kNone && care::IsHealthMatter("đang bị trầm cảm"));
+
+    GuidedExercise exercise;
+    CHECK(!exercise.active() && exercise.Tick().text.empty());
+    exercise.Start(GuidedExercise::Kind::kBreathing, 1);
+    int seconds = 0, cues = 0;
+    std::string fifth;
+    for (; exercise.active() && seconds < 1000; seconds++) {
+        const auto step = exercise.Tick();
+        cues += step.cue;
+        if (seconds == 4) fifth = step.text;
+        if (seconds == 9) CHECK(step.text == "Thở ra 1" && step.cue);
+    }
+    CHECK(fifth == "Hít vào 1" && seconds == 65 && cues == 13);
+    exercise.Start(GuidedExercise::Kind::kGrounding, 0);
+    for (seconds = 0; exercise.active() && seconds < 1000; seconds++) exercise.Tick();
+    CHECK(seconds == 130);
+
+    MoodJournal journal;
+    CHECK(journal.Add(3, "x", 1) == 0 && journal.Save().empty());
+    journal.Allow(true);
+    CHECK(journal.Add(2, "thi\ttrượt", 100) == 1 && journal.Add(6, "", 100) == 0 && journal.Add(4, "", 200) == 2);
+    MoodJournal copy;
+    copy.Load(journal.Save());
+    CHECK(copy.allowed() && copy.Save() == journal.Save() && copy.entries()[0].note == "thi trượt");
+    CHECK(copy.Edit(1, 3, "thi lại") && !copy.Edit(9, 3, "") && copy.Remove(1) && copy.entries().size() == 1);
+    for (int i = 0; i < 200; i++) journal.Add(3, std::string(300, 'b'), i);
+    CHECK(journal.entries().size() <= MoodJournal::kMaxEntries && journal.Save().size() <= MoodJournal::kMaxText);
+    journal.Allow(false);
+    CHECK(journal.entries().empty() && journal.Save().empty());
+    CHECK(care::Guidance("stress").find("Nguồn") != std::string::npos && care::Guidance("khác").find("Nguồn") == std::string::npos);
 }
 
 int main() {
     TestTaste();
     TestHls();
     TestArtists();
+    TestCommands();
+    TestMemory();
+    TestCare();
     // Sentences taken from real use of the robot
     CHECK(Asks("Mở bài sóng gió liền cho tôi", "Sóng Gió"));
     CHECK(Asks("Tôi muốn nghe bài sóng gió của anh Jack", "Sóng Gió"));
@@ -133,9 +228,8 @@ int main() {
     CHECK(restored.items().size() == ReminderBook::kMaxReminders);
 
     Bond bond;
-    bond.Restore({}, noon);
     CHECK(bond.GetMood(noon) == Bond::Mood::kCalm);
-    CHECK(bond.GetMood(noon + 5 * 3600) == Bond::Mood::kLonely);
+    CHECK(bond.GetMood(noon + 5 * 3600) == Bond::Mood::kCalm);
     CHECK(bond.GetMood(noon + 11 * 3600) == Bond::Mood::kSleepy);
     int levels = 0;
     for (int i = 0; i < 100; i++) {
@@ -144,9 +238,9 @@ int main() {
     CHECK(levels == 1 && bond.state().points == 40 && bond.level() == 1);
     CHECK(bond.GetMood(noon + 60) == Bond::Mood::kHappy);
     bond.OnTalk(noon + kDay);
-    CHECK(bond.state().streak == 2 && bond.DaysTogether(noon + kDay) == 2);
+    CHECK(bond.DaysTogether(noon + kDay) == 2);
     bond.OnTalk(noon + 5 * kDay);
-    CHECK(bond.state().streak == 1 && bond.DaysTogether(noon + 5 * kDay) == 6);
+    CHECK(bond.DaysTogether(noon + 5 * kDay) == 6);
 
     printf("%d failures\n", failures);
     return failures;

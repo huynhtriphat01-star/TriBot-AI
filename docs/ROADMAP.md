@@ -1,0 +1,36 @@
+# Lộ trình TriBot AI
+
+Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột ghi chú nói rõ đã thử đến đâu.
+
+| Phần | Tình trạng | Ghi chú |
+|---|---|---|
+| Khảo sát 45 repository nhạc và trợ lý | Xong | `docs/research/`. Chưa có OpenVoiceOS, Home Assistant, Wyoming và sản phẩm thương mại |
+| TriMusic: tìm, phát, đổi nguồn, sở thích | Xong | Đã thử trên board. Nhạc Việt phổ biến bị chặn bởi nguồn |
+| TriMusic: tìm theo lời, bandit, tự tạo playlist | Chưa làm | |
+| TriMind: ghi nhớ, độ tin cậy, hết hạn, nhiều người | Xong phần lõi | Nhiều người phân biệt theo tên được nhắc, không nhận ra giọng |
+| TriCare: an toàn, thở, grounding, nhật ký, phong cách | Xong phần lõi | `docs/tricare/SAFETY.md` |
+| TriCare: khảo sát 30 nghiên cứu và bộ dữ liệu | Chưa làm | |
+| TriCare: mô hình cảm xúc giọng nói | Chưa làm | Xem điểm chặn |
+| TriVoice: AEC, ngắt lời khi robot đang nói | Chưa làm | Xem điểm chặn |
+| TriSearch: tra cứu Internet | Chưa làm | Thời tiết đã có |
+| TriAgent: nhắc việc, báo thức, Pomodoro | Xong | Chưa thử hết bằng giọng nói. Chưa có IoT |
+| TriEmotion: khuôn mặt | Một phần | Chưa có phổ âm thanh |
+| Bộ câu lệnh | 1.175 câu + 100 câu cũ | Do người viết mã soạn, chưa có câu từ người dùng khác |
+| Chạy liên tục 72 giờ, đo pin, đo CPU | Chưa làm | |
+| Chuẩn bị GitHub | Chưa làm | Không công bố khi chủ dự án chưa đồng ý |
+
+## Điểm chặn
+
+- **Nhạc Việt phổ biến:** chưa tìm được nguồn vừa miễn phí vừa được phép phát trọn bài gốc.
+- **AEC:** loa MAX98357A không có đường tín hiệu hồi về vi điều khiển. Có thể thử AEC bằng phần mềm với tín hiệu đang phát làm tham chiếu; hiệu quả chưa biết. Muốn ra lệnh khi nhạc đang phát, hiện phải gọi "Hi TriBot" trước.
+- **Mô hình cảm xúc giọng nói:** chưa có bộ dữ liệu tiếng Việt đã kiểm tra giấy phép; huấn luyện trên Kaggle hoặc Colab cần chủ dự án đăng nhập. Mô hình học từ giọng diễn tiếng Anh nhiều khả năng không đúng với tiếng Việt.
+- **MusicBrainz** trả lỗi 503 khoảng 5/6 lần khi thử ngày 24/12/2026. Đã dùng Wikidata trước, MusicBrainz là dự phòng.
+
+## Kết quả hiểu lệnh nhạc trên bộ câu mới
+
+| Bộ | Số câu | Lần chấm đầu | Sau khi sửa luật |
+|---|---|---|---|
+| `test.tsv` | 392 | 43,6% | 77,8% |
+| `test2.tsv` | 158 | 55,1% | 69,0% |
+
+Lần chấm đầu là con số nên tin. Chi tiết từng câu sai: `docs/research/test_first_score.txt` và `test2_first_score.txt`. Trong ba bộ câu, robot tự hành động 110 lần mà không hỏi máy chủ, không lần nào sai; hai bộ kiểm tra đã được dùng để sửa luật nên con số này lạc quan.

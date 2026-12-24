@@ -232,7 +232,30 @@ void TriBotDisplay::Animate() {
     next.hearts = goal.hearts;
     next.color = goal.color;
     current_ = next;
-    lv_obj_invalidate(face_);
+    const Look look = Measure(now);
+    if (look != drawn_) {
+        drawn_ = look;
+        lv_obj_invalidate(face_);
+    }
+}
+
+TriBotDisplay::Look TriBotDisplay::Measure(uint32_t now) const {
+    const Pose& p = current_;
+    const uint32_t blink_age = now - blink_start_ms_;
+    const bool blinking = blink_start_ms_ != 0 && blink_age < kBlinkMs;
+    return {static_cast<int>(38 * p.eye_open),
+            static_cast<int>(28 * p.eye_width),
+            static_cast<int>(36 * p.brow),
+            static_cast<int>(35 * p.smile),
+            p.mouth_open > 0.12f ? static_cast<int>(16 * p.mouth_open) + 1 : 0,
+            static_cast<int>(p.gaze_x),
+            static_cast<int>(p.gaze_y),
+            p.happy_eyes,
+            p.wink,
+            p.tears ? static_cast<int>(now / 40) : -1,
+            p.hearts ? static_cast<int>(2.0f * sinf(now * 0.008f)) : -9,
+            static_cast<int>(p.color),
+            blinking ? static_cast<int>(blink_age) : -1};
 }
 
 void TriBotDisplay::Draw(lv_layer_t* layer, const lv_area_t& area) const {

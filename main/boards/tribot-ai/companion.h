@@ -4,6 +4,7 @@
 #include <string>
 
 #include "bond.h"
+#include "care.h"
 #include "reminders.h"
 
 class TriBotDisplay;
@@ -12,17 +13,19 @@ class TriBotDisplay;
 // its owner. Everything runs on the main task.
 class Companion {
 public:
-    explicit Companion(TriBotDisplay* display) : display_(display) {}
+    explicit Companion(TriBotDisplay* display) : display_(display), care_(display) {}
 
     void Start();
-    void OnUserSpeech();
-    // Silences a ringing alarm. Returns false when none was ringing.
+    // Returns true when the sentence was dealt with here.
+    bool OnUserSpeech(const std::string& text);
+    // Silences a ringing alarm or ends an exercise. Returns false when there was neither.
     bool Dismiss();
 
 private:
     TriBotDisplay* display_;
     ReminderBook reminders_;
     Bond bond_;
+    Care care_;
     bool loaded_ = false;
     bool bond_dirty_ = false;
     uint32_t ticks_ = 0;
