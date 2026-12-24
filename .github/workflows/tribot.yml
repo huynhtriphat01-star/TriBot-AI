@@ -27,7 +27,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           source "$IDF_PATH/export.sh"
-          python scripts/build.py tribot-ai --name tribot-ai
+          python scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts
       - uses: actions/upload-artifact@v7
         with:
           name: tribot-ai-firmware

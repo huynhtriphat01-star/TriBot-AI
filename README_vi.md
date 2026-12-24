@@ -42,7 +42,7 @@ idf.cmd -p COM5 flash monitor
 
 ```sh
 # Linux, macOS: trong cửa sổ lệnh đã bật ESP-IDF
-python3 scripts/build.py tribot-ai --name tribot-ai
+python3 scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts
 idf.py -p /dev/ttyACM0 flash monitor
 ```
 

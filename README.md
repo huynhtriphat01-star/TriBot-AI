@@ -36,7 +36,7 @@ You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/e
 
 ```sh
 # Linux, macOS: in a shell where ESP-IDF is active
-python3 scripts/build.py tribot-ai --name tribot-ai
+python3 scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts
 idf.py -p /dev/ttyACM0 flash monitor
 ```
 

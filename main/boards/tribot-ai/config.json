@@ -6,12 +6,6 @@
             "name": "tribot-ai",
             "sdkconfig_append": [
                 "CONFIG_BOARD_TYPE_TRIBOT_AI=y",
-                "CONFIG_LANGUAGE_VI_VN=y",
-                "CONFIG_WAKE_WORD_DISABLED=n",
-                "CONFIG_USE_AFE_WAKE_WORD=y",
-                "CONFIG_SR_WN_WN9_JARVIS_TTS=y",
-                "CONFIG_SR_MN_CN_NONE=y",
-                "CONFIG_SR_MN_EN_NONE=y",
                 "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y",
                 "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/v2/16m_tribot.csv\"",
                 "CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y",

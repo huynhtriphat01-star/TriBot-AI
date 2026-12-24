@@ -34,7 +34,7 @@ Chạy ở thư mục gốc. Đặt biến `IDF_PATH`, hoặc ghi `set IDF_PATH=
     idf.cmd build
     idf.cmd -p COM5 flash monitor
 
-Cấu hình riêng của TriBot nằm trong `sdkconfig.tribot`. Chép thay đổi sang `config.json`, vì `scripts/build.py` đọc tệp đó. Sau khi sửa file này, xóa `sdkconfig` rồi build lại.
+Cấu hình riêng của TriBot nằm trong `sdkconfig.tribot`. Chép thay đổi sang `config.json` cho `scripts/build.py`; riêng ngôn ngữ và từ đánh thức thì truyền bằng `--language` và `--wake-word`. Sau khi sửa file này, xóa `sdkconfig` rồi build lại.
 
 ## Chỉnh màn hình và wake word
 
