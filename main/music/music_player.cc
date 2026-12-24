@@ -6,14 +6,17 @@
 #include <esp_audio_simple_dec.h>
 #include <esp_audio_simple_dec_default.h>
 #include <esp_mp3_dec.h>
+#include <esp_opus_dec.h>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
+#include <esp_random.h>
 #include <esp_timer.h>
 #include <freertos/idf_additions.h>
 #include <freertos/semphr.h>
 #include <freertos/stream_buffer.h>
 
 #include <algorithm>
+#include <cstring>
 #include <ctime>
 
 #include "application.h"
@@ -39,6 +42,7 @@ constexpr size_t kFirstBufferBytes = 20 * 1024;  // Enough to start with
 constexpr size_t kPrebufferBytes = 48 * 1024;    // After the stream ran dry
 constexpr int kMaxReconnects = 5;
 constexpr int kSearchWaitMs = 6000;
+constexpr uint64_t kMenuUs = 60 * 1000 * 1000;  // The list leaves the screen after this
 
 // The national broadcaster's music channel, streamed by the broadcaster itself.
 constexpr char kStationName[] = "VOV3 - Âm nhạc";
@@ -86,8 +90,9 @@ void MusicPlayer::AddProvider(std::unique_ptr<MusicProvider> provider) {
 void MusicPlayer::RegisterTools() {
     esp_mp3_dec_register();
     esp_aac_dec_register();
+    esp_opus_dec_register();
     esp_audio_simple_dec_register_default();
-    xTaskCreatePinnedToCoreWithCaps([](void* arg) { static_cast<MusicPlayer*>(arg)->Run(); }, "music", 12 * 1024,
+    xTaskCreatePinnedToCoreWithCaps([](void* arg) { static_cast<MusicPlayer*>(arg)->Run(); }, "music", 24 * 1024,
                                     this, 4, &task_, 0, MALLOC_CAP_SPIRAM);
 
     std::string taste = user_store::Load("taste");
@@ -137,6 +142,37 @@ void MusicPlayer::RegisterTools() {
                 PropertyList({Property("kind", kPropertyTypeString)}),
                 [this](const PropertyList& properties) -> ReturnValue {
                     return PlayCollection(properties["kind"].value<std::string>());
+                });
+    mcp.AddTool("self.music.show_list",
+                "Show the numbered list of music stored on this device, when the user wants to listen but names "
+                "nothing, or asks what there is (muốn nghe nhạc, có bài gì). The user then answers with a number or "
+                "a name.",
+                PropertyList(), [this](const PropertyList&) -> ReturnValue {
+                    return OpenMenu() ? DescribeMenu() : Json({{"status", "nothing_stored"}});
+                });
+    mcp.AddTool("self.music.mix",
+                "Play stored songs of several artists in turn (mix, trộn Jack với Sơn Tùng).\n"
+                "Args:\n"
+                "  `artists`: two or more names separated by commas, or `all`.\n"
+                "Return: `not_available` when one of them is not stored; tell the user which artists are.",
+                PropertyList({Property("artists", kPropertyTypeString)}),
+                [this](const PropertyList& properties) -> ReturnValue {
+                    std::string artists = properties["artists"].value<std::string>();
+                    if (artists == "all") {
+                        artists = "tất cả";
+                    }
+                    for (size_t at; (at = artists.find(',')) != std::string::npos;) {
+                        artists.replace(at, 1, " với ");
+                    }
+                    if (!LoadMenu()) {
+                        return Json({{"status", "nothing_stored"}});
+                    }
+                    const auto choice = menu_->Mix("mix " + artists);
+                    if (choice.kind != music::Menu::Choice::Kind::kPlay) {
+                        return Json({{"status", "not_available"}, {"stored", DescribeMenu()}});
+                    }
+                    PlayChoice(choice, EndChat::kAfterReply);
+                    return Json({{"status", "playing"}});
                 });
     mcp.AddTool("self.music.rate",
                 "Remember that the user likes or dislikes the current song. Disliked songs are not chosen again.",
@@ -190,6 +226,9 @@ struct MusicPlayer::Search {
 };
 
 std::string MusicPlayer::Play(const MusicQuery& query) {
+    if (menu_answers_) {
+        return DescribeMenu();
+    }
     if (query.song.empty() && query.artist.empty()) {
         return PlayCollection("surprise");
     }
@@ -400,6 +439,9 @@ bool MusicPlayer::Collect(const std::string& kind, std::vector<MusicTrack>& trac
 }
 
 std::string MusicPlayer::PlayCollection(const std::string& kind) {
+    if (menu_answers_) {
+        return DescribeMenu();
+    }
     std::vector<MusicTrack> tracks;
     if (kind == "surprise") {
         Collect("favorites", tracks);
@@ -441,7 +483,112 @@ bool MusicPlayer::Judge(int opinion) {
 
 void MusicPlayer::SaveTaste() { user_store::Save("taste", taste_.Save()); }
 
+bool MusicPlayer::LoadMenu() {
+    if (menu_ == nullptr) {
+        std::vector<MusicTrack> library;
+        for (const auto& provider : providers_) {
+            for (auto& track : provider->Library()) {
+                library.push_back(std::move(track));
+            }
+        }
+        menu_ = std::make_unique<music::Menu>(library);
+    }
+    return !menu_->items().empty();
+}
+
+bool MusicPlayer::OpenMenu() {
+    if (!menu_view_ || !LoadMenu()) {
+        return false;
+    }
+    menu_->Rewind();
+    menu_open_ = true;
+    ShowMenuPage();
+    return true;
+}
+
+void MusicPlayer::ShowMenuPage() {
+    menu_view_("Nói số hoặc tên  " + std::to_string(menu_->page() + 1) + "/" + std::to_string(menu_->pages()),
+               menu_->Rows());
+    if (menu_timer_ == nullptr) {
+        esp_timer_create_args_t args = {};
+        args.callback = [](void* self) {
+            Application::GetInstance().Schedule([self]() { static_cast<MusicPlayer*>(self)->CloseMenu(); });
+        };
+        args.arg = this;
+        args.name = "music_menu";
+        if (esp_timer_create(&args, &menu_timer_) != ESP_OK) {
+            menu_timer_ = nullptr;
+            return;
+        }
+    }
+    esp_timer_stop(menu_timer_);
+    esp_timer_start_once(menu_timer_, kMenuUs);
+}
+
+void MusicPlayer::CloseMenu() {
+    if (!menu_open_) {
+        return;
+    }
+    menu_open_ = false;
+    menu_answers_ = false;
+    if (menu_timer_ != nullptr) {
+        esp_timer_stop(menu_timer_);
+    }
+    menu_view_("", {});
+}
+
+std::string MusicPlayer::DescribeMenu() {
+    std::string options;
+    for (const auto& item : menu_->items()) {
+        options += (options.empty() ? "" : "; ") + item.label;
+    }
+    return Json({{"status", menu_open_ ? "list_shown" : "stored"},
+                 {"options", options},
+                 {"instruction", "Ask in one very short sentence which one to play. Do not read the list aloud."}});
+}
+
+void MusicPlayer::PlayChoice(const music::Menu::Choice& choice, EndChat end) {
+    std::vector<MusicTrack> library;
+    for (const auto& provider : providers_) {
+        for (auto& track : provider->Library()) {
+            library.push_back(std::move(track));
+        }
+    }
+    auto groups = choice.groups;
+    if (choice.mix) {
+        for (auto& group : groups) {
+            for (size_t i = group.size(); i > 1; i--) {
+                std::swap(group[i - 1], group[esp_random() % i]);
+            }
+        }
+    }
+    std::vector<MusicTrack> tracks;
+    std::vector<bool> used(library.size(), false);
+    for (const size_t song : music::Menu::Interleave(groups)) {
+        used[song] = true;
+        tracks.push_back(library[song]);
+    }
+    if (!choice.mix && tracks.size() > 1) {
+        taste_.Rank(tracks);
+    } else if (tracks.size() == 1) {
+        // "Next" moves on through the rest.
+        for (size_t i = 0; i < library.size(); i++) {
+            if (!used[i]) {
+                tracks.push_back(library[i]);
+            }
+        }
+    }
+    if (tracks.empty()) {
+        return;
+    }
+    search_id_++;
+    ESP_LOGI(TAG, "%s: %s, %u tracks", choice.mix ? "Mix" : "Chosen", tracks.front().title.c_str(),
+             static_cast<unsigned>(tracks.size()));
+    Start(std::move(tracks), end);
+}
+
 void MusicPlayer::Start(std::vector<MusicTrack> tracks, EndChat end, uint32_t asked_ms) {
+    CloseMenu();
     {
         std::lock_guard<std::mutex> lock(mutex_);
         queue_ = std::move(tracks);
@@ -453,6 +600,25 @@ void MusicPlayer::Start(std::vector<MusicTrack> tracks, EndChat end, uint32_t as
 }
 
 void MusicPlayer::OnUserSpeech(const std::string& text) {
+    using ChoiceKind = music::Menu::Choice::Kind;
+    menu_answers_ = false;
+    if (menu_open_) {
+        const auto choice = menu_->Choose(text);
+        switch (choice.kind) {
+            case ChoiceKind::kPlay:
+                PlayChoice(choice, EndChat::kNow);
+                return;
+            case ChoiceKind::kPage:
+                menu_answers_ = true;
+                ShowMenuPage();
+                return;
+            case ChoiceKind::kClose:
+                CloseMenu();
+                break;
+            case ChoiceKind::kNone:
+                break;
+        }
+    }
     std::vector<MusicTrack> tracks;
     for (auto& provider : providers_) {
         provider->FindMentioned(text, tracks);
@@ -460,6 +626,18 @@ void MusicPlayer::OnUserSpeech(const std::string& text) {
             search_id_++;
             ESP_LOGI(TAG, "Request understood: %s", tracks.front().title.c_str());
             Start(std::move(tracks), EndChat::kNow);
+            return;
+        }
+    }
+
+    if (LoadMenu()) {
+        if (const auto mix = menu_->Mix(text); mix.kind == ChoiceKind::kPlay) {
+            PlayChoice(mix, EndChat::kNow);
+            return;
+        }
+        if (music::WantsMenu(text) && OpenMenu()) {
+            menu_answers_ = true;
+            ESP_LOGI(TAG, "List shown, %u entries", static_cast<unsigned>(menu_->items().size()));
             return;
         }
     }
@@ -823,7 +1001,11 @@ bool MusicPlayer::PlayTrack(const MusicTrack& track, uint32_t generation) {
     }
 
     esp_audio_simple_dec_cfg_t config = {};
-    config.dec_type = track.live ? ESP_AUDIO_SIMPLE_DEC_TYPE_AAC : ESP_AUDIO_SIMPLE_DEC_TYPE_MP3;
+    // Stored songs may be Opus, which sounds acceptable at a third of the MP3 bit rate.
+    const bool opus = track.data != nullptr && track.size > 4 && memcmp(track.data, "OggS", 4) == 0;
+    config.dec_type = track.live ? ESP_AUDIO_SIMPLE_DEC_TYPE_AAC
+                      : opus     ? ESP_AUDIO_SIMPLE_DEC_TYPE_OGG
+                                 : ESP_AUDIO_SIMPLE_DEC_TYPE_MP3;
     esp_audio_simple_dec_handle_t decoder = nullptr;
     esp_audio_simple_dec_open(&config, &decoder);
 

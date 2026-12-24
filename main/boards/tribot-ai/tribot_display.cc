@@ -198,7 +198,48 @@ bool TriBotDisplay::SetEmotion(const char* emotion) {
     return false;
 }
 
+void TriBotDisplay::ShowMenu(const std::string& heading, const std::vector<std::pair<std::string, std::string>>& rows) {
+    constexpr int kRowHeight = 21;
+    constexpr int kNumberWidth = 26;
+    DisplayLockGuard lock(this);
+    if (face_ == nullptr) {
+        return;
+    }
+    if (menu_ != nullptr) {
+        lv_obj_delete(menu_);
+        menu_ = nullptr;
+    }
+    if (rows.empty()) {
+        return;
+    }
+    menu_ = lv_obj_create(lv_screen_active());
+    lv_obj_remove_style_all(menu_);
+    lv_obj_set_size(menu_, LV_HOR_RES, LV_VER_RES);
+    lv_obj_set_style_bg_color(menu_, lv_color_hex(0x0B1020), 0);
+    lv_obj_set_style_bg_opa(menu_, LV_OPA_COVER, 0);
+    lv_obj_remove_flag(menu_, LV_OBJ_FLAG_SCROLLABLE);
+    const auto add = [this](const std::string& text, int x, int y, int width, uint32_t color, lv_text_align_t align) {
+        lv_obj_t* label = lv_label_create(menu_);
+        lv_label_set_long_mode(label, LV_LABEL_LONG_SCROLL_CIRCULAR);  // Moves only when it is too long
+        lv_obj_set_size(label, width, 20);
+        lv_obj_set_pos(label, x, y);
+        lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
+        lv_obj_set_style_text_align(label, align, 0);
+        lv_label_set_text(label, text.c_str());
+    };
+    add(heading, 2, 1, LV_HOR_RES - 4, 0xFFD23C, LV_TEXT_ALIGN_CENTER);
+    int y = kRowHeight + 1;
+    for (const auto& [number, label] : rows) {
+        add(number, 0, y, kNumberWidth - 6, 0x20D8FF, LV_TEXT_ALIGN_RIGHT);
+        add(label, kNumberWidth, y, LV_HOR_RES - kNumberWidth - 2, 0xFFFFFF, LV_TEXT_ALIGN_LEFT);
+        y += kRowHeight;
+    }
+}
+
 void TriBotDisplay::Animate() {
+    if (menu_ != nullptr) {
+        return;  // Covered
+    }
     const uint32_t now = lv_tick_get();
     const auto state = Application::GetInstance().GetDeviceState();
     if (engine_ != nullptr || (state == kDeviceStateIdle && LoadMascot())) {

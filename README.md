@@ -35,7 +35,7 @@ One continuous take on the real robot, in Vietnamese: it asks which city, reads 
 
 | | |
 |---|---|
-| 🎙️ **Hears you over its own music** | "Jarvis" is recognised on the chip. The speaker's echo is removed using a reference read back from the I2S DMA buffers, with no extra hardware. |
+| 🎙️ **Echo cancellation while music plays** | "Jarvis" is recognised on the chip. The speaker's echo is removed using a reference read back from the I2S DMA buffers, with no extra hardware. |
 | 🎵 **Plays music by request** | Ask for a title, an artist, "the songs I like" or music for studying. If no source may play a song, it says so instead of playing something else. |
 | 💡 **Learns your taste on the device** | From what you finish, skip, praise or reject. The history stays on the robot. |
 | 🧠 **Remembers** | Each memory has a confidence and an expiry date. View, correct or erase it by voice. |
@@ -55,6 +55,8 @@ Say **"Jarvis"**, wait for the robot to answer, then speak Vietnamese.
 |---|---|
 | "Mở bài Sóng Gió của Jack" | Looks for that song by that artist |
 | "Mở những bài tôi thích" | Plays your favourites |
+| "Tôi muốn nghe nhạc" | Shows a numbered list; answer with "số 6", a title, an artist or "trang sau" (next page) |
+| "Mix Jack với Sơn Tùng" | Alternates songs by two artists stored on the robot |
 | "Mở nhạc để học bài" | Plays calm music for studying |
 | "Mở nhạc Việt" | Tunes in to the VOV3 radio station |
 | "Chuyển bài", "To lên", "Dừng nhạc" | Next song, louder, stop |
@@ -62,7 +64,7 @@ Say **"Jarvis"**, wait for the robot to answer, then speak Vietnamese.
 | "Hôm nay trời có mưa không?" | Reads the weather forecast |
 | "Hãy nhớ là tôi thích cà phê sữa" | Remembers it for later |
 
-The first five rows are understood on the chip once the sentence is recognised. The others go through the assistant. While music plays, say "Jarvis" before each command.
+The first seven rows are understood on the chip once the sentence is recognised. The others go through the assistant. While music plays, say "Jarvis" before each command.
 
 ## Hardware
 
@@ -175,7 +177,8 @@ Measured on the board on 24 December 2026. The voices were synthetic and mixed i
 > After the wake word, **your voice is sent to the xiaozhi.me server**, which recognises the speech and writes the answers. Without internet there is no conversation.
 
 - Taste, memories and the journal stay on the chip but are **not encrypted**. What the assistant looks up to answer you passes through its server.
-- Many popular Vietnamese songs have no free source that permits full playback. You can store MP3 files you have the rights to.
+- Many popular Vietnamese songs have no free source that permits full playback. You can store about 15 Opus or MP3 files you have the rights to.
+- The wake word figures were measured with synthetic voices. The owner's real voice is recognised far less often, above all over music: 0 of 8 at volume 90. Press the BOOT button instead.
 - TriBot is **not a medical or mental-health device**. It diagnoses and treats nothing, and its on-chip check for dangerous phrases misses many of them. Read [safety and privacy](docs/tricare/SAFETY.md).
 - Runs of several days have not been tested.
 

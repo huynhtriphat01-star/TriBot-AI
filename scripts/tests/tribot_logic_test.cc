@@ -19,6 +19,7 @@
 #include "mood_journal.h"
 #include "music_intent.h"
 #include "music_match.h"
+#include "music_menu.h"
 #include "music_taste.h"
 #include "reminders.h"
 #include "user_memory.h"
@@ -396,7 +397,88 @@ void TestEchoReference() {
     CHECK(!moved);
 }
 
+static void TestMusicMenu() {
+    std::vector<MusicTrack> library;
+    for (const auto& [title, artist] : std::initializer_list<std::pair<const char*, const char*>>{
+             {"Nắng Ấm Xa Dần", "Sơn Tùng M-TP"}, {"Âm Thầm Bên Em", "Sơn Tùng M-TP"}, {"Em Của Ngày Hôm Qua", "Sơn Tùng M-TP"},
+             {"Bạc Phận", "Jack, K-ICM"}, {"Sóng Gió", "Jack, K-ICM"}, {"Sao Em Vô Tình", "Jack"},
+             {"Buồn Của Anh", "Đạt G, K-ICM"}, {"Ngày Mai Em Đi Mất", "Khải Đăng, Đạt G"},
+             {"Kẻ Say Tình", "Quốc Thiên"}, {"Kẻ Say Tình 2", "Quốc Thiên"}}) {
+        MusicTrack track;
+        track.title = title;
+        track.artist = artist;
+        library.push_back(track);
+    }
+    using Kind = music::Menu::Choice::Kind;
+    music::Menu menu(library);
+    // Four artists, the mix, ten songs. K-ICM and Khải Đăng are guests.
+    CHECK(menu.items().size() == 15);
+    CHECK(menu.items()[2].label != "K-ICM" && menu.items()[3].label != "K-ICM");
+    CHECK(menu.items()[4].label == "Trộn tất cả");
+    CHECK(menu.pages() == 3);
+    CHECK(menu.Rows().size() == 5 && menu.Rows()[0].first == "1");
+
+    const auto plays = [&](const char* speech) {
+        const auto choice = menu.Choose(speech);
+        return choice.kind == Kind::kPlay && choice.groups.size() == 1 && choice.groups[0].size() == 1
+                   ? library[choice.groups[0][0]].title : std::string();
+    };
+    const auto groups = [&](const char* speech) {
+        const auto choice = menu.Choose(speech);
+        return choice.kind == Kind::kPlay ? static_cast<int>(choice.groups.size()) : 0;
+    };
+    CHECK(plays("Số 6") == menu.items()[5].label);
+    CHECK(plays("Bài số sáu.") == menu.items()[5].label);
+    CHECK(plays("Mười hai") == menu.items()[11].label);
+    CHECK(plays("Chọn bài mười lăm đi") == menu.items()[14].label);
+    CHECK(plays("Sóng Gió") == "Sóng Gió");
+    CHECK(plays("Bài Nắng Ấm Xa Dần đi") == "Nắng Ấm Xa Dần");
+    CHECK(plays("Em của ngày hôm qua") == "Em Của Ngày Hôm Qua");
+    CHECK(plays("Kẻ Say Tình 2") == "Kẻ Say Tình 2");
+    CHECK(plays("Kẻ Say Tình") == "Kẻ Say Tình");
+    CHECK(menu.Choose("Jack").groups.at(0).size() == 3);
+    CHECK(groups("Số 1") == 1);
+    CHECK(groups("Mix 1 với 2") == 2);
+    CHECK(groups("số một và số ba") == 2);
+    CHECK(groups("Số 5") == 4);
+    CHECK(groups("Trộn tất cả") == 4);
+    CHECK(groups("Mix Jack với Sơn Tùng") == 2);
+    CHECK(groups("Số 40") == 0);
+    CHECK(groups("Hôm nay trời đẹp quá") == 0);
+    CHECK(groups("Năm nay bạn mấy tuổi") == 0);
+    CHECK(groups("Sóng Gió là ai hát") == 0);
+    CHECK(menu.Choose("Thôi").kind == Kind::kClose);
+
+    CHECK(menu.Choose("Trang sau").kind == Kind::kPage && menu.page() == 1);
+    CHECK(menu.Rows()[0].first == "6");
+    CHECK(menu.Choose("Trang ba").kind == Kind::kPage && menu.page() == 2);
+    CHECK(menu.Choose("Xem tiếp").kind == Kind::kPage && menu.page() == 0);
+    CHECK(menu.Choose("Trang trước").kind == Kind::kPage && menu.page() == 2);
+
+    CHECK(menu.Mix("Mix Jack với Sơn Tùng MTV").groups.size() == 2);
+    CHECK(menu.Mix("Mở nhạc của Đạt G và Quốc Thiên").groups.size() == 2);
+    CHECK(menu.Mix("Trộn nhạc Jack, Sơn Tùng với Đạt G được không").groups.size() == 3);
+    CHECK(menu.Mix("Mix nhạc đi").groups.size() == 4);
+    CHECK(menu.Mix("Mix Jack với Mỹ Tâm").kind == Kind::kNone);
+    CHECK(menu.Mix("Jack với Sơn Tùng ai hát hay hơn").kind == Kind::kNone);
+    CHECK(menu.Mix("Đừng mix Jack với Sơn Tùng").kind == Kind::kNone);
+    CHECK(menu.Mix("Mở nhạc Jack").kind == Kind::kNone);
+    CHECK((music::Menu::Interleave({{0, 1, 2}, {3}, {4, 5}}) == std::vector<size_t>{0, 3, 4, 1, 5, 2}));
+
+    for (const char* speech : {"Tôi muốn nghe nhạc", "Mở nhạc đi", "Có những bài gì", "Cho tôi xem danh sách bài hát", "Gợi ý nhạc cho tôi"}) {
+        CHECK(music::WantsMenu(speech));
+    }
+    for (const char* speech : {"Mở nhạc Jack", "Mở bài Sóng Gió", "Tôi không muốn nghe nhạc", "Tắt nhạc", "Tự chọn nhạc đi",
+                               "Danh sách nhắc nhở", "Mở những bài tôi thích", "Mở nhạc buồn", "Bạn khỏe không", "Mở đài"}) {
+        CHECK(!music::WantsMenu(speech));
+    }
+
+    music::Menu empty({});
+    CHECK(empty.items().empty() && empty.Rows().empty());
+}
+
 int main() {
+    TestMusicMenu();
     TestTaste();
     TestHls();
     TestArtists();
@@ -417,6 +499,13 @@ int main() {
     CHECK(!Asks("", "Sóng Gió"));
     CHECK(music::Fold("Đen Vâu – ƯƠNG ẾỆ ỹ") == "den vau uong ee y");
     CHECK(music::Match({"Lạc Trôi", "Sơn Tùng"}, "Lạc Trôi (Remix)", "Sơn Tùng M-TP") == 0);
+    // Speech recognition wrote these for the real names.
+    CHECK(music::Match({"", "Sơn Tùng MTV"}, "Nắng Ấm Xa Dần", "Sơn Tùng M-TP") > 0);
+    CHECK(music::Match({"", "Song Tùng"}, "Nắng Ấm Xa Dần", "Sơn Tùng M-TP") > 0);
+    CHECK(music::Match({"", "Đạt Ghi"}, "Buồn Của Anh", "Đạt G, K-ICM") == 0);
+    CHECK(music::Match({"", "Đạt G"}, "Ngày Mai Em Đi Mất", "Khải Đăng, Đạt G") > 0);
+    CHECK(music::Match({"Kẻ Say Tình 2", ""}, "Kẻ Say Tình 2", "Quốc Thiên") > music::Match({"Kẻ Say Tình 2", ""}, "Kẻ Say Tình", "Quốc Thiên"));
+    CHECK(music::Match({"Kẻ Say Tình", ""}, "Kẻ Say Tình", "Quốc Thiên") > music::Match({"Kẻ Say Tình", ""}, "Kẻ Say Tình 2", "Quốc Thiên"));
     CHECK(music::Match({"Lạc Trôi", ""}, "Lac Troi - Son Tung M-TP", "Toronono") == 0);
     CHECK(music::Match({"Lạc Trôi", "Sơn Tùng M-TP"}, "LẠC TRÔI", "Son Tung M-TP Official") > 0);
 

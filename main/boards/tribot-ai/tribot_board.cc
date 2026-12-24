@@ -122,6 +122,7 @@ private:
         cJSON_InitHooks(&hooks);
 
         auto& music = MusicPlayer::GetInstance();
+        music.SetMenuView([this](const auto& heading, const auto& rows) { display_->ShowMenu(heading, rows); });
         music.AddProvider(std::make_unique<LocalProvider>());
         music.AddProvider(std::make_unique<AudiusProvider>());
         music.AddProvider(std::make_unique<CatalogProvider>());

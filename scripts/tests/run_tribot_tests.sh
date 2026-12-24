@@ -8,7 +8,7 @@ mkdir -p "$out"
 board=main/boards/tribot-ai
 flags="-std=c++20 -O1 -I main -I main/music -I $board"
 ${CXX:-g++} $flags -o "$out/logic" scripts/tests/tribot_logic_test.cc \
-    main/music/music_match.cc main/music/music_intent.cc main/music/music_taste.cc main/music/hls_stream.cc \
+    main/music/music_match.cc main/music/music_intent.cc main/music/music_menu.cc main/music/music_taste.cc main/music/hls_stream.cc \
     $board/reminders.cc $board/bond.cc $board/care_safety.cc $board/care_knowledge.cc $board/guided_exercise.cc \
     $board/mood_journal.cc $board/user_memory.cc $board/mascot_director.cc $board/mascot_engine.cc \
     $board/mascot_motion.cc $board/mascot_pack.cc $board/sound_meter.cc $board/echo_reference.cc

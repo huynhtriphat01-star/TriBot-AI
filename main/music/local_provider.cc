@@ -48,7 +48,9 @@ LocalProvider::LocalProvider() {
         track.artist = artist->valuestring;
         track.data = base + static_cast<size_t>(offset->valuedouble);
         track.size = static_cast<size_t>(size->valuedouble);
-        track.duration_s = track.size / 6000;  // pack_songs.py stores 48 kbit/s
+        auto seconds = cJSON_GetObjectItem(item, "seconds");
+        // Images without a length hold 48 kbit/s MP3.
+        track.duration_s = cJSON_IsNumber(seconds) ? seconds->valueint : track.size / 6000;
         track.trusted = true;
         ESP_LOGI(TAG, "%s - %s, %u bytes", track.title.c_str(), track.artist.c_str(),
                  static_cast<unsigned>(track.size));
@@ -80,7 +82,8 @@ void LocalProvider::FindMentioned(const std::string& speech, std::vector<MusicTr
         const int position = music::FindRequest(speech, song.title);
         if (position >= 0) {
             tracks.push_back(song);
-            tracks.back().score = 1000 - position;  // In the order they were named
+            // In the order they were named. The longer title wins: "Kẻ Say Tình 2" also holds "Kẻ Say Tình".
+            tracks.back().score = (1000 - position) * 256 + static_cast<int>(std::min<size_t>(song.title.size(), 255));
         }
     }
     std::stable_sort(tracks.begin(), tracks.end(),

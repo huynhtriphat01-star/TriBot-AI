@@ -289,6 +289,7 @@ Intent ParseIntent(const std::string& speech) {
     }
     if (whole.Has({"tu chon", "bat ky", "bat ki", "gi cung duoc", "ngau nhien", "nao cung duoc", "tuy ban", "tuy y",
                    "chon dai", "gi do", "bat dai bai", "mo dai bai", "phat dai bai"})) {
+        intent.any = true;
         return is(Kind::kSurprise);
     }
     if (s.StartsWith("dai") || s.StartsWith("kenh") || whole.Has({"radio", "vov", "vov3", "ra di o"})) {

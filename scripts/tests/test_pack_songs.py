@@ -31,6 +31,14 @@ class PackSongsTest(unittest.TestCase):
         self.assertEqual((index[0]["title"], index[0]["artist"]), ("Sóng Gió", "Jack, K-ICM"))
         self.assertEqual(index[1]["artist"], "")
 
+    def test_opus_length_is_stored(self):
+        head = b"OggS" + bytes(24) + b"OpusHead" + struct.pack("<BBHIhB", 1, 1, 312, 48000, 0, 0)
+        last = b"OggS\0\4" + struct.pack("<q", 48000 * 200 + 312) + bytes(14)
+        _, index = pack_songs.pack([self.write("Lạc Trôi - Sơn Tùng M-TP.opus", head + last)], 4096)
+        self.assertEqual(index[0]["seconds"], 200)
+        with self.assertRaises(ValueError):
+            pack_songs.pack([self.write("a - b.opus", b"not audio")], 4096)
+
     def test_too_large(self):
         with self.assertRaises(ValueError):
             pack_songs.pack([self.write("a - b.mp3", b"x" * 500)], 400)

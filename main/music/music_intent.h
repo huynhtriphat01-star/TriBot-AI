@@ -27,6 +27,7 @@ struct Intent {
     std::string song;  // As spoken, with diacritics
     std::string artist;
     std::string mood;
+    bool any = false;  // kSurprise: the user left the choice to the robot in so many words
 };
 
 // Understands a spoken Vietnamese music request, with or without diacritics. Returns kNone for

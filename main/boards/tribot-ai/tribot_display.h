@@ -6,6 +6,9 @@
 #include <array>
 #include <atomic>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "display/lcd_display.h"
 #include "mascot_director.h"
@@ -29,6 +32,8 @@ public:
     void BeTender(uint32_t ms);
     // Shows an event such as "greet" or "celebrate". `cue` must be a constant.
     void Announce(const char* cue, uint32_t ms);
+    // Covers the face with a numbered list. No rows remove it.
+    void ShowMenu(const std::string& heading, const std::vector<std::pair<std::string, std::string>>& rows);
     // Frames per second and drawing time since the last call, as JSON.
     std::string DescribeAnimation();
     // Keeps the Vietnamese font first; `text_font` only supplies other scripts.
@@ -60,6 +65,7 @@ private:
     static const Pose* FindPose(const char* emotion);
 
     lv_obj_t* face_ = nullptr;
+    lv_obj_t* menu_ = nullptr;
     std::shared_ptr<LvglFont> fallback_font_;
     Pose target_;
     Pose resting_;

@@ -35,7 +35,7 @@ Quay một mạch trên robot thật: robot hỏi thành phố, đọc thời ti
 
 | | |
 |---|---|
-| 🎙️ **Nghe được bạn giữa tiếng nhạc** | "Jarvis" được nhận ngay trên chip. Tiếng loa được lọc nhờ đọc lại bộ đệm DMA của I2S, không cần thêm linh kiện. |
+| 🎙️ **Lọc tiếng loa khi đang phát nhạc** | "Jarvis" được nhận ngay trên chip. Tiếng loa được lọc nhờ đọc lại bộ đệm DMA của I2S, không cần thêm linh kiện. |
 | 🎵 **Mở nhạc theo yêu cầu** | Tên bài, ca sĩ, "những bài tôi thích" hay nhạc để học. Không nguồn nào được phép phát thì robot nói thật, không mở bài khác. |
 | 💡 **Học sở thích ngay trên máy** | Từ bài bạn nghe hết, bỏ qua, khen hay chê. Lịch sử nằm lại trên robot. |
 | 🧠 **Biết ghi nhớ** | Mỗi điều có độ chắc chắn và ngày hết hạn. Xem, sửa, xóa bằng lời nói. |
@@ -55,6 +55,8 @@ Gọi **"Jarvis"**, đợi robot đáp rồi nói.
 |---|---|
 | "Mở bài Sóng Gió của Jack" | Tìm đúng bài của đúng ca sĩ |
 | "Mở những bài tôi thích" | Phát các bài bạn yêu thích |
+| "Tôi muốn nghe nhạc" | Hiện danh sách đánh số trên màn hình; trả lời "số 6", tên bài, tên ca sĩ hoặc "trang sau" |
+| "Mix Jack với Sơn Tùng" | Trộn xen kẽ bài của hai ca sĩ có trong máy |
 | "Mở nhạc để học bài" | Phát nhạc nhẹ để học |
 | "Mở nhạc Việt" | Mở đài VOV3 |
 | "Chuyển bài", "To lên", "Dừng nhạc" | Sang bài khác, tăng âm lượng, dừng |
@@ -62,7 +64,7 @@ Gọi **"Jarvis"**, đợi robot đáp rồi nói.
 | "Hôm nay trời có mưa không?" | Đọc dự báo thời tiết |
 | "Hãy nhớ là tôi thích cà phê sữa" | Ghi nhớ để dùng về sau |
 
-Năm dòng đầu được hiểu ngay trên chip sau khi máy chủ nhận ra câu nói. Các dòng còn lại do trợ lý xử lý. Khi nhạc đang phát, hãy gọi "Jarvis" trước mỗi lệnh.
+Bảy dòng đầu được hiểu ngay trên chip sau khi máy chủ nhận ra câu nói. Các dòng còn lại do trợ lý xử lý. Khi nhạc đang phát, hãy gọi "Jarvis" trước mỗi lệnh.
 
 ## Phần cứng
 
@@ -175,7 +177,8 @@ Câu nào chắc chắn thì chip làm ngay khi nhận được lời. Còn lạ
 > Sau từ đánh thức, **giọng nói của bạn được gửi lên máy chủ xiaozhi.me** để nhận dạng và soạn câu trả lời. Mất Internet thì robot không trò chuyện được.
 
 - Sở thích, ghi nhớ và nhật ký nằm trên chip nhưng **chưa được mã hóa**. Phần trợ lý tra cứu để trả lời bạn sẽ đi qua máy chủ.
-- Nhiều bài nhạc Việt phổ biến chưa có nguồn miễn phí nào cho phép phát trọn bài. Bạn có thể lưu các tệp MP3 mà mình có quyền dùng.
+- Nhiều bài nhạc Việt phổ biến chưa có nguồn miễn phí nào cho phép phát trọn bài. Bạn có thể lưu khoảng 15 bài Opus hoặc MP3 mà mình có quyền dùng.
+- Các số đo từ đánh thức dùng giọng máy đọc. Giọng thật của chủ robot hiện được nhận kém hơn nhiều, nhất là khi có nhạc: 0/8 lần ở âm lượng 90. Khi đó hãy bấm nút BOOT.
 - TriBot **không phải thiết bị y tế hay tâm lý**, không chẩn đoán hay điều trị, và bộ nhận câu nguy hiểm trên chip còn bỏ sót nhiều. Hãy đọc [an toàn và quyền riêng tư](docs/tricare/SAFETY.md).
 - Chưa thử chạy liên tục nhiều ngày.
 

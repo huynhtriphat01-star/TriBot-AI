@@ -38,6 +38,8 @@ public:
         (void)speech;
         (void)tracks;
     }
+    // Everything the source holds, when that is known without the network.
+    virtual std::vector<MusicTrack> Library() const { return {}; }
 };
 
 #endif  // MUSIC_PROVIDER_H

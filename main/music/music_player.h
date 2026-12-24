@@ -3,13 +3,16 @@
 
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include <esp_timer.h>
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
 
+#include "music_menu.h"
 #include "music_provider.h"
 #include "music_taste.h"
 #include "openverse_provider.h"
@@ -24,6 +27,11 @@ public:
     void RegisterTools();
     // Obeys plain music requests at once, without waiting for the server to call a tool.
     void OnUserSpeech(const std::string& text);
+    // Shows the list to choose from: a heading, then rows of number and label. No rows hide it.
+    using MenuView = std::function<void(const std::string& heading,
+                                        const std::vector<std::pair<std::string, std::string>>& rows)>;
+    // Without a view, a request that names nothing is left to the assistant.
+    void SetMenuView(MenuView view) { menu_view_ = std::move(view); }
     // Silences the music while an alarm rings.
     void Hold(bool hold) { held_ = hold; }
     void Stop() { Control("stop"); }
@@ -53,6 +61,12 @@ private:
 
     // Used by the main task only
     MusicTaste taste_;
+    MenuView menu_view_;
+    std::unique_ptr<music::Menu> menu_;
+    esp_timer_handle_t menu_timer_ = nullptr;
+    bool menu_open_ = false;
+    // The list answers the current request, so the assistant must not start something by itself.
+    bool menu_answers_ = false;
 
     // One search at a time, on a task of its own. A newer request makes an older one void.
     struct Search;
@@ -72,6 +86,12 @@ private:
     // Gives an opinion on the current track, or on the last one heard.
     bool Judge(int opinion);
     void SaveTaste();
+    bool LoadMenu();
+    bool OpenMenu();
+    void ShowMenuPage();
+    void CloseMenu();
+    std::string DescribeMenu();
+    void PlayChoice(const music::Menu::Choice& choice, EndChat end);
     std::string Control(const std::string& action);
     std::string Status();
     bool Skip(int step);

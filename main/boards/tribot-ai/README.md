@@ -54,11 +54,16 @@ sở thích hoặc hỏi lại. Không nguồn nào được phép phát thì ro
 Nhạc theo hoàn cảnh lấy từ Openverse, giới hạn 10 lượt tìm mỗi ngày (`openverse_provider.h`). Radio là kênh VOV3.
 Vì sao chọn các nguồn này: `docs/research/LICENSE_AUDIT.md`.
 
-Kho nhạc trong máy là phân vùng `songs` (khoảng 5 MB, tức 14 phút ở 48 kbps). Đặt các file MP3 bạn có quyền dùng
-vào thư mục `songs/`, đặt tên `Tên bài - Ca sĩ.mp3`, nén 24 kHz mono 48 kbps, rồi chạy:
+Kho nhạc trong máy là phân vùng `songs` (khoảng 7 MB, tức gần một giờ Opus 16 kbps). Nén các bài bạn có quyền dùng
+vào thư mục `songs/`, đặt tên `Tên bài - Ca sĩ.opus` (nhận cả `.mp3`), rồi đóng gói và nạp:
 
+    ffmpeg -i bai.mp3 -vn -map_metadata -1 -ac 1 -c:a libopus -b:a 16k -frame_duration 60 "songs/Tên bài - Ca sĩ.opus"
     python scripts/pack_songs.py songs songs.bin
-    python -m esptool --port COM5 --after watchdog-reset write-flash 0xb10000 songs.bin
+    python -m esptool --port COM5 --after watchdog-reset write-flash 0x900000 songs.bin
 
-Sở thích, ghi nhớ và nhật ký nằm ở phân vùng `user`. Khi nâng cấp từ bản chưa có phân vùng này, phải nạp cả bảng phân vùng
+Khi bạn nói "tôi muốn nghe nhạc" hoặc "có những bài gì", màn hình hiện danh sách đánh số từ kho này (`music_menu.h`):
+ca sĩ, trộn tất cả, rồi từng bài. Trả lời bằng số, tên, "mix 1 với 2", "trang sau" hoặc "thôi". Danh sách tự tắt sau
+60 giây. "Mix Jack với Sơn Tùng" dùng được bất cứ lúc nào.
+
+Sở thích, ghi nhớ và nhật ký nằm ở phân vùng `user`. Khi nâng cấp từ bản có cách chia bộ nhớ khác, phải nạp cả bảng phân vùng
 (`build/partition_table/partition-table.bin` tại 0x8000) và assets (`build/generated_assets.bin` tại 0x800000).

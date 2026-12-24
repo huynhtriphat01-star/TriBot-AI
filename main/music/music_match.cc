@@ -107,7 +107,9 @@ const std::vector<std::vector<std::string>>& Aliases() {
         {"jack", "j97", "j 97", "jack j97", "jack j 97", "jack 97", "trinh tran phuong tuan", "jay 97",
          "jack jay chin muoi bay", "j chin muoi bay", "jay chin muoi bay", "jack chin muoi bay", "jay chin bay",
          "gi chin bay", "jack jay 97", "giac", "jac"},
-        {"son tung m tp", "son tung", "son tung mtp", "m tp", "mtp", "sep tung", "son tung em ti pi", "tung m tp"},
+        {"son tung m tp", "son tung", "son tung mtp", "m tp", "mtp", "sep tung", "son tung em ti pi", "tung m tp",
+         "son tung mtv", "son tung m tv", "song tung", "song tung m tp", "song tung mtp"},
+        {"dat g", "dat gi", "dat ge", "dat go", "dat gy", "dat dj"},
         {"hieuthuhai", "hieu thu hai", "hieu 2", "hieu thu 2", "hth"},
         {"k icm", "icm", "kicm", "k i c m", "ka i xi em"},
         {"my tam", "phan thi my tam", "hoa mi toc nau"},
@@ -277,8 +279,11 @@ int FindRequest(const std::string& speech, const std::string& title) {
     for (size_t start = verb + 1; start + wanted.size() <= words.size(); start++) {
         int misheard = 0;
         for (size_t i = 0; i < wanted.size() && misheard < 2; i++) {
-            if (words[start + i] != wanted[i]) {
-                misheard += wanted.size() > 1 && OneLetterApart(words[start + i], wanted[i]) ? 1 : 2;
+            // "Kẻ Say Tình 2" may be written down as "Kẻ Say Tình hai".
+            const std::string& spoken = words[start + i];
+            const bool same_number = (wanted[i] == "2" && spoken == "hai") || (wanted[i] == "3" && spoken == "ba");
+            if (spoken != wanted[i] && !same_number) {
+                misheard += wanted.size() > 1 && OneLetterApart(spoken, wanted[i]) ? 1 : 2;
             }
         }
         if (misheard < 2) {
