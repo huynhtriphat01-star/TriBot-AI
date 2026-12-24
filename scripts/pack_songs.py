@@ -59,7 +59,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--capacity", type=lambda v: int(v, 0), default=0x6F0000)
+    parser.add_argument("--capacity", type=lambda v: int(v, 0), default=0xB10000)
     args = parser.parse_args()
     files = sorted(path for path in args.folder.iterdir() if path.suffix in (".mp3", ".opus"))
     if not files:

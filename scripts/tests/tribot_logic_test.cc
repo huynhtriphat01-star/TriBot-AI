@@ -499,6 +499,12 @@ int main() {
     CHECK(!Asks("", "Sóng Gió"));
     CHECK(music::Fold("Đen Vâu – ƯƠNG ẾỆ ỹ") == "den vau uong ee y");
     CHECK(music::Match({"Lạc Trôi", "Sơn Tùng"}, "Lạc Trôi (Remix)", "Sơn Tùng M-TP") == 0);
+    for (const char* speech : {"Mở bài Cao Ốc 20", "Mở bài Cao Ốc hai mươi"}) {
+        CHECK(music::FindRequest(speech, "Cao Ốc 20") > 0);
+    }
+    CHECK(music::FindRequest("Mở bài Là một thằng con trai", "Là 1 Thằng Con Trai") > 0);
+    CHECK(music::FindRequest("Mở bài Kẻ Say Tình ba", "Kẻ Say Tình 3") > 0);
+    CHECK(music::FindRequest("Mở bài Kẻ Say Tình ba", "Kẻ Say Tình 2") < 0);
     // Speech recognition wrote these for the real names.
     CHECK(music::Match({"", "Sơn Tùng MTV"}, "Nắng Ấm Xa Dần", "Sơn Tùng M-TP") > 0);
     CHECK(music::Match({"", "Song Tùng"}, "Nắng Ấm Xa Dần", "Sơn Tùng M-TP") > 0);

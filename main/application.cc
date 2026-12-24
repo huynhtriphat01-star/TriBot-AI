@@ -1325,6 +1325,10 @@ void Application::Reboot() {
 }
 
 bool Application::UpgradeFirmware(const std::string& url, const std::string& version) {
+    if (!Ota::HasUpdateSlot()) {
+        ESP_LOGW(TAG, "This partition table has one app slot; update over USB");
+        return false;
+    }
     auto& board = Board::GetInstance();
     auto display = board.GetDisplay();
 

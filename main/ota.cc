@@ -300,6 +300,11 @@ void Ota::MarkCurrentVersionValid() {
     }
 }
 
+bool Ota::HasUpdateSlot() {
+    const auto* next = esp_ota_get_next_update_partition(nullptr);
+    return next != nullptr && next != esp_ota_get_running_partition();
+}
+
 bool Ota::Upgrade(const std::string& firmware_url, std::function<void(int progress, size_t speed)> callback) {
     ESP_LOGI(TAG, "Upgrading firmware from %s", firmware_url.c_str());
     esp_ota_handle_t update_handle = 0;

@@ -41,6 +41,21 @@ std::vector<std::string> Words(const std::string& folded) {
     return words;
 }
 
+// Speech recognition writes the number in a title either way: "Cao Ốc 20", "Cao Ốc hai mươi".
+std::string SpellNumbers(const std::string& folded) {
+    static const char* const kNumbers[] = {"khong", "mot", "hai", "ba", "bon", "nam", "sau", "bay", "tam", "chin", "muoi"};
+    std::string spelled;
+    for (std::string word : Words(folded)) {
+        if (word == "20") {
+            word = "hai muoi";
+        } else if (word == "10" || (word.size() == 1 && word[0] >= '0' && word[0] <= '9')) {
+            word = kNumbers[word == "10" ? 10 : word[0] - '0'];
+        }
+        spelled += (spelled.empty() ? "" : " ") + word;
+    }
+    return spelled;
+}
+
 bool Contains(const std::vector<std::string>& words, const std::string& word) {
     return std::find(words.begin(), words.end(), word) != words.end();
 }
@@ -200,10 +215,10 @@ bool SameArtist(const std::string& left, const std::string& right) {
 }
 
 int Match(const MusicQuery& query, const std::string& title, const std::string& uploader) {
-    const std::string song = Fold(query.song);
+    const std::string song = SpellNumbers(Fold(query.song));
     const auto song_words = Words(song);
     const auto artist_words = Words(Fold(query.artist));
-    const std::string folded_title = Fold(title);
+    const std::string folded_title = SpellNumbers(Fold(title));
     const auto title_words = Words(folded_title);
 
     static const std::vector<std::string> kVariants = {
@@ -261,8 +276,8 @@ int FindRequest(const std::string& speech, const std::string& title) {
             return -1;
         }
     }
-    const auto words = Words(folded);
-    const auto wanted = Words(Fold(title));
+    const auto words = Words(SpellNumbers(folded));
+    const auto wanted = Words(SpellNumbers(Fold(title)));
     if (wanted.empty()) {
         return -1;
     }
@@ -279,11 +294,8 @@ int FindRequest(const std::string& speech, const std::string& title) {
     for (size_t start = verb + 1; start + wanted.size() <= words.size(); start++) {
         int misheard = 0;
         for (size_t i = 0; i < wanted.size() && misheard < 2; i++) {
-            // "Kẻ Say Tình 2" may be written down as "Kẻ Say Tình hai".
-            const std::string& spoken = words[start + i];
-            const bool same_number = (wanted[i] == "2" && spoken == "hai") || (wanted[i] == "3" && spoken == "ba");
-            if (spoken != wanted[i] && !same_number) {
-                misheard += wanted.size() > 1 && OneLetterApart(spoken, wanted[i]) ? 1 : 2;
+            if (words[start + i] != wanted[i]) {
+                misheard += wanted.size() > 1 && OneLetterApart(words[start + i], wanted[i]) ? 1 : 2;
             }
         }
         if (misheard < 2) {

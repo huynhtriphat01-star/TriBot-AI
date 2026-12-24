@@ -177,7 +177,8 @@ Measured on the board on 24 December 2026. The voices were synthetic and mixed i
 > After the wake word, **your voice is sent to the xiaozhi.me server**, which recognises the speech and writes the answers. Without internet there is no conversation.
 
 - Taste, memories and the journal stay on the chip but are **not encrypted**. What the assistant looks up to answer you passes through its server.
-- Many popular Vietnamese songs have no free source that permits full playback. You can store about 15 Opus or MP3 files you have the rights to.
+- Many popular Vietnamese songs have no free source that permits full playback. You can store about 25 Opus songs you have the rights to.
+- That space comes from the second firmware slot, so firmware is updated over USB only, not over Wi-Fi.
 - The wake word figures were measured with synthetic voices. The owner's real voice is recognised far less often, above all over music: 0 of 8 at volume 90. Press the BOOT button instead.
 - TriBot is **not a medical or mental-health device**. It diagnoses and treats nothing, and its on-chip check for dangerous phrases misses many of them. Read [safety and privacy](docs/tricare/SAFETY.md).
 - Runs of several days have not been tested.
