@@ -20,7 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y g++ python3-pil
-      - run: sh scripts/tests/run_tribot_tests.sh
+      - name: TriBot's tests, with checks for memory errors and undefined behaviour
+        env:
+          CXX: g++ -fsanitize=address,undefined -fno-sanitize-recover=all
+        run: sh scripts/tests/run_tribot_tests.sh
       - name: Check the format of TriBot's code
         run: |
           git ls-files 'main/music/*' 'main/boards/tribot-ai/*' benchmarks scripts/tests |

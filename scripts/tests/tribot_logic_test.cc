@@ -45,6 +45,45 @@ static MusicTrack Track(const char* title, const char* artist, const char* url =
     return track;
 }
 
+// Flash may hold half a write, and servers may send anything. Nothing may crash; a sanitizer build
+// also reports reads outside a buffer.
+static void TestDamagedInput() {
+    const std::string valid =
+        "3\t60\t\tmón ăn\tphở bò\t1700000000\t0\n"
+        "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:12\n#EXT-X-STREAM-INF:BANDWIDTH=1\n/a.m3u8\nb.aac\n"
+        "Mở bài số mười hai của Sơn Tùng và mix 1 với 3\n";
+    uint32_t seed = 1;
+    const auto random = [&seed]() { return (seed = seed * 1664525 + 1013904223) >> 8; };
+    const music::Menu menu({Track("Sóng Gió", "Jack, K-ICM"), Track("Lạc Trôi", "Sơn Tùng M-TP")});
+    for (int round = 0; round < 3000; round++) {
+        std::string text = valid;
+        for (int i = 0; i < 1 + round % 12; i++) {
+            text[random() % text.size()] = static_cast<char>(random());
+        }
+        text = text.substr(random() % text.size(), random() % 200);
+        MusicTaste taste;
+        taste.Load(text);
+        taste.Load(taste.Save());
+        CHECK(taste.entries().size() <= MusicTaste::kMaxEntries);
+        UserMemory memory;
+        memory.Load(text);
+        memory.Recall(text, 1700000000);
+        MoodJournal journal;
+        journal.Load(text);
+        music::ParseHls(text, "https://x/live/list.m3u8");
+        music::ParseIntent(text);
+        music::ParseCommand(text);
+        care::SpeaksOfDanger(text);
+        music::Menu copy = menu;
+        const auto choice = copy.Choose(text);
+        for (const auto& group : choice.groups) {
+            for (const size_t song : group) {
+                CHECK(song < 2);
+            }
+        }
+    }
+}
+
 static void TestTaste() {
     constexpr int64_t kDay = 86400;
     const int64_t now = 20000 * kDay + 3600;
@@ -664,6 +703,7 @@ int main() {
 
     TestMascot();
     TestEchoReference();
+    TestDamagedInput();
 
     printf("%d failures\n", failures);
     return failures;

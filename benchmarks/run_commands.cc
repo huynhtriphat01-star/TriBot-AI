@@ -5,6 +5,7 @@
 // A song counts as right when it would select that title among the known ones, because a misheard
 // title is corrected against real titles and not while parsing.
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <set>
@@ -104,7 +105,7 @@ static bool Right(const Case& c, const Answer& a, const std::set<std::string>& t
     return best == c.song;
 }
 
-int main(int argc, char**) {
+int main(int argc, char** argv) {
     std::vector<Case> cases;
     std::set<std::string> titles;
     for (std::string line; std::getline(std::cin, line);) {
@@ -158,4 +159,10 @@ int main(int argc, char**) {
                100.0 * r[2] / r[0], 100.0 * r[3] / r[0]);
     }
     printf("acted on the device: %d, wrongly: %d\n", acted, acted_wrong);
+    // As a test: `run_commands 77` fails below 77%, or when a sentence did the wrong thing.
+    if (argc > 1) {
+        const auto& total = table["total"];
+        return acted_wrong > 0 || 100 * total[3] < std::atoi(argv[1]) * total[0];
+    }
+    return 0;
 }
