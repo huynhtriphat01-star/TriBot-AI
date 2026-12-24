@@ -794,6 +794,24 @@ bool AudioService::IsIdle() {
     return audio_encode_queue_.empty() && IsPlaybackDrainedLocked() && audio_testing_queue_.empty();
 }
 
+bool AudioService::PushPcm(std::vector<int16_t>&& pcm) {
+    std::unique_lock<std::mutex> lock(audio_queue_mutex_);
+    const bool ready = audio_queue_cv_.wait_for(lock, std::chrono::milliseconds(200), [this]() {
+        return service_stopped_.load() || audio_playback_queue_.size() < MAX_PLAYBACK_TASKS_IN_QUEUE;
+    });
+    if (!ready || service_stopped_.load()) {
+        return false;
+    }
+    AudioTask task;
+    task.type = kAudioTaskTypeDecodeToPlaybackQueue;
+    task.pcm = std::move(pcm);
+    // A conversation that starts now waits for the drained event before it opens the microphone.
+    playback_drained_notified_ = false;
+    audio_playback_queue_.push_back(std::move(task));
+    audio_queue_cv_.notify_all();
+    return true;
+}
+
 bool AudioService::IsPlaybackIdle() {
     std::lock_guard<std::mutex> lock(audio_queue_mutex_);
     return IsPlaybackDrainedLocked();

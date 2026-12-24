@@ -91,6 +91,8 @@ public:
     void DismissAlert();
 
     void AbortSpeaking(AbortReason reason);
+    // Ends the current conversation at once. Call on the main task.
+    void EndConversation();
 
     /**
      * Toggle chat state (event-based, thread-safe)

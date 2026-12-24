@@ -1,0 +1,60 @@
+# TriBot AI
+
+Trợ lý giọng nói tiếng Việt trên ESP32-S3 N16R8, dựa trên XiaoZhi ESP32 v2.6.0 (MIT).
+
+| Linh kiện | Chân |
+|---|---|
+| INMP441 | WS=4, SCK=5, SD=6, L/R=GND, VDD=3V3 |
+| MAX98357A | DIN=7, BCLK=15, LRC=16, VIN=5V |
+| ST7735 160x128 | RST=8, DC=9, CS=10, MOSI=11, SCK=12, đèn nền nối 3V3 |
+
+## Tính năng riêng
+
+- Mở nhạc bằng câu nói tự nhiên: tên bài, tên ca sĩ (kể cả tên gọi khác như J97), bài tôi thích, bài lúc nãy, bài hôm
+  qua, radio nhạc Việt, nhạc để học, ngủ, tập gym. Câu nào chắc chắn thì robot tự làm ngay, không chờ máy chủ.
+- Học sở thích ngay trên máy từ việc nghe hết, bỏ qua, khen hoặc chê (`main/music/music_taste.h`). Lịch sử giữ lại khi
+  mất điện và không tự gửi đi đâu. Nói "xóa lịch sử nghe nhạc" để xóa.
+- Nhắc việc, báo thức một lần hoặc hằng ngày; đến giờ thì reo rồi nói (`companion.cc`, `reminders.cc`).
+- Phiên học Pomodoro, đếm giờ trên màn hình.
+- Thời tiết từ Open-Meteo, nhớ thành phố hay dùng (`weather.cc`).
+- Tâm trạng và mức độ thân thiết lớn dần theo thời gian (`bond.cc`).
+- Khuôn mặt động (`tribot_display.cc`). Tính cách nằm trong `persona.txt`, dán vào phần giới thiệu vai trò ở xiaozhi.me.
+
+Phần tính toán có bài kiểm thử không cần board: `scripts/tests/tribot_logic_test.cc`.
+
+## Build và nạp
+
+Chạy ở thư mục gốc, công cụ nằm trong `D:\Espressif`:
+
+    idf.cmd build
+    idf.cmd -p COM16 flash monitor
+
+Cấu hình riêng của TriBot nằm trong `sdkconfig.tribot`. Sau khi sửa file này, xóa `sdkconfig` rồi build lại.
+
+## Chỉnh màn hình và wake word
+
+- Sai màu, lệch hoặc ngược hình: sửa các hằng `DISPLAY_*` trong `config.h`.
+- Micro: `AUDIO_INPUT_HIGH_PASS_HZ` (lọc ù) và `AUDIO_INPUT_GAIN` (độ to) trong `config.h`.
+- Wake word: `CONFIG_CUSTOM_WAKE_WORD` (các cách đọc cách nhau bằng `;`) và
+  `CONFIG_CUSTOM_WAKE_WORD_THRESHOLD` (nhỏ hơn thì nhạy hơn).
+
+## Âm nhạc
+
+Thêm nguồn nhạc bằng cách viết một lớp con của `MusicProvider` (`main/music/music_provider.h`) và gọi
+`AddProvider()` trong `tribot_board.cc`. Khi được yêu cầu một bài hoặc ca sĩ, robot tìm theo thứ tự: kho nhạc trong máy
+(`local_provider.h`), Audius, danh mục MP3 riêng trên mạng (`catalog_provider.h`). Nếu chỉ biết tên bài và người đăng
+chưa được xác minh, robot đối chiếu ca sĩ với MusicBrainz (`song_identifier.h`). Có nhiều ca sĩ cùng tên bài thì chọn theo
+sở thích hoặc hỏi lại. Không nguồn nào được phép phát thì robot nói thật, không mở bài khác.
+
+Nhạc theo hoàn cảnh lấy từ Openverse, giới hạn 10 lượt tìm mỗi ngày (`openverse_provider.h`). Radio là kênh VOV3.
+Vì sao chọn các nguồn này: `docs/research/LICENSE_AUDIT.md`.
+
+Kho nhạc trong máy là phân vùng `songs` (khoảng 5 MB, tức 14 phút ở 48 kbps). Đặt các file MP3 bạn có quyền dùng
+vào thư mục `songs/`, đặt tên `Tên bài - Ca sĩ.mp3`, nén 24 kHz mono 48 kbps, rồi chạy:
+
+    python scripts/pack_songs.py songs songs.bin
+    python -m esptool --port COM16 --after watchdog-reset write-flash 0xb10000 songs.bin
+
+## Khôi phục firmware cũ
+
+Ghi lại bản sao lưu flash của bạn ở địa chỉ 0.

@@ -4,6 +4,17 @@ set(SOURCES "audio/audio_codec.cc"
             "audio/audio_service.cc"
             "audio/demuxer/ogg_demuxer.cc"
             "notify/notify_player.cc"
+            "music/audius_provider.cc"
+            "music/catalog_provider.cc"
+            "music/local_provider.cc"
+            "music/hls_stream.cc"
+            "music/music_http.cc"
+            "music/music_intent.cc"
+            "music/music_match.cc"
+            "music/music_player.cc"
+            "music/music_taste.cc"
+            "music/openverse_provider.cc"
+            "music/song_identifier.cc"
             "audio/codecs/no_audio_codec.cc"
             "audio/codecs/box_audio_codec.cc"
             "audio/codecs/es8311_audio_codec.cc"
@@ -658,6 +669,11 @@ elseif(CONFIG_BOARD_TYPE_ESP_MOSAICO)
     set(BUILTIN_TEXT_FONT font_noto_sans_basic_30_4)
     set(BUILTIN_ICON_FONT font_material_symbols_30_4)
     set(DEFAULT_EMOJI_COLLECTION noto-color-emoji_64)
+elseif(CONFIG_BOARD_TYPE_TRIBOT_AI)
+    set(BOARD_DIR "tribot-ai")
+    set(BUILTIN_TEXT_FONT font_noto_sans_basic_14_1)
+    set(BUILTIN_ICON_FONT font_material_symbols_14_1)
+    set(DEFAULT_EMOJI_COLLECTION noto-color-emoji_32)
 elseif(CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI_LCD)
     set(BOARD_DIR "bread-compact-wifi-lcd")
     set(BUILTIN_TEXT_FONT font_noto_sans_basic_16_4)

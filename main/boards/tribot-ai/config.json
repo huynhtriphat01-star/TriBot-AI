@@ -1,0 +1,10 @@
+{
+    "type": "tribot-ai",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "tribot-ai",
+            "sdkconfig_append": []
+        }
+    ]
+}

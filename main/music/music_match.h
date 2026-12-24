@@ -1,0 +1,30 @@
+#ifndef MUSIC_MATCH_H
+#define MUSIC_MATCH_H
+
+#include <string>
+
+#include "music_provider.h"
+
+namespace music {
+
+// Lower case, without Vietnamese diacritics or punctuation, words separated by one space.
+std::string Fold(const std::string& text);
+
+// Whether two credits name the same artist: spelling variants and stage names (J97, Jack - J97) are
+// equal, and one artist matches a credit that lists several ("Jack, K-ICM").
+bool SameArtist(const std::string& left, const std::string& right);
+// Whether this is a stage name from the built-in alias list. Any other artist still works; the list
+// only helps where speech recognition or habit gives an artist several names.
+bool IsKnownArtist(const std::string& name);
+
+// Scores how well an upload answers the query, or returns 0 to reject it. Rejected are other songs,
+// remixes and covers that were not asked for, and songs uploaded by someone other than the artist.
+int Match(const MusicQuery& query, const std::string& title, const std::string& uploader);
+
+// Returns the word at which a spoken sentence asks to play this title, or -1. One slightly misheard
+// word is allowed. Talking about the song, or asking a question about it, is not a request.
+int FindRequest(const std::string& speech, const std::string& title);
+
+}  // namespace music
+
+#endif  // MUSIC_MATCH_H

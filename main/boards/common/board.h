@@ -87,6 +87,8 @@ public:
     virtual std::string GetSystemInfoJson();
     static const char* ResetReasonName(esp_reset_reason_t reason);
     virtual void SetPowerSaveLevel(PowerSaveLevel level) = 0;
+    // What the user just said, as recognized by the server. Runs on the main task.
+    virtual void OnUserSpeech(const std::string& text) { (void)text; }
     virtual std::string GetBoardJson() = 0;
     virtual std::string GetDeviceStatusJson() = 0;
 };

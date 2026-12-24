@@ -704,6 +704,7 @@ void Application::InitializeProtocol() {
                           glyphs = std::move(glyphs), bpp]() {
                     display->AddTextGlyphs(glyphs, bpp);
                     display->SetChatMessage("user", message.c_str());
+                    Board::GetInstance().OnUserSpeech(message);
                 });
             }
         } else if (strcmp(type->valuestring, "llm") == 0) {
@@ -1284,6 +1285,18 @@ void Application::AbortSpeaking(AbortReason reason) {
     if (protocol_) {
         protocol_->SendAbortSpeaking(reason);
     }
+}
+
+void Application::EndConversation() {
+    const auto state = GetDeviceState();
+    if (!protocol_ || (state != kDeviceStateSpeaking && state != kDeviceStateListening)) {
+        return;
+    }
+    if (state == kDeviceStateSpeaking) {
+        AbortSpeaking(kAbortReasonNone);
+        audio_service_.ResetDecoder();
+    }
+    protocol_->CloseAudioChannel();
 }
 
 void Application::SetListeningMode(ListeningMode mode) {

@@ -54,7 +54,11 @@ void WifiBoard::StartNetwork() {
 
     // Initialize WiFi manager
     WifiManagerConfig config;
+#if CONFIG_BOARD_TYPE_TRIBOT_AI
+    config.ssid_prefix = "TriBot";
+#else
     config.ssid_prefix = "Xiaozhi";
+#endif
     config.language = Lang::CODE;
     config.show_ota_config = true;
     config.show_sleep_config = true;

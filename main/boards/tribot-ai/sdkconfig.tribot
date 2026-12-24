@@ -1,0 +1,29 @@
+CONFIG_BOARD_TYPE_TRIBOT_AI=y
+CONFIG_LANGUAGE_VI_VN=y
+
+# Wake word "Hi TriBot": English MultiNet hears the Vietnamese "tr" and "ch" as an English "j"
+CONFIG_WAKE_WORD_DISABLED=n
+CONFIG_USE_CUSTOM_WAKE_WORD=y
+CONFIG_SR_MN_CN_NONE=y
+CONFIG_SR_MN_EN_MULTINET7_QUANT=y
+CONFIG_CUSTOM_WAKE_WORD="hi tribot;hi jai bot;hi jee bot;hi jay bot;hi jai bob;hi jai boat;hi chee bot"
+CONFIG_CUSTOM_WAKE_WORD_DISPLAY="Hi TriBot"
+CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=3
+
+# Logs on the USB port the board is flashed through
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Room for the owner's songs in flash
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/v2/16m_tribot.csv"
+
+# A paused music stream keeps received packets waiting. With the default of 6 buffers that alone
+# stalls every other connection, so there are more of them, in PSRAM.
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=64
+# Distant servers are too slow with the default window of 5760 bytes
+CONFIG_LWIP_TCP_WND_DEFAULT=28800
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=32
+
+# Faster TLS handshakes; several are needed before a song starts
+CONFIG_MBEDTLS_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_MBEDTLS_ECP_FIXED_POINT_OPTIM=y
