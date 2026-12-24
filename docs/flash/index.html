@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài TriBot AI</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+  :root { color-scheme: light dark; --accent: #0891b2; --line: #8884; }
+  body { font: 17px/1.6 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { line-height: 1.2; }
+  .warning { border-left: 4px solid #d97706; padding: .25rem 1rem; }
+  button { font: inherit; font-weight: 600; padding: .7rem 1.4rem; border: 0; border-radius: .5rem; background: var(--accent); color: #fff; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  [lang=en] { border-top: 1px solid var(--line); margin-top: 3rem; }
+  li { margin: .4rem 0; }
+</style>
+</head>
+<body>
+<h1>Cài TriBot AI</h1>
+<p>Nạp firmware thẳng từ trình duyệt, không cần cài ESP-IDF. Cần Chrome hoặc Edge trên máy tính.</p>
+<div class="warning">
+  <p><b>Chỉ dành cho board ESP32-S3 N16R8</b> (flash 16 MB, PSRAM 8 MB) nối dây đúng như
+  <a href="https://github.com/huynhtriphat01-star/TriBot-AI#hardware">sơ đồ</a>. Firmware đang có trên board sẽ bị ghi đè; hãy sao lưu nếu còn cần.</p>
+</div>
+<ol>
+  <li>Cắm board vào máy tính bằng cáp USB có dây dữ liệu.</li>
+  <li>Bấm nút dưới đây và chọn cổng của board. Nếu không thấy cổng, giữ BOOT, bấm RESET, rồi thả BOOT.</li>
+  <li>Lần đầu cài TriBot, hãy chọn xóa thiết bị. Khi nâng cấp thì đừng chọn, để giữ Wi-Fi, ghi nhớ và bài hát.</li>
+  <li>Xong thì bấm RESET. Dùng điện thoại vào Wi-Fi <b>TriBot-XXXX</b> và làm tiếp
+  <a href="https://github.com/huynhtriphat01-star/TriBot-AI/blob/main/README_vi.md#bắt-đầu-nhanh">bước 3 của hướng dẫn</a>.</li>
+</ol>
+<esp-web-install-button manifest="manifest.json">
+  <button slot="activate">Cài TriBot</button>
+  <p slot="unsupported"><b>Trình duyệt này không nạp được. Hãy mở trang bằng Chrome hoặc Edge trên máy tính.</b></p>
+  <p slot="not-allowed"><b>Trang phải được mở qua HTTPS.</b></p>
+</esp-web-install-button>
+
+<section lang="en">
+<h2>Install TriBot AI</h2>
+<p>Flash the firmware from Chrome or Edge on a computer. <b>Only for an ESP32-S3 N16R8</b> wired as in the
+<a href="https://github.com/huynhtriphat01-star/TriBot-AI#hardware">README</a>. It replaces the firmware on the board.</p>
+<p>Plug the board in, press the button above and choose its port. If it is not listed, hold BOOT, press RESET, then release BOOT.
+Erase the device on the first installation, but not when updating: Wi-Fi, memories and songs are then kept. Press RESET when done, then follow
+<a href="https://github.com/huynhtriphat01-star/TriBot-AI#quick-start">step 3 of the quick start</a>.</p>
+</section>
+</body>
+</html>

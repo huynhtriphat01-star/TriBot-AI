@@ -14,6 +14,6 @@ ${CXX:-g++} $flags -o "$out/logic" scripts/tests/tribot_logic_test.cc \
     $board/mascot_motion.cc $board/mascot_pack.cc $board/sound_meter.cc $board/echo_reference.cc
 $RUN "$out/logic"
 python=$(command -v python3 || command -v python)
-for name in test_pack_mascot test_pack_songs test_tribot_config; do
+for name in test_pack_mascot test_pack_songs test_tribot_config test_web_flasher; do
     "$python" -m unittest discover -s scripts/tests -p "$name.py"
 done

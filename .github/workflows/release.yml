@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   prepare:
+    # TriBot has its own workflow; this one builds every XiaoZhi board.
+    if: ${{ github.repository == '78/xiaozhi-esp32' }}
     name: Validate release and select all variants
     runs-on: ubuntu-latest
     outputs:
