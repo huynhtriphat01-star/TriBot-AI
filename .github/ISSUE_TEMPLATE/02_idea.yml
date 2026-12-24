@@ -1,0 +1,16 @@
+name: Idea / Góp ý
+description: Suggest an improvement / Đề xuất cải tiến
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do that you cannot do now? / Bạn muốn làm gì mà hiện chưa được?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Ý tưởng của bạn
+      description: New music sources must permit full playback / Nguồn nhạc mới phải cho phép phát trọn bài

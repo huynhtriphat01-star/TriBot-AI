@@ -1,0 +1,46 @@
+name: Problem / Báo lỗi
+description: Something does not work / Có gì đó không chạy
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in Vietnamese or English. Remove Wi-Fi names, MAC addresses and activation codes from logs and pictures.
+        Viết tiếng Việt hoặc tiếng Anh. Xóa tên Wi-Fi, địa chỉ MAC và mã kích hoạt khỏi log và ảnh.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Phần nào
+      options: [Build or flash, Wake word or microphone, Music or sound, Display or mascot, Memory or reminders, Wi-Fi or server, Documentation, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect? / Chuyện gì xảy ra, bạn mong đợi gì?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it / Các bước để gặp lại
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Phiên bản
+      description: Output of `git rev-parse --short HEAD`, and your ESP-IDF version
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware changes / Phần cứng khác README
+      description: Leave empty if it matches the README / Bỏ trống nếu giống README
+  - type: textarea
+    id: log
+    attributes:
+      label: Serial log / Log cổng nối tiếp
+      render: text

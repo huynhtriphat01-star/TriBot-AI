@@ -1,98 +1,227 @@
-# TriBot AI
+<p align="center"><img src="docs/images/banner.svg" alt="TriBot AI, a Vietnamese voice companion on a single ESP32-S3" width="100%"></p>
 
-**A Vietnamese voice companion on a bare ESP32-S3: talks, plays music, remembers, and has a face.**
+<p align="center">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22c55e"></a>
+  <img alt="ESP32-S3 N16R8" src="https://img.shields.io/badge/chip-ESP32--S3%20N16R8-e7352c?logo=espressif&logoColor=white">
+  <img alt="ESP-IDF 6.0.1+" src="https://img.shields.io/badge/ESP--IDF-6.0.1%2B-3b82f6">
+  <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599c?logo=cplusplus&logoColor=white">
+  <a href="https://github.com/78/xiaozhi-esp32"><img alt="XiaoZhi v2.6.0" src="https://img.shields.io/badge/based%20on-XiaoZhi%20v2.6.0-64748b"></a>
+</p>
 
-English | [Tiếng Việt](README_vi.md)
+<p align="center"><b>English</b> · <a href="README_vi.md">Tiếng Việt</a></p>
 
-TriBot runs on one ESP32-S3 with a microphone, a small amplifier and a 1.8" display. No PC, phone or paid API has to run beside it. It is built on [XiaoZhi ESP32](https://github.com/78/xiaozhi-esp32) v2.6.0, which provides the voice pipeline and the connection to the assistant server. [What is inherited and what is new](docs/tribot/ARCHITECTURE.md#inherited-and-new) is listed file by file.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#talk-to-it">Talk to it</a> ·
+  <a href="#hardware">Hardware</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#measured-results">Results</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-![The original mascot, drawn by the engine that runs on the chip](docs/images/mascot.gif)
+TriBot is a small robot that chats in Vietnamese, finds and plays music, remembers what you tell it, and shows how it feels on a 1.8" screen. It runs on one ESP32-S3 with a microphone, an amplifier and a display. No computer, phone or paid API has to run beside it.
 
-*Frames drawn by the firmware's own mascot engine, run on a computer.*
+It is built on the open-source [XiaoZhi ESP32](https://github.com/78/xiaozhi-esp32) firmware, which provides the voice pipeline and the connection to the assistant server. The music system, echo reference, mascot engine, memory and self-care tools are [new in this project](docs/tribot/ARCHITECTURE.md#inherited-and-new).
 
-## What it does
+## Features
 
-- **Wakes on "Jarvis"**, recognised on the chip, including while music plays. The speaker's echo is removed with a reference read back from the I2S DMA buffers, so no extra hardware is needed.
-- **Plays music from a spoken request**: a title, an artist, "the one I liked", "yesterday's song", or music for studying. Sources sit behind one `MusicProvider` interface. If no source may play a song, it says so instead of playing something else.
-- **Learns your taste on the device** from what you finish, skip, praise or reject.
-- **Remembers what you tell it**, with a confidence and an expiry date. You can view, correct or erase it by voice.
-- **Has an animated mascot**: 122 clips made from layers and motion curves, lip movement, and dancing to an estimated beat. Characters are replaceable packs.
-- **Helps with the day**: reminders, alarms, focus sessions, weather, breathing and grounding exercises.
+| | |
+|---|---|
+| 🎙️ **Hears you over its own music** | "Jarvis" is recognised on the chip. The speaker's echo is removed using a reference read back from the I2S DMA buffers, with no extra hardware. |
+| 🎵 **Plays music by request** | Ask for a title, an artist, "the songs I like" or music for studying. If no source may play a song, it says so instead of playing something else. |
+| 💡 **Learns your taste on the device** | From what you finish, skip, praise or reject. The history stays on the robot. |
+| 🧠 **Remembers** | Each memory has a confidence and an expiry date. View, correct or erase it by voice. |
+| 🍙 **Has a face** | 122 animation clips built from layers and motion curves, lip movement, dancing to an estimated beat. Characters are replaceable packs. |
+| ⏰ **Helps with the day** | Reminders, alarms, focus sessions and weather. |
+| 🌿 **Slows down with you** | Breathing and grounding exercises, and an optional mood journal that is off until you agree. |
+
+![Six clips of the original mascot](docs/images/mascot.gif)
+
+*Greeting, happy, dancing, having an idea, in love, asleep. Drawn by the firmware's own engine, run on a computer.*
+
+## Talk to it
+
+Say **"Jarvis"**, wait for the robot to answer, then speak Vietnamese.
+
+| Say | What happens |
+|---|---|
+| "Mở bài Sóng Gió của Jack" | Looks for that song by that artist |
+| "Mở những bài tôi thích" | Plays your favourites |
+| "Mở nhạc để học bài" | Plays calm music for studying |
+| "Mở nhạc Việt" | Tunes in to the VOV3 radio station |
+| "Chuyển bài", "To lên", "Dừng nhạc" | Next song, louder, stop |
+| "10 phút nữa nhắc tôi uống nước" | Sets a reminder |
+| "Hôm nay trời có mưa không?" | Reads the weather forecast |
+| "Hãy nhớ là tôi thích cà phê sữa" | Remembers it for later |
+
+The first five rows are understood on the chip once the sentence is recognised. The others go through the assistant. While music plays, say "Jarvis" before each command.
 
 ## Hardware
 
-| Part | Pins |
+| Part | Pins on the ESP32-S3 |
 |---|---|
-| ESP32-S3 **N16R8** (16 MB flash, 8 MB octal PSRAM) | |
+| ESP32-S3 **N16R8** board | 16 MB flash and 8 MB octal PSRAM are required |
 | INMP441 microphone | WS 4, SCK 5, SD 6, L/R to GND |
-| MAX98357A amplifier and a speaker | DIN 7, BCLK 15, LRC 16 |
-| ST7735 160x128 display | RST 8, DC 9, CS 10, MOSI 11, SCK 12 |
+| MAX98357A amplifier with a speaker | DIN 7, BCLK 15, LRC 16 |
+| ST7735 display, 160x128 | RST 8, DC 9, CS 10, MOSI 11, SCK 12 |
 
 ![Wiring diagram](docs/images/wiring.svg)
 
-## Build and flash
+## Quick start
 
-You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32s3/get-started/) 6.0.1 or later (developed on 6.1.1). **Flashing replaces everything on the board**, so back it up first if you need what is there.
+> [!WARNING]
+> Flashing replaces everything on the board. Back it up first if you need what is there.
+
+**1. Get the code.** You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32s3/get-started/) 6.0.1 or later. TriBot is developed on 6.1.1.
 
 ```sh
-# Linux, macOS: in a shell where ESP-IDF is active
-python3 scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts
-idf.py -p /dev/ttyACM0 flash monitor
+git clone https://github.com/huynhtriphat01-star/TriBot-AI.git
+cd TriBot-AI
 ```
 
+**2. Build and flash.**
+
+<details open>
+<summary><b>Windows</b></summary>
+
 ```bat
-rem Windows: set IDF_PATH first, or put it in idf.local.cmd
+rem Your own ESP-IDF folder and serial port
+set IDF_PATH=C:\esp\esp-idf
 idf.cmd build
 idf.cmd -p COM5 flash monitor
 ```
 
-Then:
+</details>
 
-1. Join the Wi-Fi network `TriBot-XXXX` from a phone and choose your home network.
+<details>
+<summary><b>Linux and macOS</b></summary>
+
+In a shell where ESP-IDF is active:
+
+```sh
+python3 scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts
+idf.py -p /dev/ttyACM0 flash monitor
+```
+
+</details>
+
+**3. Connect it.**
+
+1. From a phone, join the Wi-Fi network `TriBot-XXXX` and choose your home network (2.4 GHz).
 2. The robot reads out a code. Add the device with it at [xiaozhi.me](https://xiaozhi.me).
-3. Paste [`persona.txt`](main/boards/tribot-ai/persona.txt) into the role description there and choose Vietnamese.
+3. There, choose Vietnamese and paste [`persona.txt`](main/boards/tribot-ai/persona.txt) into the role description.
 4. Say "Jarvis".
 
-Your own songs, pictures and wake word: see the [board guide](main/boards/tribot-ai/README.md) and the [mascot guide](mascots/README.md) (both in Vietnamese).
+**Make it yours:** [add your songs or change the wake word](main/boards/tribot-ai/README.md), or [draw your own character](mascots/README.md) (guides in Vietnamese).
+
+## How it works
+
+```mermaid
+flowchart LR
+    you(("You")) -->|"Jarvis"| chip["ESP32-S3<br/>echo cancellation<br/>wake word"]
+    chip <-->|"voice, over Wi-Fi"| cloud["xiaozhi.me<br/>speech recognition<br/>language model, voice"]
+    chip --> act{"What was asked?"}
+    act --> music["🎵 Music player"]
+    act --> mem["🧠 Memory and tools"]
+    act --> face["🍙 Mascot engine"]
+    music -->|"spectrum, beat"| face
+    music -.->|"echo reference"| chip
+```
+
+When a request is certain, the chip acts on the recognised sentence at once. Everything else is left to the assistant, which calls the same functions as [MCP](https://modelcontextprotocol.io) tools. More in [Architecture](docs/tribot/ARCHITECTURE.md).
+
+<details>
+<summary><b>Where things are in the repository</b></summary>
+
+| Path | Content |
+|---|---|
+| `main/boards/tribot-ai/` | Board, audio codec with echo reference, mascot engine, memory, reminders, self-care |
+| `main/music/` | Understanding requests, taste, music sources, player |
+| `mascots/` | The original character "Ú" and how to make a pack |
+| `benchmarks/` | Voice command sets used for the scores below |
+| `scripts/tests/` | Tests that run on a computer |
+| `docs/tribot/`, `docs/research/`, `docs/tricare/` | Architecture, measurements, safety |
+| Everything else | XiaoZhi ESP32, with a few small hooks |
+
+</details>
 
 ## Measured results
 
-Measured on the board on 24 December 2026. The voices were synthetic and mixed into the microphone signal, so results with people in a room will differ. Methods and all numbers: [hardware baseline](docs/research/HARDWARE_BASELINE.md).
+Measured on the board on 24 December 2026. The voices were synthetic and mixed into the microphone signal, so results with people in a room will differ. [All numbers and methods](docs/research/HARDWARE_BASELINE.md).
 
 | Test | Result |
 |---|---|
-| Wake word in a quiet room | 8 of 8 |
-| Wake word while music plays, volumes 60 and 90 | 25 of 40; the first custom phrase got 11 of 40 |
+| Wake word in a quiet room | **8 of 8** |
+| Wake word while music plays, volumes 60 and 90 | **25 of 40**; the first custom phrase got 11 |
 | False wakes | none in 60 s of music |
-| Interrupting the robot while it speaks | 5 of 19 calls, **not reliable yet** |
-| Music commands on sentences it had not seen | 43.6% and 55.1%, before the misses were used to fix the rules |
-| Mascot | 11 to 18 frames per second, about 10 while music plays; the goal of 20 is not met |
+| Interrupting the robot while it speaks | 5 of 19 calls, not reliable yet |
+| Music commands it had not seen before | 43.6% and 55.1%, before the misses were used to fix the rules |
+| Mascot | 11 to 18 frames per second, about 10 with music; the goal of 20 is not met |
 | Processor while music plays | 68% and 45% of the two cores |
 
-## Limits
+## Limits and privacy
 
-- Conversation needs the internet. After the wake word, **your voice is sent to the xiaozhi.me server**. Music control, reminders and exercises run on the chip but still depend on that server to recognise speech.
+> [!IMPORTANT]
+> After the wake word, **your voice is sent to the xiaozhi.me server**, which recognises the speech and writes the answers. Without internet there is no conversation.
+
+- Taste, memories and the journal stay on the chip but are **not encrypted**. What the assistant looks up to answer you passes through its server.
 - Many popular Vietnamese songs have no free source that permits full playback. You can store MP3 files you have the rights to.
-- TriBot is **not a medical or mental-health device**. It does not diagnose or treat anything, and its on-chip check for dangerous phrases misses many of them. Read [safety and privacy](docs/tricare/SAFETY.md).
-- Memories are stored on the chip without encryption.
-- Long runs of several days have not been tested.
+- TriBot is **not a medical or mental-health device**. It diagnoses and treats nothing, and its on-chip check for dangerous phrases misses many of them. Read [safety and privacy](docs/tricare/SAFETY.md).
+- Runs of several days have not been tested.
 
-## Tests
+## Troubleshooting
+
+<details>
+<summary><b>The robot does not hear "Jarvis"</b></summary>
+
+Check that the microphone's L/R pin goes to GND and that WS, SCK and SD are not swapped. With music playing, lower the volume to about 60 and call loudly from nearby.
+</details>
+
+<details>
+<summary><b>The display is white, or its colours or direction are wrong</b></summary>
+
+White usually means a loose RST, DC or CS wire. ST7735 modules differ: for wrong colours or direction, change the `DISPLAY_*` values in `main/boards/tribot-ai/config.h` and build again.
+</details>
+
+<details>
+<summary><b>No sound</b></summary>
+
+Check DIN, BCLK and LRC, and that the amplifier's VIN gets 5 V. Then ask the robot to turn the volume up.
+</details>
+
+<details>
+<summary><b>I need to choose another Wi-Fi network</b></summary>
+
+Restart the robot and press BOOT while it is starting. Do not hold BOOT during the reset itself, or the chip enters download mode.
+</details>
+
+<details>
+<summary><b>The robot answers under another name</b></summary>
+
+Its character comes from the role description on xiaozhi.me. Paste `persona.txt` there, save, and restart the robot.
+</details>
+
+<details>
+<summary><b>I changed sdkconfig.tribot and nothing happened</b></summary>
+
+Delete `sdkconfig` and build again. After changing the wake word, flash everything, because the model is in the `assets` partition.
+</details>
+
+Still stuck? [Open an issue](../../issues/new/choose).
+
+## Development
 
 ```sh
-sh scripts/tests/run_tribot_tests.sh   # no board needed; uses g++, or set CXX; Python needs Pillow
+sh scripts/tests/run_tribot_tests.sh   # no board needed; uses g++ or CXX; Python needs Pillow
 ```
 
-GitHub Actions runs the same tests and builds the firmware.
-
-## Documentation
-
-- [Architecture](docs/tribot/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md)
-- [Third-party software, services and assets](docs/tribot/THIRD_PARTY.md)
+- [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) (Vietnamese) · [Changelog](CHANGELOG.md)
 - [Comparison with 45 related projects](docs/research/COMPETITOR_AUDIT.md) (Vietnamese)
-- [The original XiaoZhi README](README_xiaozhi.md)
+- [XiaoZhi's original README](README_xiaozhi.md)
 
-## License
+## Credits and license
 
-[MIT](LICENSE), the same as XiaoZhi ESP32, whose copyright notice is kept. Some components have their own terms: ESP-SR, for example, may only be used on Espressif chips. See [third-party notices](docs/tribot/THIRD_PARTY.md).
+Thanks to the [XiaoZhi ESP32](https://github.com/78/xiaozhi-esp32) project and its contributors, and to Espressif for ESP-IDF and ESP-SR.
+
+[MIT](LICENSE), the same as XiaoZhi, whose copyright notice is kept. Some components have their own terms; ESP-SR, for example, may only be used on Espressif chips. See [third-party notices](docs/tribot/THIRD_PARTY.md).
