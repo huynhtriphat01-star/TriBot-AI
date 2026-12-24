@@ -97,29 +97,24 @@ private:
     }
 
     void InitializeButtons() {
-        boot_button_.OnClick([this]() {
-            auto& app = Application::GetInstance();
-            if (app.GetDeviceState() == kDeviceStateStarting) {
-                EnterWifiConfigMode();
-                return;
-            }
-            app.Schedule([this]() { Press(); });
-        });
-        boot_button_.OnLongPress([this]() {
-            Application::GetInstance().Schedule([this]() {
-                // Without a list, a slow press is still a press
-                if (!MusicPlayer::GetInstance().ChooseMarkedInMenu() &&
-                    Application::GetInstance().GetDeviceState() != kDeviceStateStarting) {
-                    Press();
-                }
-            });
-        });
+        boot_button_.OnClick([this]() { Press(false); });
+        boot_button_.OnLongPress([this]() { Press(true); });
     }
 
-    void Press() {
-        if (!companion_->Dismiss() && !MusicPlayer::GetInstance().MarkNextInMenu()) {
-            Application::GetInstance().ToggleChatState();
+    void Press(bool held) {
+        auto& app = Application::GetInstance();
+        if (app.GetDeviceState() == kDeviceStateStarting) {
+            EnterWifiConfigMode();
+            return;
         }
+        app.Schedule([this, held]() {
+            auto& music = MusicPlayer::GetInstance();
+            // Holding matters only while the song list is shown. Otherwise a slow press is still a press.
+            if (companion_->Dismiss() || (held && music.ChooseMarkedInMenu()) || music.MarkNextInMenu()) {
+                return;
+            }
+            Application::GetInstance().ToggleChatState();
+        });
     }
 
     void InitializeMusic() {
