@@ -39,11 +39,20 @@ Chạy trên máy tính, chấm trên chữ. **Không đo lỗi nhận dạng gi
 | `heldout.tsv`, sau khi chỉnh luật theo bộ này | 50 | 14% | 28% | 100% |
 | `heldout2.tsv`, chấm một lần, không chỉnh theo | 50 | 10% | 30% | **56%** |
 
-Con số nên tin là 56%. Vì vậy robot chỉ tự làm khi luật nhận ra rõ và không cần tìm trên mạng; các câu còn lại do mô hình ngôn ngữ trên máy chủ hiểu. Chưa đo phần máy chủ.
+Hai bộ lớn hơn, viết sau:
+
+| Bộ câu | Số câu | Lần chấm đầu | Sau khi sửa luật |
+|---|---|---|---|
+| `test.tsv` | 392 | 43,6% | 77,8% |
+| `test2.tsv` | 158 | 55,1% | 69,0% |
+
+Trong cả năm bộ, robot tự hành động 127 lần mà không hỏi máy chủ, không lần nào sai. Phần lớn các bộ đã được dùng để sửa luật nên con số này lạc quan.
+
+Từng câu sai của hai bộ này nằm trong `test_first_score.txt` và `test2_first_score.txt`. Con số nên tin là các lần chấm đầu, từ 36% đến 56%. Vì vậy robot chỉ tự làm khi luật nhận ra rõ và không cần tìm trên mạng; các câu còn lại do mô hình ngôn ngữ trên máy chủ hiểu. Chưa đo phần máy chủ.
 
 Sau lần chấm cuối có sửa một luật để câu "Tôi hay nghe nhạc lúc lái xe" không còn bị hiểu là yêu cầu mở nhạc.
 
-Chạy lại: `python benchmarks/make_commands.py`, rồi biên dịch `benchmarks/run_commands.cc` với `music_intent.cc` và `music_match.cc`, đưa tệp câu lệnh vào đầu vào chuẩn.
+Bản hiện tại đạt 96% trên `heldout.tsv` và 62% trên `heldout2.tsv`, vì luật còn thay đổi sau hai lần chấm trên. `sh scripts/tests/run_tribot_tests.sh` chấm lại cả năm bộ câu và báo lỗi nếu điểm tụt.
 
 ## Đo trên board thật
 

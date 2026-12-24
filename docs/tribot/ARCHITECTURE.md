@@ -46,6 +46,19 @@ Small hooks were added to XiaoZhi's own code:
 | `main/boards/common/wifi_board.cc` | name of the setup network |
 | `main/Kconfig.projbuild`, `main/CMakeLists.txt` | registers the board, its sources and the mascot pack |
 
+## Music player
+
+| File in `main/music/` | Task |
+|---|---|
+| `music_requests.cc` | what people ask: assistant tools, spoken sentences, the list on screen |
+| `music_intent.*`, `music_menu.*`, `music_match.*` | understand Vietnamese requests; plain C++, tested on a computer |
+| `music_search.cc` | asks the sources in order, on a task of its own |
+| `*_provider.*` | one source each |
+| `music_download.*` | fetches a file or a radio station into a buffer, on a task of its own |
+| `music_decoder.*` | MP3, Opus or AAC to samples for the speaker |
+| `music_player.cc` | the queue, and the task that plays it while nobody is talking |
+| `music_taste.*` | what the owner likes |
+
 ## Echo reference
 
 The amplifier has no signal going back to the chip. `EchoReference` copies each speaker buffer when the I2S driver reports it as sent, resamples 24 kHz to 16 kHz, and lines it up with the microphone blocks. Both run from the same clock, so they are aligned by time once and then counted in samples. The microphone gain drops while the speaker plays, because a clipped echo cannot be removed.

@@ -13,6 +13,7 @@ Based on XiaoZhi ESP32 v2.6.0.
 - Memory, reminders, focus sessions, weather, breathing exercises and an optional mood journal.
 - Layered mascot engine with replaceable packs and the original character "Ú".
 - Optional noise suppression for the voice sent to the server.
+- Checks against damaged data, and minimum scores for the command sets, on every change.
 - A page that installs the firmware from a browser, not published yet.
 - Echo cancellation from the speaker's DMA buffers.
 - Wake word "Jarvis".

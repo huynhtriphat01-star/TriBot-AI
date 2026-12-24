@@ -53,7 +53,7 @@ Xem lại ngày 24/12/2026 từ README, danh sách tệp và bản phát hành t
 | Ngắt lời khi robot đang nói | 5/19 lần gọi, kém | **Có** (Gemini Live) | Không thấy | Có ghi là đã sửa | Không thấy |
 | Công bố kết quả đo giọng nói kèm cách đo | **Có**, cả số xấu | Có số đo độ trễ và CPU | Không thấy | Không thấy | Không thấy |
 | Bản phát hành cài sẵn | Chưa có | Không thấy | **Có** | **Có** | Không thấy |
-| Người dùng, sao GitHub | Chưa có, repo còn riêng tư | 5 | 8 | 1 | **2143** |
+| Người dùng, sao GitHub | Chưa có, công khai từ 25/12/2026 | 5 | 8 | 1 | **2143** |
 
 TriBot còn thua rõ ở: kho nhạc phổ thông, ngắt lời khi robot nói, nghe giọng thật từ xa, bản cài sẵn, và số người đã dùng thử. TriBot cũng phụ thuộc máy chủ xiaozhi.me như phần lớn dự án dựa trên XiaoZhi.
 

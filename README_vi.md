@@ -17,6 +17,7 @@
   <a href="#phần-cứng">Phần cứng</a> ·
   <a href="#bắt-đầu-nhanh">Bắt đầu nhanh</a> ·
   <a href="#cách-hoạt-động">Cách hoạt động</a> ·
+  <a href="#những-bài-toán-khó">Bài toán khó</a> ·
   <a href="#kết-quả-đo">Kết quả đo</a> ·
   <a href="#xử-lý-sự-cố">Xử lý sự cố</a>
 </p>
@@ -74,7 +75,7 @@ Bảy dòng đầu được hiểu ngay trên chip sau khi máy chủ nhận ra 
 |---|---|
 | Board ESP32-S3 **N16R8** | Bắt buộc có flash 16 MB và PSRAM octal 8 MB |
 | Micro INMP441 | WS 4, SCK 5, SD 6, L/R nối GND |
-| Mạch khuếch đại MAX98357A và loa | DIN 7, BCLK 15, LRC 16 |
+| Mạch khuếch đại MAX98357A và loa 4 hoặc 8 ohm | DIN 7, BCLK 15, LRC 16 |
 | Màn hình ST7735, 160x128 | RST 8, DC 9, CS 10, MOSI 11, SCK 12 |
 
 ![Sơ đồ nối dây](docs/images/wiring.svg)
@@ -157,6 +158,19 @@ Câu nào chắc chắn thì chip làm ngay khi nhận được lời. Còn lạ
 
 </details>
 
+## Những bài toán khó
+
+Khoảng 9.000 dòng C++ là phần viết mới của dự án này. Bốn bài toán tốn công nhất:
+
+| Bài toán | Cách giải | Hiệu quả đo trên board |
+|---|---|---|
+| Mạch khuếch đại không gửi tín hiệu về chip, nên nhạc của chính robot át mất từ đánh thức | [Chép lại từng bộ đệm loa](main/boards/tribot-ai/echo_reference.cc) khi driver I2S gửi xong, đổi tần số rồi căn khớp với micro | Lọc bớt khoảng 46 dB tiếng nhạc; nghe được 25/40 lần gọi, cao nhất trong các từ đã thử |
+| Lệnh nhạc nào cũng hỏi máy chủ thì chậm | [Bộ luật cho câu nói tiếng Việt](main/music/music_intent.cc) làm ngay, nhưng chỉ khi chắc chắn | Bài trong máy phát sau chưa tới 0,1 giây; 127 lần tự làm trên các bộ câu, không lần nào sai, nhưng phần lớn bộ câu cũng được dùng để chỉnh luật |
+| Wi-Fi, TLS, âm thanh và đồ họa dùng chung 512 KB RAM trong | Đưa bộ đệm và stack lớn sang PSRAM, dùng lại một kết nối, chỉ vẽ phần màn hình thay đổi | Khi thử chưa lúc nào còn dưới 33 KB trống, thấp nhất là lúc khởi động |
+| Câu trả lời ngắn bị chìm trong tiếng ồn của micro | Khử ồn nhẹ và bù độ to, [chỉ cho giọng gửi lên máy chủ](main/audio/engines/afe_audio_engine.cc) | Hiểu 5/6 câu thay vì 4/8, mẫu còn nhỏ |
+
+Những cách đã thử mà không được cũng ghi lại trong [phần số đo](docs/research/HARDWARE_BASELINE.md).
+
 ## Kết quả đo
 
 Đo trên board ngày 24/12/2026. Giọng thử là giọng máy đọc trộn vào tín hiệu micro, nên kết quả với người thật trong phòng sẽ khác. [Toàn bộ số liệu và cách đo](docs/research/HARDWARE_BASELINE.md).
@@ -236,6 +250,8 @@ Vẫn chưa được? [Tạo issue](../../issues/new/choose).
 ```sh
 sh scripts/tests/run_tribot_tests.sh   # không cần board; dùng g++ hoặc CXX; Python cần Pillow
 ```
+
+Mỗi lần mã thay đổi, GitHub chạy các kiểm thử này kèm bộ dò lỗi bộ nhớ, 1.275 câu lệnh tiếng Việt với ngưỡng điểm tối thiểu, kiểm tra định dạng và build trọn firmware.
 
 - [Đóng góp](CONTRIBUTING.md) · [Bảo mật](.github/SECURITY.md) · [Lộ trình](docs/ROADMAP.md) · [Các thay đổi](CHANGELOG.md)
 - [So sánh với 45 dự án liên quan](docs/research/COMPETITOR_AUDIT.md)

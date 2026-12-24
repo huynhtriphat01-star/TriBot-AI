@@ -17,6 +17,7 @@
   <a href="#hardware">Hardware</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#the-hard-parts">The hard parts</a> ·
   <a href="#measured-results">Results</a> ·
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
@@ -74,7 +75,7 @@ The first seven rows are understood on the chip once the sentence is recognised.
 |---|---|
 | ESP32-S3 **N16R8** board | 16 MB flash and 8 MB octal PSRAM are required |
 | INMP441 microphone | WS 4, SCK 5, SD 6, L/R to GND |
-| MAX98357A amplifier with a speaker | DIN 7, BCLK 15, LRC 16 |
+| MAX98357A amplifier with a 4 or 8 ohm speaker | DIN 7, BCLK 15, LRC 16 |
 | ST7735 display, 160x128 | RST 8, DC 9, CS 10, MOSI 11, SCK 12 |
 
 ![Wiring diagram](docs/images/wiring.svg)
@@ -157,9 +158,22 @@ When a request is certain, the chip acts on the recognised sentence at once. Eve
 
 </details>
 
+## The hard parts
+
+About 9,000 lines of C++ are new in this project. These problems took the most work:
+
+| Problem | Solution | Effect, measured on the board |
+|---|---|---|
+| The amplifier sends nothing back to the chip, so the robot's own music drowned the wake word | [Copy each speaker buffer](main/boards/tribot-ai/echo_reference.cc) as the I2S driver sends it, resample it and line it up with the microphone | About 46 dB of the music removed; 25 of 40 calls heard, the best of three wake words tried |
+| Asking the server about every music command is slow | [Rules for Vietnamese speech](main/music/music_intent.cc) act at once, but only when they are certain | A stored song starts within 0.1 s; no wrong action in 127 on the command sets, most of which also served to tune the rules |
+| 512 KB of internal RAM is shared by Wi-Fi, TLS, audio and graphics | Large buffers and task stacks in PSRAM, one reused connection, only the changed part of the screen redrawn | Never less than 33 KB free in our tests, the low point being start-up |
+| Short answers were lost in the microphone's noise | Mild noise suppression and make-up gain on [the uploaded voice only](main/audio/engines/afe_audio_engine.cc) | 5 of 6 understood instead of 4 of 8, a small sample |
+
+What did not work is written down too: [the measurements](docs/research/HARDWARE_BASELINE.md) (Vietnamese) list the failed attempts.
+
 ## Measured results
 
-Measured on the board on 24 December 2026. The voices were synthetic and mixed into the microphone signal, so results with people in a room will differ. [All numbers and methods](docs/research/HARDWARE_BASELINE.md).
+Measured on the board on 24 December 2026. The voices were synthetic and mixed into the microphone signal, so results with people in a room will differ. [All numbers and methods](docs/research/HARDWARE_BASELINE.md) (Vietnamese).
 
 | Test | Result |
 |---|---|
@@ -236,6 +250,8 @@ Still stuck? [Open an issue](../../issues/new/choose).
 ```sh
 sh scripts/tests/run_tribot_tests.sh   # no board needed; uses g++ or CXX; Python needs Pillow
 ```
+
+Every code change on GitHub runs these tests with memory and undefined-behaviour checks, 1,275 Vietnamese commands with a minimum score, a format check and a full firmware build.
 
 - [Contributing](CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Roadmap](docs/ROADMAP.md) (Vietnamese) · [Changelog](CHANGELOG.md)
 - [Comparison with 45 related projects](docs/research/COMPETITOR_AUDIT.md) (Vietnamese)
