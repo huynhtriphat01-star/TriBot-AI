@@ -12,28 +12,41 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-HEIGHT = 78      # What the screen has room for
+WIDTH, HEIGHT = 154, 108  # What the screen has room for
 SCALE = 4        # Works on a larger copy, for smooth edges
 RIM = 1.5        # Pixels
 WHITE = 232
+
+
+def white_parts(image):
+    red, green, blue = image.split()
+    return ImageChops.darker(ImageChops.darker(red, green), blue).point(lambda v: 255 if v > WHITE else 0)
+
+
+def edge(image):
+    w, h = image.size
+    return [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
 
 
 def cut(picture):
     picture = picture.convert("RGBA")
     flat = Image.new("RGB", picture.size, "white")
     flat.paste(picture, mask=picture.getchannel("A"))
-    room = HEIGHT - 2 * RIM
-    factor = min(room / flat.height, 146 / flat.width) * SCALE
+    white = white_parts(flat)
+    on_white = sum(white.getpixel(p) == 255 for p in edge(white)) > 0.4 * len(edge(white))
+    # The figure fills the screen, whatever margin the picture has.
+    figure = ImageChops.invert(flat.convert("L")).point(lambda v: 255 if v > 40 else 0).getbbox()
+    if figure:
+        flat = flat.crop((max(0, figure[0] - 2), max(0, figure[1] - 2), min(flat.width, figure[2] + 2),
+                          min(flat.height, figure[3] + 2)))
+    factor = min((HEIGHT - 2 * RIM) / flat.height, (WIDTH - 2 * RIM) / flat.width) * SCALE
     flat = flat.resize((round(flat.width * factor), round(flat.height * factor)), Image.LANCZOS)
-    red, green, blue = flat.split()
-    white = ImageChops.darker(ImageChops.darker(red, green), blue).point(lambda v: 255 if v > WHITE else 0)
     # Fill inwards from every white point of the edge.
+    white = white_parts(flat)
     w, h = white.size
-    border = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
-    share = sum(white.getpixel(p) == 255 for p in border) / len(border)
     mask = Image.new("L", (w, h), 255)
-    if share > 0.4:
-        for point in border:
+    if on_white:
+        for point in edge(white):
             if white.getpixel(point) == 255:
                 ImageDraw.floodfill(white, point, 128)
         mask = white.point(lambda v: 0 if v == 128 else 255)

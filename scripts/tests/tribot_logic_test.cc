@@ -215,7 +215,7 @@ static void TestMascot() {
         for (int value : {0, 1, 0x7F, 0xFF}) {
             auto broken = file;
             broken[at] = value;
-            MascotEngine engine(160, 84);
+            MascotEngine engine(160, 128);
             if (engine.Load(broken.data(), broken.size())) {
                 engine.Play(mascot::FindClip("idle_breathe"), 0);
                 engine.Render({.now_ms = 500});
@@ -223,7 +223,7 @@ static void TestMascot() {
         }
     }
 
-    MascotEngine engine(160, 84);
+    MascotEngine engine(160, 128);
     CHECK(engine.Load(file.data(), file.size()));
     engine.Play(mascot::FindClip("idle_look"), 0);
     const auto changed = engine.Render({.now_ms = 1000});

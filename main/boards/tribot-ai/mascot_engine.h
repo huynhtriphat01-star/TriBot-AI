@@ -20,6 +20,7 @@ public:
         float gaze_x = 0, gaze_y = 0;
         float beat = 0;           // 0..1, a push on the beat of the music
         const float* bars = nullptr;  // kBars heights 0..1 behind the mascot, or none
+        float lift = 0;           // Pixels covered at the bottom; the mascot stands higher and gets smaller
         uint32_t background = 0;  // 0xRRGGBB
     };
     struct Rect {
@@ -64,6 +65,7 @@ private:
     std::vector<uint16_t> front_, back_;
     std::vector<Draw> draws_, last_draws_;
     std::vector<int> bars_, last_bars_;
+    int floor_ = 0, last_floor_ = 0;  // Where the bars stand
     uint32_t last_background_ = 0xFF000000;
     std::vector<Cached> cache_;
     size_t cached_bytes_ = 0;

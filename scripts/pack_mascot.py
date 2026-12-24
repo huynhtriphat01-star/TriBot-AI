@@ -25,7 +25,7 @@ from PIL import Image, ImageSequence
 
 MAGIC = b"TRIMASC1"
 ROLES = ["body", "eyes", "mouth", "arm_left", "arm_right", "prop", "shadow", "frames"]
-MAX_WIDTH, MAX_HEIGHT = 150, 84
+MAX_WIDTH, MAX_HEIGHT = 156, 108
 MAX_FRAMES = 24
 NONE = 0xFFFF
 HEADER = struct.Struct("<8sHHHH")
@@ -139,7 +139,7 @@ class Packer:
         if not boxes:
             raise ValueError(f"{file} is empty")
         box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
-        scale = min(MAX_WIDTH / (box[2] - box[0]), (MAX_HEIGHT - 6) / (box[3] - box[1]), 1)
+        scale = min(MAX_WIDTH / (box[2] - box[0]), MAX_HEIGHT / (box[3] - box[1]), 1)
         size = (max(1, round((box[2] - box[0]) * scale)), max(1, round((box[3] - box[1]) * scale)))
         first = len(self.sprites)
         for frame in frames:

@@ -12,7 +12,7 @@
 #include "mascot_engine.h"
 #include "sound_meter.h"
 
-// 160x128 LCD with an animated mascot between the status bar and the subtitle. The mascot comes from
+// 160x128 LCD with an animated mascot that fills the screen, and makes room for a subtitle. It comes from
 // `mascot.bin` in the assets; without that file a simple robot face is drawn instead.
 class TriBotDisplay : public SpiLcdDisplay {
 public:
@@ -80,6 +80,8 @@ private:
     MascotDirector director_;
     SoundMeter* meter_ = nullptr;
     lv_image_dsc_t picture_ = {};
+    lv_obj_t* image_ = nullptr;
+    float lift_ = 0;  // Height of the subtitle, eased
     lv_timer_t* timer_ = nullptr;
     Humour humour_ = Humour::kLight;
     uint32_t tender_until_ms_ = 0;

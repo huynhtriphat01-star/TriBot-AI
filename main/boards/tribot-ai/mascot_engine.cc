@@ -12,12 +12,13 @@ using mascot::Pose;
 using Role = MascotPack::Role;
 
 namespace {
-constexpr float kScale = 0.88f;       // Leaves room above the head for hats and hops
-constexpr int kGroundFromBottom = 5;
+constexpr float kScale = 1.15f;       // Of layered mascots; leaves room above the head for hats and hops
+constexpr int kGroundFromBottom = 3;
+constexpr int kHeadroom = 17;         // For the status bar
 constexpr uint32_t kBlendMs = 220;    // From the old pose into the new one
 constexpr uint32_t kBlinkMs = 100;    // The eyes close while the expression changes
 constexpr size_t kCacheBytes = 320 * 1024;
-constexpr int kBarWidth = 7, kBarStep = 10, kBarHeight = 34;
+constexpr int kBarWidth = 7, kBarStep = 10, kBarHeight = 52;
 
 float Radians(float degrees) { return degrees * 0.01745329f; }
 
@@ -106,13 +107,15 @@ void MascotEngine::Arrange(const Input& in) {
     const bool blink = in.blink || age < kBlinkMs;
 
     const float c = std::cos(Radians(pose.tilt)), s = std::sin(Radians(pose.tilt));
-    const float ground_x = width_ / 2.0f, ground_y = height_ - kGroundFromBottom;
+    const float ground_x = width_ / 2.0f, ground_y = height_ - kGroundFromBottom - in.lift;
+    const float zoom = (ground_y - kHeadroom) / (height_ - kGroundFromBottom - kHeadroom);
+    floor_ = height_ - std::lround(in.lift);
     draws_.clear();
     const auto* layers = pack_.layers(*face_);
     for (int i = 0; i < face_->count; i++) {
         const auto& layer = layers[i];
         const bool shadow = layer.role == Role::kShadow;
-        const float scale = layer.role == Role::kFrames ? 1.0f : kScale;
+        const float scale = (layer.role == Role::kFrames ? 1.0f : kScale) * zoom;
         // The shadow stays on the ground and shrinks while the body is in the air.
         const float grow = shadow ? 1.0f + pose.y / 40 : 1.0f;
         const float wide = scale * (1.0f + (1.0f - pose.stretch) * 0.8f) * grow;
@@ -242,7 +245,7 @@ MascotEngine::Rect MascotEngine::Render(const Input& in) {
         return {};
     }
     Arrange(in);
-    if (draws_ == last_draws_ && bars_ == last_bars_ && in.background == last_background_) {
+    if (draws_ == last_draws_ && bars_ == last_bars_ && floor_ == last_floor_ && in.background == last_background_) {
         return {};
     }
     std::fill(back_.begin(), back_.end(),
@@ -250,7 +253,7 @@ MascotEngine::Rect MascotEngine::Render(const Input& in) {
     for (size_t i = 0; i < bars_.size(); i++) {
         const int x = (width_ - kBars * kBarStep) / 2 + static_cast<int>(i) * kBarStep + 1;
         const uint16_t color = To565(60 + i * 10, 150 - i * 5, 200);
-        for (int y = height_ - bars_[i]; y < height_; y++) {
+        for (int y = floor_ - bars_[i]; y < floor_; y++) {
             std::fill_n(&back_[y * width_ + x], kBarWidth, color);
         }
     }
@@ -259,6 +262,7 @@ MascotEngine::Rect MascotEngine::Render(const Input& in) {
     }
     last_draws_ = draws_;
     last_bars_ = bars_;
+    last_floor_ = floor_;
     last_background_ = in.background;
 
     int x0 = width_, x1 = -1, y0 = height_, y1 = -1;

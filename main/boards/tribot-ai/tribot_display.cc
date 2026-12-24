@@ -139,9 +139,7 @@ void TriBotDisplay::SetupUI() {
             auto self = static_cast<TriBotDisplay*>(lv_event_get_user_data(e));
             lv_area_t area;
             lv_obj_get_coords(self->face_, &area);
-            if (self->engine_ == nullptr) {
-                self->Draw(lv_event_get_layer(e), area);
-            }
+            self->Draw(lv_event_get_layer(e), area);
         },
         LV_EVENT_DRAW_MAIN, this);
     timer_ = lv_timer_create(
@@ -272,7 +270,7 @@ bool TriBotDisplay::LoadMascot() {
     }
     // A copy, because the assets can be replaced while the robot runs.
     pack_.assign(static_cast<const uint8_t*>(data), static_cast<const uint8_t*>(data) + size);
-    auto engine = std::make_unique<MascotEngine>(LV_HOR_RES, kFaceHeight);
+    auto engine = std::make_unique<MascotEngine>(LV_HOR_RES, LV_VER_RES);
     if (!engine->Load(pack_.data(), pack_.size())) {
         ESP_LOGE(TAG, "The mascot file is damaged");
         return false;
@@ -287,13 +285,15 @@ bool TriBotDisplay::LoadMascot() {
     picture_.header.magic = LV_IMAGE_HEADER_MAGIC;
     picture_.header.cf = LV_COLOR_FORMAT_RGB565;
     picture_.header.w = LV_HOR_RES;
-    picture_.header.h = kFaceHeight;
+    picture_.header.h = LV_VER_RES;
     picture_.header.stride = LV_HOR_RES * 2;
     picture_.data = reinterpret_cast<const uint8_t*>(engine_->pixels());
-    picture_.data_size = LV_HOR_RES * kFaceHeight * 2;
-    lv_obj_t* image = lv_image_create(face_);
-    lv_image_set_src(image, &picture_);
-    lv_obj_set_pos(image, 0, 0);
+    picture_.data_size = LV_HOR_RES * LV_VER_RES * 2;
+    image_ = lv_image_create(lv_screen_active());
+    lv_image_set_src(image_, &picture_);
+    lv_obj_set_pos(image_, 0, 0);
+    lv_obj_move_to_index(image_, lv_obj_get_index(face_) + 1);
+    lv_obj_add_flag(face_, LV_OBJ_FLAG_HIDDEN);
     director_.Announce("wake", lv_tick_get(), 1800);
     return true;
 }
@@ -316,12 +316,12 @@ void TriBotDisplay::AnimateMascot(uint32_t now) {
     if (!changed_.empty()) {
         engine_->Commit(changed_);
         lv_area_t area;
-        lv_obj_get_coords(face_, &area);
+        lv_obj_get_coords(image_, &area);
         area.x1 += changed_.x;
         area.y1 += changed_.y;
         area.x2 = area.x1 + changed_.width - 1;
         area.y2 = area.y1 + changed_.height - 1;
-        lv_obj_invalidate_area(lv_obj_get_child(face_, 0), &area);
+        lv_obj_invalidate_area(image_, &area);
         stats_.drawn++;
         stats_.area += changed_.width * changed_.height;
         changed_ = {};
@@ -383,6 +383,11 @@ void TriBotDisplay::AnimateMascot(uint32_t now) {
         blink_start_ms_ = now;
         next_blink_ms_ = now + (RandomBetween(0, 5) == 0 ? 350 : RandomBetween(2200, 6000));  // Sometimes twice
     }
+    const bool subtitle = bottom_bar_ != nullptr && !lv_obj_has_flag(bottom_bar_, LV_OBJ_FLAG_HIDDEN);
+    const float covered = subtitle ? std::min<int>(lv_obj_get_height(bottom_bar_), LV_VER_RES / 3) : 0;
+    Ease(lift_, covered, 0.4f);
+    lift_ = std::fabs(lift_ - covered) < 0.5f ? covered : lift_;
+    input.lift = lift_;
     input.blink = now - blink_start_ms_ < 130;
     const lv_color_t background = static_cast<LvglTheme*>(current_theme_)->background_color();
     input.background = background.red << 16 | background.green << 8 | background.blue;
@@ -432,7 +437,7 @@ std::string TriBotDisplay::DescribeAnimation() {
              engine_ != nullptr && engine_->clip() != nullptr ? engine_->clip()->name : "", 1000.0 * stats_.ticks / elapsed,
              1000.0 * stats_.drawn / elapsed, static_cast<unsigned>(stats_.busy_us / std::max<uint32_t>(stats_.ticks, 1)),
              static_cast<unsigned>(stats_.longest_us),
-             static_cast<unsigned>(stats_.area / std::max<uint32_t>(stats_.drawn, 1) * 100 / (LV_HOR_RES * kFaceHeight)),
+             static_cast<unsigned>(stats_.area / std::max<uint32_t>(stats_.drawn, 1) * 100 / (LV_HOR_RES * LV_VER_RES)),
              static_cast<unsigned>(frame_ms_),
              meter_ != nullptr ? meter_->beats_per_minute() : 0);
     stats_ = {};

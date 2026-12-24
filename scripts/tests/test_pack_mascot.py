@@ -48,7 +48,7 @@ class PackMascotTest(unittest.TestCase):
         packer, data = self.pack({"neutral": "still.png", "laugh": "move.gif"})
         self.assertEqual(struct.unpack_from("<HHH", data, 8), (4, 2, 2))
         width, height, pixels = self.decode(data, 0)
-        self.assertEqual((width, height), (52, 78))  # Cropped, then reduced to fit
+        self.assertEqual((width, height), (72, 108))  # Cropped, then reduced to fit
         self.assertEqual(pixels[len(pixels) // 2 + 20], (8, 199, 33, 255))
         self.assertEqual(self.decode(data, 2)[2][0], (0, 0, 255, 255))
 

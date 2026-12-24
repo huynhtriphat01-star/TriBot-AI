@@ -27,15 +27,15 @@ Các số trên đo trước khi có mascot. Phần dưới là sau khi có.
 
 ## Mascot
 
-Pack 22 hình nguyên khối, màn hình SPI 20 MHz, vùng vẽ 160x84.
+Pack 22 hình nguyên khối cao tới 108 điểm, màn hình SPI 20 MHz, vùng vẽ 160x128.
 
 | Trạng thái | Khung hình/giây | Vẽ trung bình | Vùng thay đổi | Tác vụ vẽ | Tác vụ màn hình |
 |---|---|---|---|---|---|
-| Phát radio | 14.9 | 9.6 ms | 69% | 6.1% | 32.2% |
-| Phát nhạc trong máy | 15.3 | 9.7 ms | 87% | 6.9% | 37.5% |
-| Chờ trả lời | 17.3 | 4.0 ms | 32% | 6.6% | 27.4% |
+| Đứng yên | 11.5 | 12.2 ms | 57% | 8.8% | 19.3% |
+| Phát nhạc trong máy | 15.7 | 11.8 ms | 56% | 9% | 39.3% |
+| Trò chuyện | 17.5 | 5.9 ms | 28% | 9.8% | 31.9% |
 
-Mục tiêu 20 đến 30 khung hình/giây **chưa đạt**: thực tế 15 đến 19. Gửi trọn vùng vẽ qua SPI 20 MHz đã mất khoảng 11 ms, và thư viện màn hình nhiều khả năng đợi bận trong lúc gửi. Tăng xung SPI có thể giúp nhưng vượt thông số của ST7735, cần nhìn tận mắt để kiểm tra nên chưa làm. Thời gian vẽ tính cả lúc bị tác vụ âm thanh chen ngang.
+Mục tiêu 20 đến 30 khung hình/giây **chưa đạt**: thực tế 11 đến 18 (khi đứng yên robot chủ động giảm xuống tối đa 15). Gửi trọn màn hình qua SPI 20 MHz đã mất khoảng 16 ms, và thư viện màn hình nhiều khả năng đợi bận trong lúc gửi. Tăng xung SPI có thể giúp nhưng vượt thông số của ST7735, cần nhìn tận mắt để kiểm tra nên chưa làm. Thời gian vẽ tính cả lúc bị tác vụ âm thanh chen ngang.
 
 Các đợt đo có nhạc không ghi nhận lần cạn bộ đệm nào.
 
