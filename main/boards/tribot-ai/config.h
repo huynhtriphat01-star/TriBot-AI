@@ -6,6 +6,8 @@
 #define AUDIO_INPUT_SAMPLE_RATE  16000
 #define AUDIO_INPUT_HIGH_PASS_HZ 150.0f
 #define AUDIO_INPUT_GAIN 12.0f
+// While the speaker plays: its echo would clip at the full gain, and a clipped echo cannot be removed.
+#define AUDIO_INPUT_GAIN_PLAYING 3.0f
 #define AUDIO_OUTPUT_SAMPLE_RATE 24000
 
 // INMP441 microphone (L/R tied to GND = left slot)

@@ -41,7 +41,8 @@ public:
     // The expression, or the closest one that the pack has. Null only without a pack.
     const Expression* Find(std::string_view name) const;
     // Pixels as 0xAABBGGRR with the colours already multiplied by alpha.
-    std::vector<uint32_t> Decode(size_t index) const;
+    // Fills width * height pixels.
+    void Decode(size_t index, uint32_t* pixels) const;
 
 private:
     const uint8_t* data_ = nullptr;

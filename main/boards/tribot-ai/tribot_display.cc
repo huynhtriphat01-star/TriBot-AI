@@ -30,6 +30,7 @@ constexpr uint32_t kSleepyAfterMs = 60 * 1000;
 constexpr uint32_t kMascotFrameMs = 40;   // 25 frames per second at most
 constexpr uint32_t kSlowFrameMs = 66;     // While nothing happens, or when the processor is too busy
 constexpr uint32_t kRestingFrameMs = 100;
+constexpr uint32_t kMusicFrameMs = 100;   // Leaves the processor to the echo canceller, which hears the wake word
 constexpr uint32_t kFreshEmotionMs = 6000;
 
 int RandomBetween(int low, int high) { return low + static_cast<int>(esp_random() % (high - low + 1)); }
@@ -402,7 +403,7 @@ void TriBotDisplay::AnimateMascot(uint32_t now) {
     last_frame_ms_ = now;
     // Standing around moves slowly, so it looks the same with fewer frames.
     const bool lively = state != kDeviceStateIdle || scene.music || scene.emotion_is_fresh;
-    const uint32_t wanted = scene.resting ? kRestingFrameMs : !lively || late_frames_ > 40 ? kSlowFrameMs : kMascotFrameMs;
+    const uint32_t wanted = scene.resting ? kRestingFrameMs : scene.music ? kMusicFrameMs : !lively || late_frames_ > 40 ? kSlowFrameMs : kMascotFrameMs;
     if (wanted != period && (wanted > period || late_frames_ == 0)) {
         lv_timer_set_period(timer_, wanted);
         frame_ms_ = wanted;

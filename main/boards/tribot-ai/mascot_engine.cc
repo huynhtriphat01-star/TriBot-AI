@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 using mascot::Pose;
 using Role = MascotPack::Role;
@@ -17,7 +18,7 @@ constexpr int kGroundFromBottom = 3;
 constexpr int kHeadroom = 17;         // For the status bar
 constexpr uint32_t kBlendMs = 220;    // From the old pose into the new one
 constexpr uint32_t kBlinkMs = 100;    // The eyes close while the expression changes
-constexpr size_t kCacheBytes = 320 * 1024;
+constexpr size_t kCacheBytes = 224 * 1024;
 constexpr int kBarWidth = 7, kBarStep = 10, kBarHeight = 52;
 
 float Radians(float degrees) { return degrees * 0.01745329f; }
@@ -78,19 +79,33 @@ const uint32_t* MascotEngine::Pixels(uint16_t sprite) {
     for (auto& item : cache_) {
         if (item.sprite == sprite) {
             item.used = clock_;
-            return item.pixels.data();
+            return item.pixels.get();
         }
     }
-    auto pixels = pack_.Decode(sprite);
-    cached_bytes_ += pixels.size() * 4;
-    while (cached_bytes_ > kCacheBytes && !cache_.empty()) {
+    const auto& info = pack_.sprite(sprite);
+    const size_t bytes = static_cast<size_t>(info.width) * info.height * 4;
+    const auto drop_oldest = [this]() {
         auto oldest = std::min_element(cache_.begin(), cache_.end(),
                                        [](const Cached& a, const Cached& b) { return a.used < b.used; });
-        cached_bytes_ -= oldest->pixels.size() * 4;
+        cached_bytes_ -= oldest->bytes;
         cache_.erase(oldest);
+    };
+    while (!cache_.empty() && cached_bytes_ + bytes > kCacheBytes) {
+        drop_oldest();
     }
-    cache_.push_back({sprite, clock_, std::move(pixels)});
-    return cache_.back().pixels.data();
+    // Music and speech may have taken the memory. A missing picture is better than a restart.
+    auto* pixels = static_cast<uint32_t*>(std::malloc(bytes));
+    while (pixels == nullptr && !cache_.empty()) {
+        drop_oldest();
+        pixels = static_cast<uint32_t*>(std::malloc(bytes));
+    }
+    if (pixels == nullptr) {
+        return nullptr;
+    }
+    pack_.Decode(sprite, pixels);
+    cached_bytes_ += bytes;
+    cache_.push_back({sprite, clock_, bytes, {pixels, std::free}});
+    return pixels;
 }
 
 void MascotEngine::Arrange(const Input& in) {
@@ -173,6 +188,9 @@ void MascotEngine::Blit(const Draw& d) {
         return;
     }
     const uint32_t* pixels = Pixels(d.sprite);
+    if (pixels == nullptr) {
+        return;
+    }
     const int w = sprite.width, h = sprite.height;
     const float xx = d.xx / 1024.0f, xy = d.xy / 1024.0f, yx = d.yx / 1024.0f, yy = d.yy / 1024.0f;
     const float ox = d.x / 8.0f, oy = d.y / 8.0f;

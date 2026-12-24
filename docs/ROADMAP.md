@@ -19,7 +19,7 @@ Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột g
 | MAX 1: đo phần cứng | Xong | `docs/research/HARDWARE_BASELINE.md` |
 | MAX 3: điều phối theo tài nguyên | Một phần | Tự giảm khung hình khi bận; chưa có định tuyến mô hình |
 | MAX 4: các mô hình Tiny | Chưa làm | Xem điểm chặn. SRAM trống thấp nhất 33 KB |
-| MAX 5: AEC, ngắt lời, equalizer | Chưa làm | Bước nên làm tiếp |
+| MAX 5: AEC, ngắt lời, equalizer | Một phần | AEC chạy khi chờ từ đánh thức: nghe được 11/40 lần trong nhạc, trước là 3/40. Nên thử từ đánh thức WakeNet, chịu nhiễu tốt hơn. Chưa có ngắt lời khi robot nói, equalizer |
 | MAX 9: hoạt động ngoại tuyến | Một phần | Nhạc trong máy, nhắc việc, bài tập thở chạy tại chỗ, nhưng nhận dạng lời nói vẫn cần mạng |
 | MAX 11: so sánh từng phần | Chưa làm | |
 | Bộ câu lệnh | 1.175 câu + 100 câu cũ | Do người viết mã soạn, chưa có câu từ người dùng khác |

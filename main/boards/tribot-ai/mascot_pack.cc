@@ -108,7 +108,7 @@ const MascotPack::Expression* MascotPack::Find(std::string_view name) const {
     return Exact("neutral");
 }
 
-std::vector<uint32_t> MascotPack::Decode(size_t index) const {
+void MascotPack::Decode(size_t index, uint32_t* pixels) const {
     const Sprite& s = sprites_[index];
     const uint8_t* in = data_ + s.offset;
     const uint8_t* end = in + s.size;
@@ -118,13 +118,13 @@ std::vector<uint32_t> MascotPack::Decode(size_t index) const {
         color = a << 24 | (in[2] * a + 127) / 255 << 16 | (in[1] * a + 127) / 255 << 8 | (in[0] * a + 127) / 255;
         in += 4;
     }
-    std::vector<uint32_t> pixels(static_cast<size_t>(s.width) * s.height);
+    const size_t count = static_cast<size_t>(s.width) * s.height;
     size_t at = 0;
-    while (in < end && at < pixels.size()) {
-        const size_t run = std::min<size_t>((*in >> 4) + 1, pixels.size() - at);
-        std::fill_n(pixels.begin() + at, run, colors[*in & 15]);
+    while (in < end && at < count) {
+        const size_t run = std::min<size_t>((*in >> 4) + 1, count - at);
+        std::fill_n(pixels + at, run, colors[*in & 15]);
         at += run;
         in++;
     }
-    return pixels;
+    std::fill(pixels + at, pixels + count, 0);
 }

@@ -2,6 +2,7 @@
 #define MASCOT_ENGINE_H
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 #include "mascot_motion.h"
@@ -53,7 +54,8 @@ private:
     struct Cached {
         uint16_t sprite;
         uint32_t used;
-        std::vector<uint32_t> pixels;
+        size_t bytes;
+        std::unique_ptr<uint32_t, void (*)(void*)> pixels;
     };
 
     const int width_, height_;
@@ -73,7 +75,7 @@ private:
 
     void Arrange(const Input& input);
     void Blit(const Draw& draw);
-    const uint32_t* Pixels(uint16_t sprite);
+    const uint32_t* Pixels(uint16_t sprite);  // Null when the memory is full
 };
 
 #endif  // MASCOT_ENGINE_H

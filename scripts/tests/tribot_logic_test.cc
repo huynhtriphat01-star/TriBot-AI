@@ -8,6 +8,7 @@
 
 #include "mascot_director.h"
 #include "mascot_engine.h"
+#include "echo_reference.h"
 #include "sound_meter.h"
 #include "bond.h"
 #include "care_knowledge.h"
@@ -205,7 +206,9 @@ static void TestMascot() {
     MascotPack pack;
     auto file = TinyPack();
     CHECK(pack.Load(file.data(), file.size()));
-    CHECK(pack.Decode(0) == std::vector<uint32_t>(4, 0xFF0000FF));
+    std::vector<uint32_t> pixels(4);
+    pack.Decode(0, pixels.data());
+    CHECK(pixels == std::vector<uint32_t>(4, 0xFF0000FF));
     CHECK(std::string(pack.Find("laugh")->name) == "neutral");
     for (size_t size = 0; size < file.size(); size++) {
         CHECK(!pack.Load(file.data(), size));
@@ -302,6 +305,96 @@ static void TestMascot() {
     CHECK(meter.loudness() == 0 && meter.beats_per_minute() == 0);
 }
 
+// A speaker and a microphone that run from one clock, with late interrupts, lost blocks and pauses.
+void TestEchoReference() {
+    const auto sound = [](double seconds) {
+        return 9000 * std::sin(2 * 3.14159265 * 440 * seconds) + 5000 * std::sin(2 * 3.14159265 * 1730 * seconds);
+    };
+    constexpr int kMicBlock = 240, kPlayBlock = 240;
+    EchoReference reference(kMicBlock);
+    int64_t play_start = 1003700, mic_start = 1000000;
+    int played = 0, recorded = 0, lost = 0;
+    int64_t sample = 0;  // Of the microphone, as the reader sees it
+    double worst = 0;
+    int compared = 0, zeros = 0;
+    std::vector<int32_t> block(kPlayBlock);
+    std::vector<int16_t> out(160);
+    for (int64_t now = 1000000; now < 5000000; now += 100) {
+        const bool paused = now > 2500000 && now < 2900000;
+        if (now >= play_start + (played + 1) * 10000LL) {
+            if (!paused) {
+                for (int i = 0; i < kPlayBlock; i++) {
+                    block[i] = static_cast<int32_t>(sound((play_start + played * 10000LL) / 1e6 + i / 24000.0)) * 65536;
+                }
+                reference.OnPlayed(block.data(), kPlayBlock, now + played * 37 % 700);
+            }
+            played++;
+        }
+        if (now >= mic_start + (recorded + 1) * 15000LL) {
+            reference.OnMicBlock(now + recorded * 53 % 600);
+            recorded++;
+            if (recorded == 100) {  // The reader was late; the oldest unread block is gone.
+                reference.OnMicBlockLost();
+                lost++;
+            }
+        }
+        while (sample + 160 <= static_cast<int64_t>(recorded - lost) * kMicBlock && reference.Ready(160)) {
+            reference.Read(out.data(), 160);
+            for (int i = 0; i < 160; i++, sample++) {
+                const double at = mic_start / 1e6 + (sample + (sample >= 99 * kMicBlock ? lost * kMicBlock : 0)) / 16000.0;
+                const bool steady = (at > 1.2 && at < 2.45) || at > 3.1;
+                if (at > 2.55 && at < 2.88) {
+                    zeros += out[i] == 0;
+                } else if (steady) {
+                    // Ahead by 2 ms, give or take the lateness of the interrupts
+                    double best = 1e9;
+                    for (int shift = 100; shift <= 300; shift++) {
+                        best = std::min(best, std::fabs(out[i] - sound(at + shift / 100000.0)));
+                    }
+                    worst = std::max(worst, best);
+                    compared++;
+                }
+            }
+        }
+    }
+    CHECK(compared > 40000);
+    CHECK(worst < 500);
+    CHECK(zeros > 5000);
+    CHECK(sample > 60000);
+
+    // The distance to the played signal must not wander: the echo canceller would have to learn it again.
+    EchoReference steady(kMicBlock);
+    std::vector<int32_t> ramp(kPlayBlock);
+    int count = 0;
+    int first = 0;
+    bool moved = false;
+    for (int ms = 0, mic = 0; ms < 1200; ms += 5) {
+        if (ms % 10 == 0) {
+            for (int i = 0; i < kPlayBlock; i++) {
+                ramp[i] = (count++) * 65536;
+            }
+            steady.OnPlayed(ramp.data(), kPlayBlock, 1000000 + ms * 1000 + ms * 7 % 900);
+        }
+        if (ms % 15 == 0) {
+            steady.OnMicBlock(1000000 + ms * 1000 + 2500 + ms * 11 % 900);
+            mic++;
+        }
+        while (mic > 0 && (mic * kMicBlock) > 160 && steady.Ready(160) && first + 160 <= mic * kMicBlock) {
+            steady.Read(out.data(), 160);
+            static int base = 0;
+            const int offset = out[80] * 2 - (first + 80) * 3;
+            if (first == 3200) {
+                base = offset;
+            } else if (first > 3200 && std::abs(offset - base) > 2) {
+                moved = true;
+            }
+            first += 160;
+        }
+    }
+    CHECK(first > 16000);
+    CHECK(!moved);
+}
+
 int main() {
     TestTaste();
     TestHls();
@@ -372,6 +465,7 @@ int main() {
     CHECK(bond.DaysTogether(noon + 5 * kDay) == 6);
 
     TestMascot();
+    TestEchoReference();
 
     printf("%d failures\n", failures);
     return failures;

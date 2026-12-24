@@ -39,6 +39,40 @@ Mục tiêu 20 đến 30 khung hình/giây **chưa đạt**: thực tế 11 đ�
 
 Các đợt đo có nhạc không ghi nhận lần cạn bộ đệm nào.
 
+Từ khi có AEC, lúc phát nhạc mascot chạy tối đa 10 khung hình/giây (đo được 9,5) để nhường bộ xử lý.
+
+## Lọc tiếng nhạc khỏi micro (AEC)
+
+Tín hiệu tham chiếu đọc lại từ bộ đệm DMA của loa, căn theo thời điểm hoàn tất từng khối. AEC của ESP-SR, chế độ `FD_LOW_COST`.
+
+Mức nhạc còn lại, thử 7 cấu hình trên cùng một đoạn thu ở âm lượng 90 (số dB lọc được ở giây cuối, càng cao càng tốt):
+
+| Cấu hình | Khuếch đại micro 3 lần | 12 lần (cũ, bị cắt ngọn) | CPU một nhân |
+|---|---|---|---|
+| SR_LOW_COST, bộ lọc 4 | 20,9 | 9,7 | 29% |
+| SR_LOW_COST, bộ lọc 2 | 11,4 | 7,6 | 11% |
+| SR_HIGH_PERF, bộ lọc 4 | 20,9 | không đo | 27% |
+| FD_LOW_COST, NLP thường | 48,2 | 17,2 | 45% |
+| FD_LOW_COST, NLP mạnh nhất (đang dùng) | 46,4 | 20,7 | 45% |
+| FD_HIGH_PERF, NLP mạnh nhất | 44,6 | không đo | 40% |
+| VOIP_LOW_COST | 29,8 | không đo | 40% |
+
+Lọc được nhiều dB không có nghĩa là nghe được nhiều hơn, vì NLP cũng cắt cả giọng người. Số lần nhận ra "Hi TriBot" khi nhạc đang phát trực tiếp,
+5 giọng tổng hợp trộn vào tín hiệu micro, mỗi giọng 2 lần:
+
+| Âm lượng | Mức giọng nói tại micro | Trước | Có AEC |
+|---|---|---|---|
+| 60 | -47 dBFS | 0/10 | 2/10 |
+| 60 | -37 dBFS (to, gần) | 3/10 | 6/10 |
+| 90 | -47 dBFS | 0/10 | 1/10 |
+| 90 | -37 dBFS (to, gần) | 0/10 | 2/10 |
+
+- 40 giây nhạc không có lần đánh thức nhầm nào; không mất khối micro nào.
+- Số mẫu nhỏ, giọng là máy đọc và trộn số, chưa phải người thật trong phòng.
+- Đã thử tự hạ nhạc khi nghe có tiếng người: hạ nhầm 6 lần trong 30 giây với nhạc có lời, nên đã bỏ.
+- Nhân 0 dùng khoảng 90% khi phát nhạc (cả hoạt ảnh và AEC).
+- Trò chuyện với kênh micro mới: máy chủ nhận đúng 2/2 câu mẫu.
+
 ## Nhận xét
 
 - Tác vụ nặng nhất là `audio_afe` (từ đánh thức và lọc tiếng), 31 đến 39% nhân 1. Khi rảnh, nhân 0 gần như trống.
