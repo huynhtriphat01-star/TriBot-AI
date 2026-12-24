@@ -133,6 +133,7 @@ public:
         InitializeDisplay();
         InitializeButtons();
         InitializeMusic();
+        display_->SetSoundMeter(&static_cast<TriBotAudioCodec*>(GetAudioCodec())->output_meter());
         companion_ = std::make_unique<Companion>(display_);
         companion_->Start();
     }

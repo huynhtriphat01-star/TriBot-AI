@@ -19,6 +19,9 @@
 
 namespace {
 constexpr int kHelpSeconds = 10 * 60;
+constexpr uint32_t kTenderMs = 10 * 60 * 1000;
+
+constexpr const char* kHumours[] = {"off", "light", "full"};
 
 struct Style {
     const char* name;
@@ -165,6 +168,7 @@ void Care::RegisterCareTools() {
                 "judge, diagnose or promise secrecy.",
                 PropertyList(), [this](const PropertyList&) -> ReturnValue {
                     help_ticks_ = kHelpSeconds;
+                    display_->BeTender(kTenderMs);
                     return std::string(care::kHelpSpoken);
                 });
     mcp.AddTool("self.journal.set_consent",
@@ -246,6 +250,38 @@ void Care::RegisterCareTools() {
                     user_store::Save("style", name);
                     return std::string("From now on: ") + chosen->manner;
                 });
+
+    const auto set_humour = [this](const std::string& name) {
+        const auto it = std::find(std::begin(kHumours), std::end(kHumours), name);
+        if (it == std::end(kHumours)) {
+            return false;
+        }
+        display_->SetHumour(static_cast<Humour>(it - std::begin(kHumours)));
+        return true;
+    };
+    set_humour(user_store::Load("humour"));
+    mcp.AddTool("self.companion.set_humour",
+                "Choose how much the robot's face may joke, when the user asks for it. Jokes stop by themselves while "
+                "the user is sad or stressed.\nArgs:\n  `level`: `off`, `light` or `full`.",
+                PropertyList({Property("level", kPropertyTypeString)}), [set_humour](const PropertyList& p) -> ReturnValue {
+                    const auto name = p["level"].value<std::string>();
+                    return Status(!set_humour(name) ? "unknown_level" : user_store::Save("humour", name) ? "saved" : "storage_failed");
+                });
+    mcp.AddTool("self.companion.act",
+                "Make the robot's face act something out for a few seconds, when it fits the conversation or the user "
+                "asks for it. Never to tease somebody who is sad.\n"
+                "Args:\n  `what`: `greet`, `goodbye`, `celebrate`, `encourage`, `loving`, `laughing`, `music`, `sleepy`.",
+                PropertyList({Property("what", kPropertyTypeString)}), [this](const PropertyList& p) -> ReturnValue {
+                    static constexpr const char* kActs[] = {"greet", "goodbye", "celebrate", "encourage",
+                                                            "loving", "laughing", "music", "sleepy"};
+                    const auto what = p["what"].value<std::string>();
+                    const auto it = std::find(std::begin(kActs), std::end(kActs), what);
+                    if (it == std::end(kActs)) {
+                        return Status("unknown_act");
+                    }
+                    display_->Announce(*it, 6000);
+                    return Status("shown");
+                });
 }
 
 void Care::Begin(GuidedExercise::Kind kind, int minutes) {
@@ -255,6 +291,9 @@ void Care::Begin(GuidedExercise::Kind kind, int minutes) {
 }
 
 bool Care::OnUserSpeech(const std::string& text) {
+    if (care::SoundsLow(text)) {
+        display_->BeTender(kTenderMs);
+    }
     if (care::SpeaksOfDanger(text)) {
         // The sentence itself is neither logged nor stored.
         ESP_LOGW(TAG, "Showing help numbers");
@@ -279,6 +318,7 @@ bool Care::Dismiss() {
     exercise_.Stop();
     display_->SetChatMessage("system", "");
     display_->SetEmotion("neutral");
+    display_->Announce("neutral", 1);
     return true;
 }
 
@@ -297,6 +337,7 @@ bool Care::Tick() {
         const auto step = exercise_.Tick();
         if (!step.text.empty()) {
             display_->SetEmotion(step.ended ? "happy" : "relaxed");
+            display_->Announce(step.ended ? "encourage" : exercise_.breathing() ? "breathe" : "breathe_rest", 12000);
             display_->SetChatMessage("system", step.text.c_str());
         }
         if (step.cue) {

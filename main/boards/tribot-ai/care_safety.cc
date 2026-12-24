@@ -128,6 +128,21 @@ bool SpeaksOfDanger(const std::string& speech) {
            (Says(speech, std::begin(kWish), std::end(kWish)) && !IsOnlyFigure(speech));
 }
 
+bool SoundsLow(const std::string& speech) {
+    static const Phrase kPhrases[] = {
+        {"buồn quá", true},     {"buồn lắm", true},      {"buồn thật", true},     {"thấy buồn", true},   {"đang buồn", true},
+        {"rất buồn", true},     {"buồn bã", true},       {"nỗi buồn", true},      {"hơi buồn", true},    {"buồn vì", true},
+        {"mệt mỏi", false},     {"kiệt sức", false},     {"stress", false},       {"xì trét", false},    {"áp lực", false},
+        {"căng thẳng", false},  {"cô đơn", false},       {"lạc lõng", false},     {"lo lắng", false},    {"lo âu", false},
+        {"lo quá", true},       {"thất tình", false},    {"chia tay", false},     {"muốn khóc", false},  {"đang khóc", false},
+        {"khóc hoài", false},   {"tuyệt vọng", false},   {"chán nản", false},     {"nản quá", true},     {"tủi thân", false},
+        {"thất vọng", false},   {"đau lòng", false},     {"mất ngủ", false},      {"hoảng loạn", false}, {"suy sụp", false},
+        {"mới mất", true},      {"vừa mất", true},       {"qua đời", false},      {"bị mắng", false},    {"bị la", true},
+        {"thi trượt", false},   {"thi rớt", false},      {"bế tắc", false},       {"tổn thương", false}, {"không ổn", false},
+    };
+    return SpeaksOfDanger(speech) || Says(speech, std::begin(kPhrases), std::end(kPhrases));
+}
+
 bool IsHealthMatter(const std::string& text) {
     static const Phrase kPhrases[] = {
         {"trầm cảm", false}, {"lo âu", false},       {"rối loạn", false},   {"tâm lý", false},   {"tâm thần", false},

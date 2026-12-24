@@ -28,6 +28,7 @@ public:
     void Hold(bool hold) { held_ = hold; }
     void Stop() { Control("stop"); }
     // Playing, or looking for something to play: the network must stay fast.
+    bool IsPlaying() const { return mode_ == Mode::kPlaying; }
     bool IsBusy() const { return mode_ == Mode::kPlaying || searching_ > 0; }
 
 private:

@@ -18,6 +18,7 @@ public:
     void Start(Kind kind, int minutes);
     void Stop() { kind_ = Kind::kNone; }
     bool active() const { return kind_ != Kind::kNone; }
+    bool breathing() const { return kind_ == Kind::kBreathing; }
     Step Tick();
 
 private:

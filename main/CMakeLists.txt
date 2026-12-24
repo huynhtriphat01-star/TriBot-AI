@@ -1449,6 +1449,24 @@ function(build_default_assets_bin)
         list(APPEND DEFAULT_ASSETS_DEPENDENCIES ${DEFAULT_EMOJI_FILES})
     endif()
 
+    # The mascot of TriBot. A pack of your own in mascots/custom replaces the original one.
+    if(CONFIG_BOARD_TYPE_TRIBOT_AI)
+        set(MASCOT_PACK "${PROJECT_DIR}/mascots/banh_u/mascot.pack")
+        if(EXISTS "${PROJECT_DIR}/mascots/custom/mascot.pack")
+            set(MASCOT_PACK "${PROJECT_DIR}/mascots/custom/mascot.pack")
+        endif()
+        message(STATUS "Mascot pack: ${MASCOT_PACK}")
+        set(DEFAULT_ASSETS_EXTRA_FILES "${CMAKE_BINARY_DIR}/mascot")
+        add_custom_command(
+            OUTPUT "${DEFAULT_ASSETS_EXTRA_FILES}/mascot.bin"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${DEFAULT_ASSETS_EXTRA_FILES}"
+            COMMAND ${CMAKE_COMMAND} -E copy "${MASCOT_PACK}" "${DEFAULT_ASSETS_EXTRA_FILES}/mascot.bin"
+            DEPENDS "${MASCOT_PACK}"
+            VERBATIM
+        )
+        list(APPEND DEFAULT_ASSETS_DEPENDENCIES "${DEFAULT_ASSETS_EXTRA_FILES}/mascot.bin")
+    endif()
+
     # Add default assets extra files if defined
     if(DEFAULT_ASSETS_EXTRA_FILES)
         list(APPEND BUILD_ARGS "--extra_files" "${DEFAULT_ASSETS_EXTRA_FILES}")

@@ -14,7 +14,14 @@ Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột g
 | TriVoice: AEC, ngắt lời khi robot đang nói | Chưa làm | Xem điểm chặn |
 | TriSearch: tra cứu Internet | Chưa làm | Thời tiết đã có |
 | TriAgent: nhắc việc, báo thức, Pomodoro | Xong | Chưa thử hết bằng giọng nói. Chưa có IoT |
-| TriEmotion: khuôn mặt | Một phần | Chưa có phổ âm thanh |
+| TriEmotion: mascot, 122 clip, nhép miệng, phổ nhạc, nhảy theo nhịp | Xong | 15 đến 19 khung hình/giây, mục tiêu là 20. Nhịp là ước lượng. Chưa nén theo khung chênh lệch. Pack hình nguyên khối không nhép miệng |
+| Khảo sát 100 hình Hazen | Không làm | Pinterest chặn công cụ tự động, và chưa có quyền dùng hình. Đã dùng 22 hình chủ dự án cung cấp trong pack riêng |
+| MAX 1: đo phần cứng | Xong | `docs/research/HARDWARE_BASELINE.md` |
+| MAX 3: điều phối theo tài nguyên | Một phần | Tự giảm khung hình khi bận; chưa có định tuyến mô hình |
+| MAX 4: các mô hình Tiny | Chưa làm | Xem điểm chặn. SRAM trống thấp nhất 33 KB |
+| MAX 5: AEC, ngắt lời, equalizer | Chưa làm | Bước nên làm tiếp |
+| MAX 9: hoạt động ngoại tuyến | Một phần | Nhạc trong máy, nhắc việc, bài tập thở chạy tại chỗ, nhưng nhận dạng lời nói vẫn cần mạng |
+| MAX 11: so sánh từng phần | Chưa làm | |
 | Bộ câu lệnh | 1.175 câu + 100 câu cũ | Do người viết mã soạn, chưa có câu từ người dùng khác |
 | Chạy liên tục 72 giờ, đo pin, đo CPU | Chưa làm | |
 | Chuẩn bị GitHub | Chưa làm | Không công bố khi chủ dự án chưa đồng ý |

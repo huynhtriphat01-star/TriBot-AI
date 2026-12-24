@@ -1,11 +1,19 @@
 #ifndef TRIBOT_DISPLAY_H
 #define TRIBOT_DISPLAY_H
 
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <array>
+#include <atomic>
+#include <memory>
 
 #include "display/lcd_display.h"
+#include "mascot_director.h"
+#include "mascot_engine.h"
+#include "sound_meter.h"
 
-// 160x128 LCD with an animated robot face between the status bar and the subtitle.
+// 160x128 LCD with an animated mascot between the status bar and the subtitle. The mascot comes from
+// `mascot.bin` in the assets; without that file a simple robot face is drawn instead.
 class TriBotDisplay : public SpiLcdDisplay {
 public:
     using SpiLcdDisplay::SpiLcdDisplay;
@@ -14,6 +22,15 @@ public:
     bool SetEmotion(const char* emotion) override;
     // The face shown once the robot has been left alone for a while.
     void SetRestingEmotion(const char* emotion);
+    // Lets the mascot speak and dance to what the speaker plays.
+    void SetSoundMeter(SoundMeter* meter) { meter_ = meter; }
+    void SetHumour(Humour humour);
+    // Only gentle faces for this long, because the user is having a hard time.
+    void BeTender(uint32_t ms);
+    // Shows an event such as "greet" or "celebrate". `cue` must be a constant.
+    void Announce(const char* cue, uint32_t ms);
+    // Frames per second and drawing time since the last call, as JSON.
+    std::string DescribeAnimation();
     // Keeps the Vietnamese font first; `text_font` only supplies other scripts.
     bool SetTextFont(std::shared_ptr<LvglFont> text_font) override;
 
@@ -58,6 +75,36 @@ private:
     using Look = std::array<int, 13>;
     Look drawn_{};
 
+    std::vector<uint8_t> pack_;
+    std::unique_ptr<MascotEngine> engine_;  // Null while the robot face is used
+    MascotDirector director_;
+    SoundMeter* meter_ = nullptr;
+    lv_image_dsc_t picture_ = {};
+    lv_timer_t* timer_ = nullptr;
+    Humour humour_ = Humour::kLight;
+    uint32_t tender_until_ms_ = 0;
+    bool tender_ = false;
+    uint32_t emotion_ms_ = 0;
+    std::string emotion_ = "neutral";
+    const char* resting_as_ = "sleepy";
+    int mouth_ = 0;
+    uint32_t frame_ms_ = 0;  // Period of timer_
+    uint32_t late_frames_ = 0, last_frame_ms_ = 0;
+    struct {
+        uint32_t since_ms = 0, ticks = 0, drawn = 0, busy_us = 0, longest_us = 0, area = 0;
+    } stats_;
+
+    // The mascot is drawn by a task of its own, on whichever core is free. The two take turns:
+    // the display hands over an input, and collects the finished picture on its next tick.
+    TaskHandle_t artist_ = nullptr;
+    std::atomic<bool> drawing_{false};
+    MascotEngine::Input input_;
+    MascotEngine::Rect changed_;
+    uint32_t drawing_us_ = 0;
+
+    bool LoadMascot();
+    void DrawMascots();
+    void AnimateMascot(uint32_t now);
     Look Measure(uint32_t now) const;
     void Animate();
     void Draw(lv_layer_t* layer, const lv_area_t& area) const;

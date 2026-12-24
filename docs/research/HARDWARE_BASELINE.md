@@ -23,6 +23,22 @@ Phần trăm tính trên một nhân.
 
 Stack còn dư ít nhất: `Tmr Svc` 1.416, `ssl_receive` 1.740, `tcpip` 1.848, `audio_afe` 1.892 byte.
 
+Các số trên đo trước khi có mascot. Phần dưới là sau khi có.
+
+## Mascot
+
+Pack 22 hình nguyên khối, màn hình SPI 20 MHz, vùng vẽ 160x84.
+
+| Trạng thái | Khung hình/giây | Vẽ trung bình | Vùng thay đổi | Tác vụ vẽ | Tác vụ màn hình |
+|---|---|---|---|---|---|
+| Phát radio | 14.9 | 9.6 ms | 69% | 6.1% | 32.2% |
+| Phát nhạc trong máy | 15.3 | 9.7 ms | 87% | 6.9% | 37.5% |
+| Chờ trả lời | 17.3 | 4.0 ms | 32% | 6.6% | 27.4% |
+
+Mục tiêu 20 đến 30 khung hình/giây **chưa đạt**: thực tế 15 đến 19. Gửi trọn vùng vẽ qua SPI 20 MHz đã mất khoảng 11 ms, và thư viện màn hình nhiều khả năng đợi bận trong lúc gửi. Tăng xung SPI có thể giúp nhưng vượt thông số của ST7735, cần nhìn tận mắt để kiểm tra nên chưa làm. Thời gian vẽ tính cả lúc bị tác vụ âm thanh chen ngang.
+
+Các đợt đo có nhạc không ghi nhận lần cạn bộ đệm nào.
+
 ## Nhận xét
 
 - Tác vụ nặng nhất là `audio_afe` (từ đánh thức và lọc tiếng), 31 đến 39% nhân 1. Khi rảnh, nhân 0 gần như trống.

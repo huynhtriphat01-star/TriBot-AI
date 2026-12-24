@@ -22,3 +22,5 @@ mmap_generate_*.h
 # TriBot: full-flash backups stay local
 /backup/
 /songs/
+# Mascot pictures of your own, which may not be free to share
+/mascots/custom/

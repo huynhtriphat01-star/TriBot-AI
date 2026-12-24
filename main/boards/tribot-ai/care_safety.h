@@ -13,6 +13,10 @@ bool SpeaksOfDanger(const std::string& speech);
 // Health matters that are stored only after the owner agreed.
 bool IsHealthMatter(const std::string& text);
 
+// Whether a sentence sounds sad, tired or stressed. Only used to keep jokes off the screen for a
+// while; it is a list of words and says nothing about how the speaker really is.
+bool SoundsLow(const std::string& speech);
+
 enum class Request { kNone, kBreathing, kGrounding, kStop };
 // Plain requests for a guided exercise. Questions about one are left to the assistant.
 Request ParseRequest(const std::string& speech);

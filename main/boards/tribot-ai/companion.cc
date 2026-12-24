@@ -11,6 +11,7 @@
 #include "cjson_utils.h"
 #include "mcp_server.h"
 #include "resource_monitor.h"
+#include "music/music_match.h"
 #include "music/music_player.h"
 #include "settings.h"
 #include "tribot_display.h"
@@ -61,6 +62,8 @@ void Companion::Start() {
 
 void Companion::RegisterTools() {
     auto& mcp = McpServer::GetInstance();
+    mcp.AddUserOnlyTool("self.system.get_animation", "Frames and drawing time of the mascot since the last call.",
+                        PropertyList(), [this](const PropertyList&) -> ToolResult { return display_->DescribeAnimation(); });
     mcp.AddUserOnlyTool("self.system.get_resources", "Load of each core since the last call, memory and stacks.",
                         PropertyList(), [](const PropertyList&) -> ToolResult { return DescribeResources(); });
     mcp.AddTool("self.reminder.add",
@@ -191,6 +194,13 @@ void Companion::SaveBond() {
 
 bool Companion::OnUserSpeech(const std::string& text) {
     const bool handled = care_.OnUserSpeech(text);
+    const std::string words = " " + music::Fold(text) + " ";
+    const auto says = [&](const char* phrase) { return words.find(phrase) != std::string::npos; };
+    if (says(" xin chao ") || says(" chao ban ") || says(" chao tribot ") || says(" hello ")) {
+        display_->Announce("greet", 3000);
+    } else if (says(" tam biet ") || says(" ngu ngon ") || says(" bye ")) {
+        display_->Announce("goodbye", 5000);
+    }
     const int64_t now = Now();
     if (!ClockIsSet(now)) {
         return handled;
@@ -267,6 +277,7 @@ void Companion::TickFocus(int64_t now) {
     } else {
         phase_end_ = 0;
         Ring("hoàn thành buổi tập trung, giỏi lắm");
+        display_->Announce("celebrate", 60000);
     }
 }
 
@@ -277,6 +288,7 @@ void Companion::Ring(const std::string& text) {
     ring_text_ = text;
     MusicPlayer::GetInstance().Hold(true);
     display_->SetEmotion("surprised");
+    display_->Announce("alarm", 60000);
     display_->SetChatMessage("system", text.c_str());
 }
 
@@ -301,6 +313,7 @@ void Companion::TickAlarm() {
 
 void Companion::StopRinging() {
     ringing_ = false;
+    display_->Announce("neutral", 1);
     MusicPlayer::GetInstance().Hold(false);
 }
 

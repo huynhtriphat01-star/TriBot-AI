@@ -1,6 +1,14 @@
 // Host test for the TriBot logic that needs no hardware. Exits with the number of failures.
+#include <string>
+#include <vector>
+#include <set>
+#include <cmath>
+#include <algorithm>
 #include <cstdio>
 
+#include "mascot_director.h"
+#include "mascot_engine.h"
+#include "sound_meter.h"
 #include "bond.h"
 #include "care_knowledge.h"
 #include "care_safety.h"
@@ -173,6 +181,127 @@ static void TestCare() {
     CHECK(care::Guidance("stress").find("Nguồn") != std::string::npos && care::Guidance("khác").find("Nguồn") == std::string::npos);
 }
 
+// A tiny pack: a 2x2 red body, shown as "neutral".
+static std::vector<uint8_t> TinyPack() {
+    std::vector<uint8_t> out = {'T', 'R', 'I', 'M', 'A', 'S', 'C', '1', 1, 0, 1, 0, 1, 0, 0, 0};
+    const MascotPack::Sprite sprite = {16 + 16 + 20 + 14, 65, 2, 2, 1, 2};
+    const MascotPack::Expression expression = {"neutral", 0, 1};
+    const MascotPack::Layer layer = {0, 0xFFFF, 0xFFFF, 0, 0, 0, MascotPack::Role::kBody, 0};
+    const auto add = [&](const void* data, size_t size) {
+        out.insert(out.end(), static_cast<const uint8_t*>(data), static_cast<const uint8_t*>(data) + size);
+    };
+    add(&sprite, sizeof(sprite));
+    add(&expression, sizeof(expression));
+    add(&layer, sizeof(layer));
+    out.resize(out.size() + 64);
+    out[out.size() - 60] = out[out.size() - 57] = 255;  // Colour 1: opaque red
+    out.push_back(3 << 4 | 1);                          // Four pixels of it
+    return out;
+}
+
+static void TestMascot() {
+    using mascot::Tone;
+    using State = MascotDirector::State;
+    MascotPack pack;
+    auto file = TinyPack();
+    CHECK(pack.Load(file.data(), file.size()));
+    CHECK(pack.Decode(0) == std::vector<uint32_t>(4, 0xFF0000FF));
+    CHECK(std::string(pack.Find("laugh")->name) == "neutral");
+    for (size_t size = 0; size < file.size(); size++) {
+        CHECK(!pack.Load(file.data(), size));
+    }
+    // A damaged file is refused or drawn wrongly, but never read out of bounds.
+    for (size_t at = 0; at < file.size(); at++) {
+        for (int value : {0, 1, 0x7F, 0xFF}) {
+            auto broken = file;
+            broken[at] = value;
+            MascotEngine engine(160, 84);
+            if (engine.Load(broken.data(), broken.size())) {
+                engine.Play(mascot::FindClip("idle_breathe"), 0);
+                engine.Render({.now_ms = 500});
+            }
+        }
+    }
+
+    MascotEngine engine(160, 84);
+    CHECK(engine.Load(file.data(), file.size()));
+    engine.Play(mascot::FindClip("idle_look"), 0);
+    const auto changed = engine.Render({.now_ms = 1000});
+    CHECK(!changed.empty());
+    engine.Commit(changed);
+    CHECK(engine.Render({.now_ms = 1040}).empty());  // Nothing moved
+    CHECK(engine.pixels()[0] == 0);
+
+    CHECK(mascot::Clips().size() >= 100);
+    std::set<std::string> names;
+    for (const auto& clip : mascot::Clips()) {
+        CHECK(names.insert(clip.name).second && clip.period_ms > 0 && clip.hold_ms > 0);
+        const auto first = mascot::Sample(clip.motion, 0), last = mascot::Sample(clip.motion, 0.9999f);
+        CHECK(std::fabs(first.y - last.y) < 0.5f && std::fabs(first.tilt - last.tilt) < 0.5f);  // Loops without a jump
+    }
+
+    // No joke reaches somebody who is sad, whatever is asked for.
+    const char* emotions[] = {"neutral", "happy", "laughing", "funny", "sad", "angry", "crying", "loving", "embarrassed",
+                              "surprised", "shocked", "thinking", "winking", "cool", "relaxed", "delicious", "kissy",
+                              "confident", "sleepy", "silly", "confused", "nonsense"};
+    MascotDirector director;
+    uint32_t now = 0;
+    for (const char* emotion : emotions) {
+        for (State state : {State::kIdle, State::kListening, State::kSpeaking, State::kConnecting}) {
+            for (int i = 0; i < 40; i++) {
+                now += 700;
+                if (i == 20) {
+                    director.Announce("laughing", now, 5000);
+                }
+                const auto* clip = director.Choose({.state = state, .emotion = emotion, .emotion_is_fresh = true, .music = i > 30,
+                                                    .beats_per_minute = 140, .tender = true, .humour = Humour::kFull}, now, i * 7919);
+                CHECK(clip != nullptr && clip->tone == Tone::kGentle);
+                clip = director.Choose({.state = state, .emotion = emotion, .humour = Humour::kOff}, now, i);
+                CHECK(clip->tone <= Tone::kNormal);
+            }
+        }
+    }
+    MascotDirector calm;
+    CHECK(std::string(calm.Choose({.state = State::kSpeaking, .emotion = "happy"}, 0, 0)->cue) == "happy");
+    CHECK(std::string(calm.Choose({.music = true, .beats_per_minute = 100}, 10, 0)->cue) == "music");
+    calm.Announce("greet", 20, 1000);
+    CHECK(std::string(calm.Choose({}, 30, 0)->cue) == "greet");
+    CHECK(std::string(calm.Choose({}, 1100, 0)->cue) == "idle");
+
+    CHECK(care::SoundsLow("Hôm nay tôi buồn quá") && care::SoundsLow("dạo này áp lực thi cử") && care::SoundsLow("tôi muốn tự tử"));
+    CHECK(!care::SoundsLow("buồn ngủ quá") && !care::SoundsLow("buồn cười thật") && !care::SoundsLow("mở nhạc Sơn Tùng"));
+
+    // A 1 kHz tone, then a drum at 120 beats per minute
+    SoundMeter meter(24000);
+    std::vector<int16_t> block(480);
+    int at = 0;
+    now = 1000;
+    for (int i = 0; i < 20; i++, now += 20) {
+        for (auto& sample : block) {
+            sample = static_cast<int16_t>(12000 * std::sin(2 * M_PI * 1000 * at++ / 24000));
+        }
+        meter.Feed(block.data(), block.size(), now);
+    }
+    meter.Analyze(now);
+    const auto* loudest = std::max_element(meter.bands(), meter.bands() + SoundMeter::kBands);
+    CHECK(loudest - meter.bands() >= 9 && loudest - meter.bands() <= 11 && meter.loudness() > 0.9f);
+    for (int i = 0; i < 400; i++, now += 20) {
+        for (auto& sample : block) {
+            const int in_beat = at % 12000;
+            sample = static_cast<int16_t>(in_beat < 2400 ? 15000 * std::sin(2 * M_PI * 90 * in_beat / 24000) : 0);
+            at++;
+        }
+        meter.Feed(block.data(), block.size(), now);
+        meter.Analyze(now);
+    }
+    CHECK(meter.beats_per_minute() >= 112 && meter.beats_per_minute() <= 128);
+    meter.Feed(block.data(), block.size(), now + 40);  // Newer than the moment of drawing
+    meter.Analyze(now + 20);
+    CHECK(meter.beats_per_minute() > 0);
+    meter.Analyze(now + 1000);
+    CHECK(meter.loudness() == 0 && meter.beats_per_minute() == 0);
+}
+
 int main() {
     TestTaste();
     TestHls();
@@ -241,6 +370,8 @@ int main() {
     CHECK(bond.DaysTogether(noon + kDay) == 2);
     bond.OnTalk(noon + 5 * kDay);
     CHECK(bond.DaysTogether(noon + 5 * kDay) == 6);
+
+    TestMascot();
 
     printf("%d failures\n", failures);
     return failures;

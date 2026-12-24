@@ -19,6 +19,8 @@ Trợ lý giọng nói tiếng Việt trên ESP32-S3 N16R8, dựa trên XiaoZhi 
 - Thời tiết từ Open-Meteo, nhớ thành phố hay dùng (`weather.cc`).
 - Tâm trạng và mức độ thân thiết lớn dần theo thời gian (`bond.cc`).
 - Ghi nhớ điều người dùng kể, có độ chắc chắn và ngày hết hạn (`user_memory.cc`). Xem, sửa, xóa bằng lời nói.
+- Mascot hoạt hình phản ứng theo hội thoại và nhạc, đổi được bằng pack riêng (`mascots/README.md`). Khi người dùng nói
+  chuyện buồn, robot chỉ dùng hoạt ảnh nhẹ nhàng trong 10 phút.
 - TriCare: bài tập thở, grounding, nhật ký tâm trạng (tắt mặc định), lời khuyên có nguồn, số điện thoại hỗ trợ. Đọc
   `docs/tricare/SAFETY.md` trước khi sửa phần này.
 - Khuôn mặt động (`tribot_display.cc`). Tính cách nằm trong `persona.txt`, dán vào phần giới thiệu vai trò ở xiaozhi.me.
@@ -59,7 +61,7 @@ vào thư mục `songs/`, đặt tên `Tên bài - Ca sĩ.mp3`, nén 24 kHz mono
     python -m esptool --port COM16 --after watchdog-reset write-flash 0xb10000 songs.bin
 
 Sở thích, ghi nhớ và nhật ký nằm ở phân vùng `user`. Khi nâng cấp từ bản chưa có phân vùng này, phải nạp cả bảng phân vùng
-(`build/partition_table/partition-table.bin` tại 0x8000).
+(`build/partition_table/partition-table.bin` tại 0x8000) và assets (`build/generated_assets.bin` tại 0x800000).
 
 ## Khôi phục firmware cũ
 

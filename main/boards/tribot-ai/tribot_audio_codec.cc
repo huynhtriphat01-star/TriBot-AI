@@ -1,6 +1,7 @@
 #include "config.h"
 #include "tribot_audio_codec.h"
 
+#include <esp_timer.h>
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -34,4 +35,9 @@ int TriBotAudioCodec::Read(int16_t* dest, int samples) {
         dest[i] = static_cast<int16_t>(std::clamp(value, -32767.0f, 32767.0f));
     }
     return samples;
+}
+
+int TriBotAudioCodec::Write(const int16_t* data, int samples) {
+    output_meter_.Feed(data, samples, static_cast<uint32_t>(esp_timer_get_time() / 1000));
+    return NoAudioCodecSimplex::Write(data, samples);
 }
