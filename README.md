@@ -27,9 +27,7 @@ It is built on the open-source [XiaoZhi ESP32](https://github.com/78/xiaozhi-esp
 
 ## See it work
 
-<p align="center"><a href="docs/images/demo.mp4"><img src="docs/images/demo.webp" alt="The robot on a breadboard answers, then its mascot dances to music" width="440"></a></p>
-
-<p align="center"><b><a href="docs/images/demo.mp4">▶ Watch with sound (39 s)</a></b></p>
+https://github.com/user-attachments/assets/60765189-e333-47f0-9248-6fd3cfb09317
 
 One continuous take on the real robot, in Vietnamese: it asks which city, reads out the weather, then finds music for studying. The music itself is muted here because its licence does not allow use in a video.
 

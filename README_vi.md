@@ -27,9 +27,7 @@ Dự án xây trên firmware mã nguồn mở [XiaoZhi ESP32](https://github.com
 
 ## Xem robot chạy
 
-<p align="center"><a href="docs/images/demo.mp4"><img src="docs/images/demo.webp" alt="Robot trên breadboard trả lời, rồi mascot nhảy theo nhạc" width="440"></a></p>
-
-<p align="center"><b><a href="docs/images/demo.mp4">▶ Xem bản có tiếng (39 giây)</a></b></p>
+https://github.com/user-attachments/assets/60765189-e333-47f0-9248-6fd3cfb09317
 
 Quay một mạch trên robot thật: robot hỏi thành phố, đọc thời tiết, rồi tìm nhạc để học bài. Riêng tiếng nhạc đã được tắt vì giấy phép của bài không cho dùng trong video.
 
