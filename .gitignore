@@ -24,3 +24,5 @@ mmap_generate_*.h
 /songs/
 # Mascot pictures of your own, which may not be free to share
 /mascots/custom/
+# Paths of your own computer
+/idf.local.cmd

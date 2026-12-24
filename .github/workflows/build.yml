@@ -17,6 +17,8 @@ permissions:
 jobs:
   prepare:
     name: Determine variants to build
+    # The full board matrix belongs to upstream; tribot.yml builds this project.
+    if: ${{ github.repository == '78/xiaozhi-esp32' }}
     runs-on: ubuntu-latest
     container:
       image: espressif/idf:release-v6.1

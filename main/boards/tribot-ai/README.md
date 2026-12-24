@@ -25,16 +25,16 @@ Trợ lý giọng nói tiếng Việt trên ESP32-S3 N16R8, dựa trên XiaoZhi 
   `docs/tricare/SAFETY.md` trước khi sửa phần này.
 - Khuôn mặt động (`tribot_display.cc`). Tính cách nằm trong `persona.txt`, dán vào phần giới thiệu vai trò ở xiaozhi.me.
 
-Phần tính toán có bài kiểm thử không cần board: `scripts/tests/tribot_logic_test.cc`.
+Kiểm thử không cần board: `sh scripts/tests/run_tribot_tests.sh`.
 
 ## Build và nạp
 
-Chạy ở thư mục gốc, công cụ nằm trong `D:\Espressif`:
+Chạy ở thư mục gốc. Đặt biến `IDF_PATH`, hoặc ghi `set IDF_PATH=...` vào `idf.local.cmd` (git bỏ qua tệp này):
 
     idf.cmd build
-    idf.cmd -p COM16 flash monitor
+    idf.cmd -p COM5 flash monitor
 
-Cấu hình riêng của TriBot nằm trong `sdkconfig.tribot`. Sau khi sửa file này, xóa `sdkconfig` rồi build lại.
+Cấu hình riêng của TriBot nằm trong `sdkconfig.tribot`. Chép thay đổi sang `config.json`, vì `scripts/build.py` đọc tệp đó. Sau khi sửa file này, xóa `sdkconfig` rồi build lại.
 
 ## Chỉnh màn hình và wake word
 
@@ -58,11 +58,7 @@ Kho nhạc trong máy là phân vùng `songs` (khoảng 5 MB, tức 14 phút ở
 vào thư mục `songs/`, đặt tên `Tên bài - Ca sĩ.mp3`, nén 24 kHz mono 48 kbps, rồi chạy:
 
     python scripts/pack_songs.py songs songs.bin
-    python -m esptool --port COM16 --after watchdog-reset write-flash 0xb10000 songs.bin
+    python -m esptool --port COM5 --after watchdog-reset write-flash 0xb10000 songs.bin
 
 Sở thích, ghi nhớ và nhật ký nằm ở phân vùng `user`. Khi nâng cấp từ bản chưa có phân vùng này, phải nạp cả bảng phân vùng
 (`build/partition_table/partition-table.bin` tại 0x8000) và assets (`build/generated_assets.bin` tại 0x800000).
-
-## Khôi phục firmware cũ
-
-Ghi lại bản sao lưu flash của bạn ở địa chỉ 0.

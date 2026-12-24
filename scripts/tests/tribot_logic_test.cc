@@ -1,4 +1,5 @@
 // Host test for the TriBot logic that needs no hardware. Exits with the number of failures.
+#include <numbers>
 #include <string>
 #include <vector>
 #include <set>
@@ -281,7 +282,7 @@ static void TestMascot() {
     now = 1000;
     for (int i = 0; i < 20; i++, now += 20) {
         for (auto& sample : block) {
-            sample = static_cast<int16_t>(12000 * std::sin(2 * M_PI * 1000 * at++ / 24000));
+            sample = static_cast<int16_t>(12000 * std::sin(2 * std::numbers::pi * 1000 * at++ / 24000));
         }
         meter.Feed(block.data(), block.size(), now);
     }
@@ -291,7 +292,7 @@ static void TestMascot() {
     for (int i = 0; i < 400; i++, now += 20) {
         for (auto& sample : block) {
             const int in_beat = at % 12000;
-            sample = static_cast<int16_t>(in_beat < 2400 ? 15000 * std::sin(2 * M_PI * 90 * in_beat / 24000) : 0);
+            sample = static_cast<int16_t>(in_beat < 2400 ? 15000 * std::sin(2 * std::numbers::pi * 90 * in_beat / 24000) : 0);
             at++;
         }
         meter.Feed(block.data(), block.size(), now);

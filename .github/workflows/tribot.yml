@@ -1,0 +1,35 @@
+name: TriBot
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y g++ python3-pil
+      - run: sh scripts/tests/run_tribot_tests.sh
+
+  firmware:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py tribot-ai --name tribot-ai
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tribot-ai-firmware
+          path: build/merged-binary.bin
+          if-no-files-found: error
