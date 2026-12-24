@@ -118,7 +118,7 @@ idf.py -p /dev/ttyACM0 flash monitor
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     you(("You")) -->|"Jarvis"| chip["ESP32-S3<br/>echo cancellation<br/>wake word"]
     chip <-->|"voice, over Wi-Fi"| cloud["xiaozhi.me<br/>speech recognition<br/>language model, voice"]
     chip --> act{"What was asked?"}

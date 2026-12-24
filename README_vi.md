@@ -118,7 +118,7 @@ idf.py -p /dev/ttyACM0 flash monitor
 ## Cách hoạt động
 
 ```mermaid
-flowchart LR
+flowchart TB
     you(("Bạn")) -->|"Jarvis"| chip["ESP32-S3<br/>lọc tiếng loa<br/>từ đánh thức"]
     chip <-->|"giọng nói, qua Wi-Fi"| cloud["xiaozhi.me<br/>nhận dạng lời nói<br/>mô hình ngôn ngữ, giọng đọc"]
     chip --> act{"Bạn cần gì?"}
