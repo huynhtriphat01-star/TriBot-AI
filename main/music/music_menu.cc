@@ -122,39 +122,42 @@ bool WantsMenu(const std::string& speech) {
 
 Menu::Menu(const std::vector<MusicTrack>& library) : library_(library) {
     // List as few artists as cover every song, so a guest singer gets no line of their own.
-    std::vector<std::string> names;
-    for (const auto& song : library_) {
-        for (const auto& name : Split(song.artist, ',')) {
-            if (std::none_of(names.begin(), names.end(), [&](const auto& known) { return SameArtist(known, name); })) {
-                names.push_back(name);
+    struct Name {
+        std::string text, key;
+        std::vector<size_t> songs;
+    };
+    std::vector<Name> names;
+    for (size_t i = 0; i < library_.size(); i++) {
+        for (const auto& text : Split(library_[i].artist, ',')) {
+            const std::string key = ArtistKey(text);
+            auto name = std::find_if(names.begin(), names.end(), [&](const Name& known) { return known.key == key; });
+            if (name == names.end()) {
+                name = names.insert(names.end(), Name{text, key, {}});
+            }
+            if (name->songs.empty() || name->songs.back() != i) {
+                name->songs.push_back(i);
             }
         }
     }
     std::vector<bool> covered(library_.size(), false);
     while (true) {
-        Item best;
+        const Name* best = nullptr;
         size_t most = 0;
         for (const auto& name : names) {
-            Item item{name, {}};
-            size_t added = 0;
-            for (size_t i = 0; i < library_.size(); i++) {
-                if (SameArtist(name, library_[i].artist)) {
-                    item.songs.push_back(i);
-                    added += !covered[i];
-                }
-            }
+            const size_t added = std::count_if(name.songs.begin(), name.songs.end(), [&](size_t i) { return !covered[i]; });
             if (added > most) {
                 most = added;
-                best = std::move(item);
+                best = &name;
             }
         }
-        if (most == 0) {
+        if (best == nullptr) {
             break;
         }
-        for (const size_t song : best.songs) {
+        for (const size_t song : best->songs) {
             covered[song] = true;
         }
-        items_.push_back(std::move(best));
+        items_.push_back({best->text, best->songs});
+        keys_.push_back(best->key);
     }
     artists_ = items_.size();
     if (artists_ > 1) {
@@ -191,15 +194,29 @@ std::vector<size_t> Menu::FindArtists(const std::vector<std::string>& words) con
         std::string name;
         for (size_t end = start; end < std::min(words.size(), start + 4); end++) {
             name += (name.empty() ? "" : " ") + words[end];
-            for (size_t i = 0; i < artists_; i++) {
-                if (std::find(found.begin(), found.end(), i) == found.end() && SameArtist(name, items_[i].label)) {
-                    // A longer name that starts here may hold a later artist too: "jack son tung"
-                    found.push_back(i);
-                }
+            const size_t i = std::find(keys_.begin(), keys_.end(), ArtistKey(name)) - keys_.begin();
+            if (i < keys_.size() && std::find(found.begin(), found.end(), i) == found.end()) {
+                found.push_back(i);
             }
         }
     }
     return found;
+}
+
+void Menu::MarkNext() {
+    mark_ = marked_ ? (mark_ + 1) % items_.size() : page_ * kRows;
+    marked_ = true;
+    page_ = mark_ / kRows;
+}
+
+Menu::Choice Menu::Pick(size_t item) const {
+    if (artists_ > 1 && item == artists_) {
+        return MixAll();
+    }
+    Choice choice;
+    choice.kind = Choice::Kind::kPlay;
+    choice.groups.push_back(items_[item].songs);
+    return choice;
 }
 
 Menu::Choice Menu::MixAll() const {
@@ -271,13 +288,16 @@ Menu::Choice Menu::Choose(const std::string& speech) {
     const bool about_page = Has(folded, {"trang"});
     const auto turn = [&](size_t page) {
         page_ = page % pages();
+        marked_ = false;
         choice.kind = Kind::kPage;
         return choice;
     };
     if (Has(folded, {"trang truoc", "quay lai", "lui lai"})) {
         return turn(page_ + pages() - 1);
     }
-    if (words.size() <= 6 && (SaysNext(speech) || Has(folded, {"trang tiep", "trang ke", "xem tiep", "xem them", "con gi nua",
+    // "Trang sau" often comes back as "chân sâu" or "trăng sâu".
+    const bool misheard_next = words.size() == 2 && words[1] == "sau" && !IsFiller(words[0]) && Unit(words[0]) == 0;
+    if (words.size() <= 6 && (misheard_next || SaysNext(speech) || Has(folded, {"trang tiep", "trang ke", "xem tiep", "xem them", "con gi nua",
                                                                 "con bai nao", "qua trang", "tiep theo"}))) {
         return turn(page_ + 1);
     }
@@ -292,11 +312,11 @@ Menu::Choice Menu::Choose(const std::string& speech) {
         if (std::any_of(numbers.begin(), numbers.end(), [&](size_t number) { return number > items_.size(); })) {
             return choice;
         }
-        if (numbers.size() == 1 && artists_ > 1 && numbers[0] == artists_ + 1) {
-            return MixAll();
+        if (numbers.size() == 1) {
+            return Pick(numbers[0] - 1);
         }
         choice.kind = Kind::kPlay;
-        choice.mix = numbers.size() > 1;
+        choice.mix = true;
         for (const size_t number : numbers) {
             choice.groups.push_back(items_[number - 1].songs);
         }
@@ -321,12 +341,10 @@ Menu::Choice Menu::Choose(const std::string& speech) {
         for (size_t i = begin; i < end; i++) {
             name += (name.empty() ? "" : " ") + words[i];
         }
-        for (size_t i = 0; i < artists_; i++) {
-            if (SameArtist(name, items_[i].label)) {
-                choice.kind = Kind::kPlay;
-                choice.groups.push_back(items_[i].songs);
-                return choice;
-            }
+        if (const auto key = std::find(keys_.begin(), keys_.end(), ArtistKey(name)); key != keys_.end()) {
+            choice.kind = Kind::kPlay;
+            choice.groups.push_back(items_[key - keys_.begin()].songs);
+            return choice;
         }
         int best = 0;
         size_t song = 0;

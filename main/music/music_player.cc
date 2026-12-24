@@ -114,7 +114,8 @@ void MusicPlayer::RegisterTools() {
                 "  `song`: Song title exactly as the user said it, with Vietnamese diacritics; correct an obvious "
                 "speech recognition error. Empty to play songs by the artist. Add words such as remix or cover only "
                 "if the user asked for them.\n"
-                "  `artist`: Artist name, empty if the user named none; never guess it.\n"
+                "  `artist`: Artist name, empty if the user named none; never guess it. To mix (trộn) the stored songs "
+                "of several artists, give their names separated by commas and leave `song` empty.\n"
                 "  `newest`: true for the artist's latest song.\n"
                 "Return: `status` is one of\n"
                 "  `playing`: answer in one very short sentence; music starts after you finish speaking.\n"
@@ -134,7 +135,7 @@ void MusicPlayer::RegisterTools() {
     mcp.AddTool("self.music.play_collection",
                 "Play music when the user names no song or artist.\n"
                 "Args:\n"
-                "  `kind`: `favorites` (bài tôi thích), `last` (bài lúc nãy), `yesterday` (bài hôm qua), `radio` "
+                "  `kind`: `list` shows a numbered list of the stored songs to choose from (muốn nghe nhạc, có bài gì), `favorites` (bài tôi thích), `last` (bài lúc nãy), `yesterday` (bài hôm qua), `radio` "
                 "(live Vietnamese music radio VOV3: nhạc Việt, nhạc trẻ, mở đài), `trending` (international chart "
                 "of the week), `surprise` (tự chọn nhạc), or for an occasion that the user mentioned `focus`, "
                 "`sleep`, `workout`, `happy`, `sad` or `relax`. Do not guess the user's mood; ask.\n"
@@ -142,37 +143,6 @@ void MusicPlayer::RegisterTools() {
                 PropertyList({Property("kind", kPropertyTypeString)}),
                 [this](const PropertyList& properties) -> ReturnValue {
                     return PlayCollection(properties["kind"].value<std::string>());
-                });
-    mcp.AddTool("self.music.show_list",
-                "Show the numbered list of music stored on this device, when the user wants to listen but names "
-                "nothing, or asks what there is (muốn nghe nhạc, có bài gì). The user then answers with a number or "
-                "a name.",
-                PropertyList(), [this](const PropertyList&) -> ReturnValue {
-                    return OpenMenu() ? DescribeMenu() : Json({{"status", "nothing_stored"}});
-                });
-    mcp.AddTool("self.music.mix",
-                "Play stored songs of several artists in turn (mix, trộn Jack với Sơn Tùng).\n"
-                "Args:\n"
-                "  `artists`: two or more names separated by commas, or `all`.\n"
-                "Return: `not_available` when one of them is not stored; tell the user which artists are.",
-                PropertyList({Property("artists", kPropertyTypeString)}),
-                [this](const PropertyList& properties) -> ReturnValue {
-                    std::string artists = properties["artists"].value<std::string>();
-                    if (artists == "all") {
-                        artists = "tất cả";
-                    }
-                    for (size_t at; (at = artists.find(',')) != std::string::npos;) {
-                        artists.replace(at, 1, " với ");
-                    }
-                    if (!LoadMenu()) {
-                        return Json({{"status", "nothing_stored"}});
-                    }
-                    const auto choice = menu_->Mix("mix " + artists);
-                    if (choice.kind != music::Menu::Choice::Kind::kPlay) {
-                        return Json({{"status", "not_available"}, {"stored", DescribeMenu()}});
-                    }
-                    PlayChoice(choice, EndChat::kAfterReply);
-                    return Json({{"status", "playing"}});
                 });
     mcp.AddTool("self.music.rate",
                 "Remember that the user likes or dislikes the current song. Disliked songs are not chosen again.",
@@ -231,6 +201,18 @@ std::string MusicPlayer::Play(const MusicQuery& query) {
     }
     if (query.song.empty() && query.artist.empty()) {
         return PlayCollection("surprise");
+    }
+    if (query.song.empty() && query.artist.find(',') != std::string::npos && LoadMenu()) {
+        std::string artists = query.artist;
+        for (size_t at; (at = artists.find(',')) != std::string::npos;) {
+            artists.replace(at, 1, " với ");
+        }
+        const auto choice = menu_->Mix("mix " + artists);
+        if (choice.kind != music::Menu::Choice::Kind::kPlay) {
+            return Json({{"status", "not_available"}, {"stored", DescribeMenu()}});
+        }
+        PlayChoice(choice, EndChat::kAfterReply);
+        return Json({{"status", "playing"}});
     }
     return RunSearch(query, "");
 }
@@ -442,6 +424,9 @@ std::string MusicPlayer::PlayCollection(const std::string& kind) {
     if (menu_answers_) {
         return DescribeMenu();
     }
+    if (kind == "list") {
+        return OpenMenu() ? DescribeMenu() : Json({{"status", "nothing_yet"}});
+    }
     std::vector<MusicTrack> tracks;
     if (kind == "surprise") {
         Collect("favorites", tracks);
@@ -507,8 +492,8 @@ bool MusicPlayer::OpenMenu() {
 }
 
 void MusicPlayer::ShowMenuPage() {
-    menu_view_("Nói số hoặc tên  " + std::to_string(menu_->page() + 1) + "/" + std::to_string(menu_->pages()),
-               menu_->Rows());
+    menu_view_(std::to_string(menu_->page() + 1) + "/" + std::to_string(menu_->pages()),
+               menu_->Rows(), menu_->MarkedRow());
     if (menu_timer_ == nullptr) {
         esp_timer_create_args_t args = {};
         args.callback = [](void* self) {
@@ -525,6 +510,25 @@ void MusicPlayer::ShowMenuPage() {
     esp_timer_start_once(menu_timer_, kMenuUs);
 }
 
+bool MusicPlayer::MarkNextInMenu() {
+    if (!menu_open_) {
+        return false;
+    }
+    menu_->MarkNext();
+    ShowMenuPage();
+    return true;
+}
+
+bool MusicPlayer::ChooseMarkedInMenu() {
+    if (!menu_open_) {
+        return false;
+    }
+    if (const auto choice = menu_->ChooseMarked(); choice.kind == music::Menu::Choice::Kind::kPlay) {
+        PlayChoice(choice, EndChat::kNow);
+    }
+    return true;
+}
+
 void MusicPlayer::CloseMenu() {
     if (!menu_open_) {
         return;
@@ -534,7 +538,7 @@ void MusicPlayer::CloseMenu() {
     if (menu_timer_ != nullptr) {
         esp_timer_stop(menu_timer_);
     }
-    menu_view_("", {});
+    menu_view_("", {}, -1);
 }
 
 std::string MusicPlayer::DescribeMenu() {

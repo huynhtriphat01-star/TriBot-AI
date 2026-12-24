@@ -63,7 +63,7 @@ vào thư mục `songs/`, đặt tên `Tên bài - Ca sĩ.opus` (nhận cả `.m
 
 Khi bạn nói "tôi muốn nghe nhạc" hoặc "có những bài gì", màn hình hiện danh sách đánh số từ kho này (`music_menu.h`):
 ca sĩ, trộn tất cả, rồi từng bài. Trả lời bằng số, tên, "mix 1 với 2", "trang sau" hoặc "thôi". Danh sách tự tắt sau
-60 giây. "Mix Jack với Sơn Tùng" dùng được bất cứ lúc nào.
+60 giây. Nút BOOT cũng chọn được: bấm để xuống dòng, giữ 0,7 giây để mở bài. "Mix Jack với Sơn Tùng" dùng được bất cứ lúc nào.
 
 Sở thích, ghi nhớ và nhật ký nằm ở phân vùng `user`. Khi nâng cấp từ bản có cách chia bộ nhớ khác, phải nạp cả bảng phân vùng
 (`build/partition_table/partition-table.bin` tại 0x8000) và assets (`build/generated_assets.bin` tại 0x3e0000), rồi nạp lại kho nhạc.

@@ -198,7 +198,8 @@ bool TriBotDisplay::SetEmotion(const char* emotion) {
     return false;
 }
 
-void TriBotDisplay::ShowMenu(const std::string& heading, const std::vector<std::pair<std::string, std::string>>& rows) {
+void TriBotDisplay::ShowMenu(const std::string& page, const std::vector<std::pair<std::string, std::string>>& rows,
+                             int marked) {
     constexpr int kRowHeight = 21;
     constexpr int kNumberWidth = 26;
     DisplayLockGuard lock(this);
@@ -226,9 +227,21 @@ void TriBotDisplay::ShowMenu(const std::string& heading, const std::vector<std::
         lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
         lv_obj_set_style_text_align(label, align, 0);
         lv_label_set_text(label, text.c_str());
+        return label;
     };
-    add(heading, 2, 1, LV_HOR_RES - 4, 0xFFD23C, LV_TEXT_ALIGN_CENTER);
+    menu_page_ = page;
+    menu_hint_ = nullptr;
+    menu_heading_ = add("", 2, 1, LV_HOR_RES - 4, 0xFFD23C, LV_TEXT_ALIGN_CENTER);
+    UpdateMenuHeading();
     int y = kRowHeight + 1;
+    if (marked >= 0) {
+        lv_obj_t* bar = lv_obj_create(menu_);
+        lv_obj_remove_style_all(bar);
+        lv_obj_set_size(bar, LV_HOR_RES, kRowHeight);
+        lv_obj_set_pos(bar, 0, y + marked * kRowHeight);
+        lv_obj_set_style_bg_color(bar, lv_color_hex(0x2A4A9A), 0);
+        lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
+    }
     for (const auto& [number, label] : rows) {
         add(number, 0, y, kNumberWidth - 6, 0x20D8FF, LV_TEXT_ALIGN_RIGHT);
         add(label, kNumberWidth, y, LV_HOR_RES - kNumberWidth - 2, 0xFFFFFF, LV_TEXT_ALIGN_LEFT);
@@ -236,9 +249,23 @@ void TriBotDisplay::ShowMenu(const std::string& heading, const std::vector<std::
     }
 }
 
+void TriBotDisplay::UpdateMenuHeading() {
+    const auto state = Application::GetInstance().GetDeviceState();
+    const char* hint = state == kDeviceStateListening ? "Đang nghe bạn"
+                       : state == kDeviceStateIdle    ? "Bấm chọn, giữ mở"
+                                                      : "Chờ chút";
+    if (hint == menu_hint_) {
+        return;
+    }
+    menu_hint_ = hint;
+    lv_label_set_text(menu_heading_, (std::string(hint) + "  " + menu_page_).c_str());
+    lv_obj_set_style_text_color(menu_heading_, lv_color_hex(state == kDeviceStateListening ? 0x3CF0A0 : 0xFFD23C), 0);
+}
+
 void TriBotDisplay::Animate() {
     if (menu_ != nullptr) {
-        return;  // Covered
+        UpdateMenuHeading();
+        return;  // The face is covered
     }
     const uint32_t now = lv_tick_get();
     const auto state = Application::GetInstance().GetDeviceState();

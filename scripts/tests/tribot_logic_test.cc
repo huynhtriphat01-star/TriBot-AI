@@ -453,7 +453,24 @@ static void TestMusicMenu() {
     CHECK(menu.Rows()[0].first == "6");
     CHECK(menu.Choose("Trang ba").kind == Kind::kPage && menu.page() == 2);
     CHECK(menu.Choose("Xem tiếp").kind == Kind::kPage && menu.page() == 0);
+    CHECK(menu.Choose("Chân sâu").kind == Kind::kPage && menu.page() == 1);
+    CHECK(menu.Choose("Trang một").kind == Kind::kPage && menu.page() == 0);
+    CHECK(plays("Số sáu") == menu.items()[5].label);
     CHECK(menu.Choose("Trang trước").kind == Kind::kPage && menu.page() == 2);
+
+    menu.Rewind();
+    CHECK(menu.MarkedRow() == -1 && menu.ChooseMarked().kind == Kind::kNone);
+    menu.MarkNext();
+    CHECK(menu.MarkedRow() == 0 && menu.ChooseMarked().groups.size() == 1);
+    for (int i = 0; i < 5; i++) {
+        menu.MarkNext();
+    }
+    CHECK(menu.page() == 1 && menu.MarkedRow() == 0);
+    CHECK(library[menu.ChooseMarked().groups.at(0).at(0)].title == menu.items()[5].label);
+    for (int i = 0; i < 10; i++) {
+        menu.MarkNext();
+    }
+    CHECK(menu.page() == 0 && menu.MarkedRow() == 0);
 
     CHECK(menu.Mix("Mix Jack với Sơn Tùng MTV").groups.size() == 2);
     CHECK(menu.Mix("Mở nhạc của Đạt G và Quốc Thiên").groups.size() == 2);

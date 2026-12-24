@@ -27,11 +27,15 @@ public:
     void RegisterTools();
     // Obeys plain music requests at once, without waiting for the server to call a tool.
     void OnUserSpeech(const std::string& text);
-    // Shows the list to choose from: a heading, then rows of number and label. No rows hide it.
-    using MenuView = std::function<void(const std::string& heading,
-                                        const std::vector<std::pair<std::string, std::string>>& rows)>;
+    // Shows the list to choose from: the page, such as "1/6", and rows of number and label. No rows hide it.
+    // `marked` is the row that a button would choose, or -1.
+    using MenuView = std::function<void(const std::string& page,
+                                        const std::vector<std::pair<std::string, std::string>>& rows, int marked)>;
     // Without a view, a request that names nothing is left to the assistant.
     void SetMenuView(MenuView view) { menu_view_ = std::move(view); }
+    // The list can be used with one button. Both do nothing and return false when it is not shown.
+    bool MarkNextInMenu();
+    bool ChooseMarkedInMenu();
     // Silences the music while an alarm rings.
     void Hold(bool hold) { held_ = hold; }
     void Stop() { Control("stop"); }

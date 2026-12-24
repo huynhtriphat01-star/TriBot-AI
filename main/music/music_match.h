@@ -2,6 +2,7 @@
 #define MUSIC_MATCH_H
 
 #include <string>
+#include <vector>
 
 #include "music_provider.h"
 
@@ -13,6 +14,8 @@ std::string Fold(const std::string& text);
 // Whether two credits name the same artist: spelling variants and stage names (J97, Jack - J97) are
 // equal, and one artist matches a credit that lists several ("Jack, K-ICM").
 bool SameArtist(const std::string& left, const std::string& right);
+// The usual spelling of one artist's name. Names are equal when their keys are.
+std::string ArtistKey(const std::string& name);
 // Whether this is a stage name from the built-in alias list. Any other artist still works; the list
 // only helps where speech recognition or habit gives an artist several names.
 bool IsKnownArtist(const std::string& name);

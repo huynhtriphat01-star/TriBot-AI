@@ -6,6 +6,7 @@
             "name": "tribot-ai",
             "sdkconfig_append": [
                 "CONFIG_BOARD_TYPE_TRIBOT_AI=y",
+                "CONFIG_USE_UPLINK_NOISE_SUPPRESSION=y",
                 "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y",
                 "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/v2/16m_tribot.csv\"",
                 "CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y",

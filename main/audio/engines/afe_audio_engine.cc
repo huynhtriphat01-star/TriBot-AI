@@ -1,5 +1,6 @@
 #include "afe_audio_engine.h"
 
+#include <algorithm>
 #include <cassert>
 #include <cstring>
 #include <string_view>
@@ -7,6 +8,7 @@
 
 #include <esp_heap_caps.h>
 #include <esp_log.h>
+#include <esp_ns.h>
 #include <esp_timer.h>
 #include <esp_vadn_models.h>
 
@@ -27,6 +29,9 @@ AfeAudioEngine::~AfeAudioEngine() {
     custom_wake_word_.reset();
     if (afe_data_ != nullptr) {
         afe_iface_->destroy(afe_data_);
+    }
+    if (noise_suppressor_ != nullptr) {
+        ns_destroy(noise_suppressor_);
     }
     if (processing_task_stack_ != nullptr) {
         heap_caps_free(processing_task_stack_);
@@ -209,6 +214,17 @@ bool AfeAudioEngine::Initialize(AudioCodec* codec, int frame_duration_ms,
     }
     afe_iface_->print_pipeline(afe_data_);
 
+#if CONFIG_USE_UPLINK_NOISE_SUPPRESSION
+    if (noise_suppressor_ == nullptr) {
+        // Stronger modes remove more noise, but the server then understands fewer short sentences.
+        constexpr int kMild = 0;
+        noise_suppressor_ = ns_pro_create(NS_FRAME_LENGTH_MS, kMild, 16000);
+        if (noise_suppressor_ == nullptr) {
+            ESP_LOGW(TAG, "No memory for the noise suppressor");
+        }
+    }
+#endif
+
     if (processing_task_stack_ == nullptr) {
         processing_task_stack_ = static_cast<StackType_t*>(
             heap_caps_malloc(kProcessingTaskStackSize, MALLOC_CAP_SPIRAM));
@@ -246,7 +262,8 @@ bool AfeAudioEngine::Initialize(AudioCodec* codec, int frame_duration_ms,
     const char* detector = wake_detector_ == WakeDetector::kWakeNet
                                ? "WakeNet"
                                : (wake_detector_ == WakeDetector::kMultiNet ? "MultiNet" : "none");
-    ESP_LOGI(TAG, "Initialized FD AFE, detector: %s, NS: off, feed: %d, fetch: %d", detector,
+    ESP_LOGI(TAG, "Initialized FD AFE, detector: %s, NS: %s, feed: %d, fetch: %d", detector,
+             noise_suppressor_ != nullptr ? "uplink" : "off",
              afe_iface_->get_feed_chunksize(afe_data_), afe_iface_->get_fetch_chunksize(afe_data_));
     ESP_LOGI(TAG, "After AFE create: free=%u min=%u largest=%u",
              heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
@@ -480,6 +497,29 @@ void AfeAudioEngine::HandleWakeWordResult(const afe_fetch_result_t* result) {
     }
 }
 
+void AfeAudioEngine::SendVoiceFrame(std::vector<int16_t>&& frame) {
+    if (noise_suppressor_ != nullptr) {
+        constexpr size_t kSamples = 16 * NS_FRAME_LENGTH_MS;
+        // Suppression also makes the voice quieter, and the server ignores quiet sentences.
+        constexpr float kMaxGain = 3.0f;
+        constexpr float kPeak = 24000.0f;
+        int16_t clean[kSamples];
+        for (size_t at = 0; at + kSamples <= frame.size(); at += kSamples) {
+            ns_process(noise_suppressor_, frame.data() + at, clean);
+            int peak = 1;
+            for (const int16_t sample : clean) {
+                peak = std::max(peak, std::abs(static_cast<int>(sample)));
+            }
+            // Down at once, up slowly
+            uplink_gain_ = std::min({uplink_gain_ + 0.02f, kMaxGain, kPeak / peak});
+            for (size_t i = 0; i < kSamples; i++) {
+                frame[at + i] = static_cast<int16_t>(clean[i] * uplink_gain_);
+            }
+        }
+    }
+    output_callback_(std::move(frame));
+}
+
 void AfeAudioEngine::HandleVoiceResult(const afe_fetch_result_t* result) {
     if (output_reset_pending_.exchange(false)) {
         output_buffer_.clear();
@@ -501,12 +541,12 @@ void AfeAudioEngine::HandleVoiceResult(const afe_fetch_result_t* result) {
     output_buffer_.insert(output_buffer_.end(), result->data, result->data + samples);
     while (output_buffer_.size() >= static_cast<size_t>(frame_samples_)) {
         if (output_buffer_.size() == static_cast<size_t>(frame_samples_)) {
-            output_callback_(std::move(output_buffer_));
+            SendVoiceFrame(std::move(output_buffer_));
             output_buffer_.clear();
             output_buffer_.reserve(frame_samples_);
         } else {
-            output_callback_(std::vector<int16_t>(output_buffer_.begin(),
-                                                  output_buffer_.begin() + frame_samples_));
+            SendVoiceFrame(std::vector<int16_t>(output_buffer_.begin(),
+                                                output_buffer_.begin() + frame_samples_));
             output_buffer_.erase(output_buffer_.begin(), output_buffer_.begin() + frame_samples_);
         }
     }

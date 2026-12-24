@@ -179,6 +179,8 @@ std::vector<std::string> Credits(const std::string& name) {
 }
 }  // namespace
 
+std::string ArtistKey(const std::string& name) { return Canonical(name); }
+
 bool IsKnownArtist(const std::string& name) {
     const std::string folded = Fold(name);
     // Single everyday words are names only after "nhạc" or "của".

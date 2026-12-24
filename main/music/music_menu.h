@@ -34,7 +34,12 @@ public:
     const std::vector<Item>& items() const { return items_; }
     size_t pages() const { return (items_.size() + kRows - 1) / kRows; }
     size_t page() const { return page_; }
-    void Rewind() { page_ = 0; }
+    void Rewind() { page_ = 0, marked_ = false; }
+    // For a button: marks the next entry, turning the page when needed.
+    void MarkNext();
+    // The marked row of the current page, or -1.
+    int MarkedRow() const { return marked_ ? static_cast<int>(mark_ - page_ * kRows) : -1; }
+    Choice ChooseMarked() const { return marked_ ? Pick(mark_) : Choice{}; }
     // The rows of the current page: number and label.
     std::vector<std::pair<std::string, std::string>> Rows() const;
 
@@ -49,12 +54,16 @@ public:
 private:
     std::vector<MusicTrack> library_;  // Titles and pointers; the sound stays in flash
     std::vector<Item> items_;
+    std::vector<std::string> keys_;  // Of the artists
     size_t artists_ = 0;  // The first items are artists, then comes the mix of everything
     size_t page_ = 0;
+    size_t mark_ = 0;
+    bool marked_ = false;
 
     // The artists named in the sentence, in that order.
     std::vector<size_t> FindArtists(const std::vector<std::string>& words) const;
     Choice MixAll() const;
+    Choice Pick(size_t item) const;
 };
 
 }  // namespace music

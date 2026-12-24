@@ -103,12 +103,23 @@ private:
                 EnterWifiConfigMode();
                 return;
             }
-            app.Schedule([this]() {
-                if (!companion_->Dismiss()) {
-                    Application::GetInstance().ToggleChatState();
+            app.Schedule([this]() { Press(); });
+        });
+        boot_button_.OnLongPress([this]() {
+            Application::GetInstance().Schedule([this]() {
+                // Without a list, a slow press is still a press
+                if (!MusicPlayer::GetInstance().ChooseMarkedInMenu() &&
+                    Application::GetInstance().GetDeviceState() != kDeviceStateStarting) {
+                    Press();
                 }
             });
         });
+    }
+
+    void Press() {
+        if (!companion_->Dismiss() && !MusicPlayer::GetInstance().MarkNextInMenu()) {
+            Application::GetInstance().ToggleChatState();
+        }
     }
 
     void InitializeMusic() {
@@ -122,7 +133,9 @@ private:
         cJSON_InitHooks(&hooks);
 
         auto& music = MusicPlayer::GetInstance();
-        music.SetMenuView([this](const auto& heading, const auto& rows) { display_->ShowMenu(heading, rows); });
+        music.SetMenuView([this](const auto& page, const auto& rows, int marked) {
+            display_->ShowMenu(page, rows, marked);
+        });
         music.AddProvider(std::make_unique<LocalProvider>());
         music.AddProvider(std::make_unique<AudiusProvider>());
         music.AddProvider(std::make_unique<CatalogProvider>());
@@ -130,7 +143,7 @@ private:
     }
 
 public:
-    TriBotBoard() : boot_button_(BOOT_BUTTON_GPIO) {
+    TriBotBoard() : boot_button_(BOOT_BUTTON_GPIO, false, 700) {
         InitializeDisplay();
         InitializeButtons();
         InitializeMusic();

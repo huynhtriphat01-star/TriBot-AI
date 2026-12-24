@@ -57,7 +57,11 @@ private:
     static constexpr EventBits_t kWakeWordEnabled = 1 << 0;
     static constexpr EventBits_t kVoiceProcessingEnabled = 1 << 1;
     static constexpr EventBits_t kAfeActive = 1 << 2;
+#if CONFIG_USE_UPLINK_NOISE_SUPPRESSION
+    static constexpr size_t kProcessingTaskStackSize = 8192;
+#else
     static constexpr size_t kProcessingTaskStackSize = 4096;
+#endif
 
     AudioCodec* codec_ = nullptr;
     srmodel_list_t* models_ = nullptr;
@@ -68,6 +72,8 @@ private:
     TaskHandle_t processing_task_ = nullptr;
     StaticTask_t* processing_task_buffer_ = nullptr;
     StackType_t* processing_task_stack_ = nullptr;
+    void* noise_suppressor_ = nullptr;  // Used by ProcessingTask only
+    float uplink_gain_ = 1.0f;
     int frame_samples_ = 0;
     bool is_speaking_ = false;
     std::atomic<bool> device_aec_enabled_{false};
@@ -108,6 +114,7 @@ private:
     void ApplyPendingReset();
     void OutputRawAudio(const std::vector<int16_t>& data);
     void HandleWakeWordResult(const afe_fetch_result_t* result);
+    void SendVoiceFrame(std::vector<int16_t>&& frame);
     void HandleVoiceResult(const afe_fetch_result_t* result);
 };
 

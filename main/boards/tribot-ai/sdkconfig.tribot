@@ -9,6 +9,9 @@ CONFIG_SR_WN_WN9_JARVIS_TTS=y
 CONFIG_SR_MN_CN_NONE=y
 CONFIG_SR_MN_EN_NONE=y
 
+# The bare microphone picks up fans about as loud as somebody speaking across a desk
+CONFIG_USE_UPLINK_NOISE_SUPPRESSION=y
+
 # Logs on the USB port the board is flashed through
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 

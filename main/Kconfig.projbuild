@@ -1068,6 +1068,15 @@ config USE_AUDIO_PROCESSOR
         is not enabled because this project does not provide an NSNet model.
         Requires ESP32-S3, ESP32-P4, or ESP32-S31 with PSRAM.
 
+config USE_UPLINK_NOISE_SUPPRESSION
+    bool "Remove steady noise from the uploaded voice"
+    default n
+    depends on USE_AUDIO_PROCESSOR
+    help
+        Run the WebRTC noise suppressor of ESP-SR on the voice sent to the server. It needs no model.
+        Useful for bare microphones that pick up a fan or electrical hum, where quiet or short
+        sentences are otherwise lost. The wake word still hears the unfiltered signal.
+
 config USE_DEVICE_AEC
     bool "Enable Device-Side AEC"
     default n
