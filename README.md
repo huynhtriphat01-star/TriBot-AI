@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/images/banner.svg" alt="TriBot AI, a Vietnamese voice companion on a single ESP32-S3" width="100%"></p>
 
 <p align="center">
+  <a href="https://github.com/huynhtriphat01-star/TriBot-AI/actions/workflows/tribot.yml"><img alt="Build" src="https://github.com/huynhtriphat01-star/TriBot-AI/actions/workflows/tribot.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22c55e"></a>
   <img alt="ESP32-S3 N16R8" src="https://img.shields.io/badge/chip-ESP32--S3%20N16R8-e7352c?logo=espressif&logoColor=white">
   <img alt="ESP-IDF 6.0.1+" src="https://img.shields.io/badge/ESP--IDF-6.0.1%2B-3b82f6">

@@ -24,7 +24,7 @@ Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột g
 | MAX 11: so sánh từng phần | Chưa làm | |
 | Bộ câu lệnh | 1.175 câu + 100 câu cũ | Do người viết mã soạn, chưa có câu từ người dùng khác |
 | Chạy liên tục 72 giờ, đo pin, đo CPU | Chưa làm | |
-| Chuẩn bị GitHub | Xong trên máy | README hai thứ tiếng, sơ đồ, giấy phép, CI. CI chưa chạy trên GitHub. Còn thiếu ảnh và video robot thật |
+| Chuẩn bị GitHub | Xong, repo còn riêng tư | README hai thứ tiếng, sơ đồ, giấy phép, CI. Còn thiếu ảnh và video robot thật |
 
 ## Điểm chặn
 
