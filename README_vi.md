@@ -92,6 +92,8 @@ Bảy dòng đầu được hiểu ngay trên chip sau khi máy chủ nhận ra 
 esptool --chip esp32s3 write-flash 0x0 tribot-ai-0.1.0.bin
 ```
 
+Nạp bằng một tệp này sẽ xóa cả cài đặt Wi-Fi. Trang cài thì giữ lại, nếu bạn không chọn xóa thiết bị.
+
 **Muốn sửa mã nguồn** thì tự build:
 
 **1. Tải mã nguồn.** Cần [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32s3/get-started/) 6.0.1 trở lên. TriBot được phát triển trên bản 6.1.1.

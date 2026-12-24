@@ -92,6 +92,8 @@ The first seven rows are understood on the chip once the sentence is recognised.
 esptool --chip esp32s3 write-flash 0x0 tribot-ai-0.1.0.bin
 ```
 
+The single file also resets the Wi-Fi settings. The installer keeps them when you do not choose to erase.
+
 **To change the code,** build it yourself:
 
 **1. Get the code.** You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32s3/get-started/) 6.0.1 or later. TriBot is developed on 6.1.1.
