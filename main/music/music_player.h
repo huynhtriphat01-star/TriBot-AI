@@ -46,7 +46,6 @@ public:
 
 private:
     enum class Mode { kStopped, kPlaying, kPaused };
-    struct Download;
 
     std::vector<std::unique_ptr<MusicProvider>> providers_;
     TaskHandle_t task_ = nullptr;
@@ -80,6 +79,13 @@ private:
     std::atomic<int> searching_{0};  // Downloads give way while this is not zero
     OpenverseMoods moods_;           // Guarded by search_mutex_
 
+    // The steps of OnUserSpeech(). Each returns true when the sentence needs nothing more.
+    bool AnswerMenu(const std::string& text);
+    bool PlayMentioned(const std::string& text);
+    bool StartFromList(const std::string& text);
+    bool ObeyRequest(const std::string& text);
+    void ObeyCommand(const std::string& text);
+
     std::string Play(const MusicQuery& query);
     std::string PlayCollection(const std::string& kind);
     // Waits a little for the answer. A search that takes longer starts the music when it is done.
@@ -104,14 +110,15 @@ private:
     // `asked_ms` is when the user asked for it, 0 for now.
     void Start(std::vector<MusicTrack> tracks, EndChat end, uint32_t asked_ms = 0);
 
+    void StartTask();
     void Run();
     // Returns true when the track played to its end.
     bool PlayTrack(const MusicTrack& track, uint32_t generation);
     // True when music may be heard now. Also ends the chat that asked for the music.
     bool MayPlay();
-    static void DownloadTask(void* arg);
-    void DownloadFile(Download& download);
-    static void DownloadStation(Download& download);
+    static void ShowTrack(const MusicTrack& track);
+    // Sends whole blocks to the speaker. Returns false if music had to be silent meanwhile.
+    bool PushBlocks(std::vector<int16_t>& pending, size_t block, uint32_t generation);
 
     // Used by the player task only
     EndChat ending_ = EndChat::kNo;
