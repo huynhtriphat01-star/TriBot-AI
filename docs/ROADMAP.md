@@ -12,6 +12,7 @@ Cập nhật 25/12/2026. "Xong" nghĩa là có mã và đã thử; cột ghi ch�
 | Nhắc việc, báo thức, phiên tập trung, thời tiết | Chưa thử hết bằng giọng nói |
 | Bài tập thở, grounding, nhật ký tâm trạng | Xem [an toàn](tricare/SAFETY.md) |
 | Mascot 122 hoạt ảnh, nhép miệng, nhảy theo nhịp | 11 đến 18 khung hình/giây, mục tiêu là 20. Nhịp là ước lượng |
+| Bản cài sẵn và trang cài từ trình duyệt | Từ bản 0.1.0 |
 | Lọc tiếng loa khi chờ từ đánh thức | "Jarvis" nghe được 25/40 lần trong nhạc |
 
 ## Làm tiếp
@@ -20,7 +21,6 @@ Cập nhật 25/12/2026. "Xong" nghĩa là có mã và đã thử; cột ghi ch�
 |---|---|
 | Chọn từ đánh thức hợp giọng người Việt | Giọng thật của chủ robot được nhận kém hơn giọng máy nhiều |
 | Ngắt lời khi robot đang nói | Mới được 5/19 lần gọi |
-| Bản phát hành cài sẵn và trang cài từ trình duyệt | Hiện phải tự build. Trang đã có, chưa mở và chưa thử nạp thật qua trang |
 | Bộ câu lệnh do người dùng khác nói | 1.275 câu hiện nay do người viết mã soạn |
 | Chạy liên tục 72 giờ, đo điện năng | Chưa làm |
 | Tìm bài theo lời hát, tự tạo danh sách phát | Chưa làm |

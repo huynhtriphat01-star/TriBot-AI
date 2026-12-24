@@ -2,7 +2,7 @@
 
 Changes made by TriBot AI. The history of XiaoZhi is in its [own releases](https://github.com/78/xiaozhi-esp32/releases).
 
-## 0.1.0 (not released)
+## 0.1.0 (25 December 2026)
 
 Based on XiaoZhi ESP32 v2.6.0.
 
@@ -14,6 +14,6 @@ Based on XiaoZhi ESP32 v2.6.0.
 - Layered mascot engine with replaceable packs and the original character "Ú".
 - Optional noise suppression for the voice sent to the server.
 - Checks against damaged data, and minimum scores for the command sets, on every change.
-- A page that installs the firmware from a browser, not published yet.
+- A page that installs the firmware from a browser.
 - Echo cancellation from the speaker's DMA buffers.
 - Wake word "Jarvis".

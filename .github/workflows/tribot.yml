@@ -48,13 +48,15 @@ jobs:
             git config --global --add safe.directory /project
             python scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts'
           df -h /
+      - name: Make the browser installer
+        run: python3 scripts/make_web_flasher.py build web-flasher
       - uses: actions/upload-artifact@v7
         with:
           name: tribot-ai-firmware
-          path: build/merged-binary.bin
+          path: |
+            web-flasher/tribot-ai-*.bin
+            web-flasher/LICENSES.txt
           if-no-files-found: error
-      - name: Make the browser installer
-        run: python3 scripts/make_web_flasher.py build web-flasher
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web-flasher

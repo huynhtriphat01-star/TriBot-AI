@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from make_web_flasher import make  # noqa: E402
+from make_web_flasher import make, notices, version  # noqa: E402
 
 
 class WebFlasherTest(unittest.TestCase):
@@ -23,13 +23,28 @@ class WebFlasherTest(unittest.TestCase):
             for name in files.values():
                 (build / name).write_bytes(b"x")
             (build / "flasher_args.json").write_text(json.dumps({"flash_files": files}))
-            (build / "project_description.json").write_text(json.dumps({"project_version": "1"}))
+            (build / "xiaozhi.map").write_text("")
+            (build / "merged-binary.bin").write_bytes(b"x")
+            (ROOT / "managed_components").mkdir(exist_ok=True)
             out = Path(folder) / "out"
             parts = make(build, out)["builds"][0]["parts"]
+            self.assertTrue((out / f"tribot-ai-{version()}.bin").exists())
+            self.assertIn("MIT License", (out / "LICENSES.txt").read_text(encoding="utf-8"))
             self.assertEqual([part["path"] for part in parts], ["bootloader.bin", "app.bin", "assets.bin"])
             self.assertTrue((out / "index.html").exists() and (out / "app.bin").exists())
             for name in ("nvs", "songs", "user"):
                 self.assertNotIn(start[name], [part["offset"] for part in parts])
+
+    def test_only_linked_components_are_credited(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, file, text in (("a__used", "LICENSE", "Terms of A"), ("b__used", "idf_component.yml", "license: MIT\n"),
+                                     ("c__unused", "LICENSE", "Terms of C")):
+                (Path(folder) / name).mkdir()
+                (Path(folder) / name / file).write_text(text)
+            text = notices(Path(folder), "esp-idf/a__used/x.a esp-idf/b__used/y.a")
+        self.assertIn("a/used\n\nTerms of A", text)
+        self.assertIn("b/used\n\nLicence: MIT", text)
+        self.assertNotIn("Terms of C", text)
 
     def test_guides_name_the_right_addresses(self):
         for guide in ("mascots/README.md", "main/boards/tribot-ai/README.md"):

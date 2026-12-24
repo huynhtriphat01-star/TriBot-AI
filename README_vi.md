@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/huynhtriphat01-star/TriBot-AI/actions/workflows/tribot.yml"><img alt="Build" src="https://github.com/huynhtriphat01-star/TriBot-AI/actions/workflows/tribot.yml/badge.svg"></a>
+  <a href="https://github.com/huynhtriphat01-star/TriBot-AI/releases"><img alt="Bản phát hành" src="https://img.shields.io/github/v/release/huynhtriphat01-star/TriBot-AI?color=0891b2"></a>
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/badge/license-MIT-22c55e"></a>
   <img alt="ESP32-S3 N16R8" src="https://img.shields.io/badge/chip-ESP32--S3%20N16R8-e7352c?logo=espressif&logoColor=white">
   <img alt="ESP-IDF 6.0.1+" src="https://img.shields.io/badge/ESP--IDF-6.0.1%2B-3b82f6">
@@ -84,6 +85,14 @@ Bảy dòng đầu được hiểu ngay trên chip sau khi máy chủ nhận ra 
 
 > [!WARNING]
 > Nạp firmware sẽ ghi đè toàn bộ board. Hãy sao lưu trước nếu còn cần dữ liệu cũ.
+
+**Cách dễ nhất:** mở **[trang cài](https://huynhtriphat01-star.github.io/TriBot-AI/)** bằng Chrome hoặc Edge trên máy tính, cắm board rồi bấm nút. Sau đó làm tiếp từ bước 3. Nếu muốn dùng esptool, lấy tệp `.bin` trong [bản phát hành](../../releases):
+
+```sh
+esptool --chip esp32s3 write-flash 0x0 tribot-ai-0.1.0.bin
+```
+
+**Muốn sửa mã nguồn** thì tự build:
 
 **1. Tải mã nguồn.** Cần [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32s3/get-started/) 6.0.1 trở lên. TriBot được phát triển trên bản 6.1.1.
 

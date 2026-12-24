@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/huynhtriphat01-star/TriBot-AI/actions/workflows/tribot.yml"><img alt="Build" src="https://github.com/huynhtriphat01-star/TriBot-AI/actions/workflows/tribot.yml/badge.svg"></a>
+  <a href="https://github.com/huynhtriphat01-star/TriBot-AI/releases"><img alt="Release" src="https://img.shields.io/github/v/release/huynhtriphat01-star/TriBot-AI?color=0891b2"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22c55e"></a>
   <img alt="ESP32-S3 N16R8" src="https://img.shields.io/badge/chip-ESP32--S3%20N16R8-e7352c?logo=espressif&logoColor=white">
   <img alt="ESP-IDF 6.0.1+" src="https://img.shields.io/badge/ESP--IDF-6.0.1%2B-3b82f6">
@@ -84,6 +85,14 @@ The first seven rows are understood on the chip once the sentence is recognised.
 
 > [!WARNING]
 > Flashing replaces everything on the board. Back it up first if you need what is there.
+
+**The easy way:** open the **[installer](https://huynhtriphat01-star.github.io/TriBot-AI/)** in Chrome or Edge on a computer, plug the board in and press the button. Then go to step 3. To use esptool instead, take the `.bin` file from the [releases](../../releases):
+
+```sh
+esptool --chip esp32s3 write-flash 0x0 tribot-ai-0.1.0.bin
+```
+
+**To change the code,** build it yourself:
 
 **1. Get the code.** You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32s3/get-started/) 6.0.1 or later. TriBot is developed on 6.1.1.
 

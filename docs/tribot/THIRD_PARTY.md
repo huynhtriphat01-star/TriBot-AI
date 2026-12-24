@@ -11,6 +11,8 @@ A technical list, not legal advice. Checked on 24 December 2026.
 | Advice cards in `care_knowledge.cc` | From NHS pages, Open Government Licence v3.0 | See [sources](../tricare/SAFETY.md) |
 | Other ESP-IDF components | Listed in `main/idf_component.yml`, each with its own licence | Downloaded when building |
 
+Every prebuilt firmware comes with `LICENSES.txt`, the full licence texts of the libraries inside it.
+
 Services contacted by the device:
 
 | Service | Receives | Note |
