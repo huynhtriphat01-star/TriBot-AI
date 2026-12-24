@@ -40,6 +40,8 @@ Small hooks were added to XiaoZhi's own code:
 |---|---|
 | `main/application.*` | passes recognised speech to the board; `EndConversation()` |
 | `main/audio/audio_service.*` | `PushPcm()` queues decoded music |
+| `main/audio/engines/afe_audio_engine.*` | optional noise suppression for the voice sent to the server |
+| `main/ota.*` | declines an update over Wi-Fi when there is no second firmware slot |
 | `main/boards/common/board.h` | `OnUserSpeech()`, empty by default |
 | `main/boards/common/wifi_board.cc` | name of the setup network |
 | `main/Kconfig.projbuild`, `main/CMakeLists.txt` | registers the board, its sources and the mascot pack |
@@ -58,5 +60,5 @@ A pack holds run-length coded RGB565 pictures and a list of expressions. A clip 
 |---|---|
 | `nvs` | Wi-Fi and device settings |
 | `assets` | wake word model, mascot pack |
-| `songs` | the owner's MP3 files |
+| `songs` | the owner's songs, Opus or MP3 |
 | `user` | taste, memories, reminders, mood journal if switched on |

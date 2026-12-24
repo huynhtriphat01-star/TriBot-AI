@@ -18,7 +18,7 @@ Engine hoạt ảnh (`main/boards/tribot-ai/mascot_*`) tách khỏi hình ảnh.
 ```
 
 3. Đóng gói: `python scripts/pack_mascot.py mascots/custom`
-4. `idf.py reconfigure build`, rồi nạp `build/generated_assets.bin` tại `0x800000`.
+4. `idf.py reconfigure build`, rồi nạp `build/generated_assets.bin` tại `0x3e0000`.
 
 PNG, WebP và GIF đều được. Tối đa 128 KB mỗi pack, 24 khung hình mỗi GIF. Chỉ `neutral` là bắt buộc; biểu cảm thiếu sẽ dùng biểu cảm gần nhất. Hình nguyên khối nhún nhảy, co giãn và nghiêng được, nhưng không chớp mắt hay nhép miệng. Muốn có thì tách lớp như `banh_u/manifest.json`.
 

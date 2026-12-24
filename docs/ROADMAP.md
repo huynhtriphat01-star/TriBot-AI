@@ -23,7 +23,9 @@ Cập nhật 24/12/2026. "Xong" nghĩa là có mã và có kiểm thử; cột g
 | MAX 9: hoạt động ngoại tuyến | Một phần | Nhạc trong máy, nhắc việc, bài tập thở chạy tại chỗ, nhưng nhận dạng lời nói vẫn cần mạng |
 | MAX 11: so sánh từng phần | Chưa làm | |
 | Bộ câu lệnh | 1.175 câu + 100 câu cũ | Do người viết mã soạn, chưa có câu từ người dùng khác |
-| Chạy liên tục 72 giờ, đo pin, đo CPU | Chưa làm | |
+| Danh sách bài đánh số, chọn bằng lời hoặc nút BOOT | Xong | Nghe câu ngắn còn kém khi nói nhỏ hoặc xa |
+| Cài từ trình duyệt | Đã có trang và bước CI, chưa mở | Cần repo công khai và bật GitHub Pages. Chưa thử nạp qua trang này |
+| Chạy liên tục 72 giờ, đo pin | Chưa làm | CPU đã đo ở `HARDWARE_BASELINE.md` |
 | Chuẩn bị GitHub | Xong, repo còn riêng tư | README hai thứ tiếng, sơ đồ, giấy phép, CI. Có ảnh và video robot thật |
 
 ## Điểm chặn

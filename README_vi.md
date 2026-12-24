@@ -55,7 +55,7 @@ Gọi **"Jarvis"**, đợi robot đáp rồi nói.
 |---|---|
 | "Mở bài Sóng Gió của Jack" | Tìm đúng bài của đúng ca sĩ |
 | "Mở những bài tôi thích" | Phát các bài bạn yêu thích |
-| "Tôi muốn nghe nhạc" | Hiện danh sách đánh số trên màn hình; trả lời "số 6", tên bài, tên ca sĩ hoặc "trang sau" |
+| "Tôi muốn nghe nhạc" | Hiện danh sách đánh số trên màn hình; trả lời "số 6", tên bài, tên ca sĩ hoặc "trang sau". Hoặc bấm BOOT để xuống dòng, giữ BOOT để mở |
 | "Mix Jack với Sơn Tùng" | Trộn xen kẽ bài của hai ca sĩ có trong máy |
 | "Mở nhạc để học bài" | Phát nhạc nhẹ để học |
 | "Mở nhạc Việt" | Mở đài VOV3 |
@@ -167,6 +167,7 @@ Câu nào chắc chắn thì chip làm ngay khi nhận được lời. Còn lạ
 | Gọi khi đang phát nhạc, âm lượng 60 và 90 | **25/40**; cụm từ tự đặt ban đầu được 11 |
 | Đánh thức nhầm | không có trong 60 giây nhạc |
 | Ngắt lời khi robot đang nói | 5/19 lần gọi, chưa ổn định |
+| Hiểu câu trả lời ngắn, nói gần micro | 5/6 khi bật khử ồn, 4/8 khi tắt; nói nhỏ thì 0/5 |
 | Lệnh nhạc chưa từng thấy | 43,6% và 55,1%, trước khi dùng các câu sai để sửa luật |
 | Mascot | 11 đến 18 khung hình/giây, khoảng 10 khi có nhạc; chưa đạt mục tiêu 20 |
 | Bộ xử lý khi phát nhạc | 68% và 45% của hai nhân |
@@ -181,6 +182,7 @@ Câu nào chắc chắn thì chip làm ngay khi nhận được lời. Còn lạ
 - Bộ nhớ được dành cho nhạc nên không cập nhật firmware qua Wi-Fi được, chỉ qua dây USB.
 - Các số đo từ đánh thức dùng giọng máy đọc. Giọng thật của chủ robot hiện được nhận kém hơn nhiều, nhất là khi có nhạc: 0/8 lần ở âm lượng 90. Khi đó hãy bấm nút BOOT.
 - TriBot **không phải thiết bị y tế hay tâm lý**, không chẩn đoán hay điều trị, và bộ nhận câu nguy hiểm trên chip còn bỏ sót nhiều. Hãy đọc [an toàn và quyền riêng tư](docs/tricare/SAFETY.md).
+- Hãy nói to và gần micro. Khi thử, máy chủ hay nghe sai hoặc bỏ qua câu rất ngắn như "số hai", nên danh sách bài còn chọn được bằng nút BOOT.
 - Chưa thử chạy liên tục nhiều ngày.
 
 ## Xử lý sự cố
@@ -189,6 +191,12 @@ Câu nào chắc chắn thì chip làm ngay khi nhận được lời. Còn lạ
 <summary><b>Robot không nghe "Jarvis"</b></summary>
 
 Kiểm tra chân L/R của micro đã nối GND và WS, SCK, SD không bị đảo. Khi đang phát nhạc, giảm âm lượng còn khoảng 60 và gọi to, gần robot.
+</details>
+
+<details>
+<summary><b>Danh sách bài hiện ra nhưng robot không phản ứng khi tôi trả lời</b></summary>
+
+Chỉ nói khi dòng đầu ghi "Đang nghe bạn". Để quạt, kể cả quạt laptop, xa micro. Hoặc bấm BOOT để xuống dòng rồi giữ một giây để mở bài.
 </details>
 
 <details>
@@ -229,7 +237,7 @@ Vẫn chưa được? [Tạo issue](../../issues/new/choose).
 sh scripts/tests/run_tribot_tests.sh   # không cần board; dùng g++ hoặc CXX; Python cần Pillow
 ```
 
-- [Đóng góp](CONTRIBUTING.md) · [Lộ trình](docs/ROADMAP.md) · [Các thay đổi](CHANGELOG.md)
+- [Đóng góp](CONTRIBUTING.md) · [Bảo mật](.github/SECURITY.md) · [Lộ trình](docs/ROADMAP.md) · [Các thay đổi](CHANGELOG.md)
 - [So sánh với 45 dự án liên quan](docs/research/COMPETITOR_AUDIT.md)
 - [README gốc của XiaoZhi](README_xiaozhi.md)
 

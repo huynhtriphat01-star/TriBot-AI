@@ -55,7 +55,7 @@ Say **"Jarvis"**, wait for the robot to answer, then speak Vietnamese.
 |---|---|
 | "Mở bài Sóng Gió của Jack" | Looks for that song by that artist |
 | "Mở những bài tôi thích" | Plays your favourites |
-| "Tôi muốn nghe nhạc" | Shows a numbered list; answer with "số 6", a title, an artist or "trang sau" (next page) |
+| "Tôi muốn nghe nhạc" | Shows a numbered list; answer with "số 6", a title, an artist or "trang sau" (next page). Or press BOOT to move down the list and hold it to play |
 | "Mix Jack với Sơn Tùng" | Alternates songs by two artists stored on the robot |
 | "Mở nhạc để học bài" | Plays calm music for studying |
 | "Mở nhạc Việt" | Tunes in to the VOV3 radio station |
@@ -167,6 +167,7 @@ Measured on the board on 24 December 2026. The voices were synthetic and mixed i
 | Wake word while music plays, volumes 60 and 90 | **25 of 40**; the first custom phrase got 11 |
 | False wakes | none in 60 s of music |
 | Interrupting the robot while it speaks | 5 of 19 calls, not reliable yet |
+| Short spoken answers understood, close to the microphone | 5 of 6 with noise suppression, 4 of 8 without; none of 5 at a quiet level |
 | Music commands it had not seen before | 43.6% and 55.1%, before the misses were used to fix the rules |
 | Mascot | 11 to 18 frames per second, about 10 with music; the goal of 20 is not met |
 | Processor while music plays | 68% and 45% of the two cores |
@@ -181,6 +182,7 @@ Measured on the board on 24 December 2026. The voices were synthetic and mixed i
 - That space comes from the second firmware slot, so firmware is updated over USB only, not over Wi-Fi.
 - The wake word figures were measured with synthetic voices. The owner's real voice is recognised far less often, above all over music: 0 of 8 at volume 90. Press the BOOT button instead.
 - TriBot is **not a medical or mental-health device**. It diagnoses and treats nothing, and its on-chip check for dangerous phrases misses many of them. Read [safety and privacy](docs/tricare/SAFETY.md).
+- Speak loudly and close to the microphone. In our tests the server often misheard or ignored very short answers such as "số hai", so the song list also works with the BOOT button.
 - Runs of several days have not been tested.
 
 ## Troubleshooting
@@ -189,6 +191,12 @@ Measured on the board on 24 December 2026. The voices were synthetic and mixed i
 <summary><b>The robot does not hear "Jarvis"</b></summary>
 
 Check that the microphone's L/R pin goes to GND and that WS, SCK and SD are not swapped. With music playing, lower the volume to about 60 and call loudly from nearby.
+</details>
+
+<details>
+<summary><b>It shows the song list but does not react to my answer</b></summary>
+
+Speak only while the heading says "Đang nghe bạn" (listening). Keep fans, including a laptop's, away from the microphone. Or press BOOT to move down the list and hold it for a second to play.
 </details>
 
 <details>
@@ -229,7 +237,7 @@ Still stuck? [Open an issue](../../issues/new/choose).
 sh scripts/tests/run_tribot_tests.sh   # no board needed; uses g++ or CXX; Python needs Pillow
 ```
 
-- [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) (Vietnamese) · [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Roadmap](docs/ROADMAP.md) (Vietnamese) · [Changelog](CHANGELOG.md)
 - [Comparison with 45 related projects](docs/research/COMPETITOR_AUDIT.md) (Vietnamese)
 - [XiaoZhi's original README](README_xiaozhi.md)
 

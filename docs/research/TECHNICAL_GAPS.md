@@ -4,12 +4,12 @@ Cập nhật 24/12/2026. Bằng chứng về dự án khác nằm trong `COMPETI
 
 ## Giới hạn lớn nhất: nguồn nhạc
 
-Không tìm được nguồn nào vừa miễn phí, vừa được phép, vừa có trọn bài gốc của ca sĩ Việt phổ biến (Jack, Sơn Tùng M-TP, HIEUTHUHAI, Mỹ Tâm). Thuật toán tìm kiếm tốt hơn không giải quyết được việc này. TriBot báo thật khi không có nguồn phát.
+Không tìm được nguồn **trực tuyến** nào vừa miễn phí, vừa được phép, vừa có trọn bài gốc của ca sĩ Việt phổ biến (Jack, Sơn Tùng M-TP, HIEUTHUHAI, Mỹ Tâm). Thuật toán tìm kiếm tốt hơn không giải quyết được việc này. TriBot báo thật khi không có nguồn phát.
 
 | Câu nói | Hiện nay |
 |---|---|
-| Mở bài Sóng Gió, Bạc Phận, Sao Em Vô Tình; mở nhạc Jack | Phát trọn bài từ bộ nhớ của robot |
-| Mở bài Hồng Nhan; mở nhạc Sơn Tùng M-TP | Báo không có nguồn được phép, đề nghị radio |
+| Bài hoặc ca sĩ mà chủ máy đã tự nạp vào robot (khoảng 25 bài) | Phát trọn bài, không cần mạng để tải nhạc |
+| Bài Việt phổ biến chưa nạp | Báo không có nguồn được phép, đề nghị radio |
 | Mở nhạc Việt, nhạc trẻ, radio | VOV3 trực tiếp |
 | Mở nhạc để học, ngủ, tập gym, thư giãn | Trọn bài, giấy phép Creative Commons |
 | Mở nhạc thịnh hành | Bảng xếp hạng quốc tế trên Audius, không phải bảng xếp hạng Việt Nam |
@@ -24,7 +24,7 @@ Không tìm được nguồn nào vừa miễn phí, vừa được phép, vừa
 | Phát nhầm bài trùng tên | Đối chiếu ca sĩ với MusicBrainz, không chắc thì hỏi | `main/music/music_player.cc` |
 | Học sở thích trên chip | Trung bình trượt mức độ nghe, khen/chê, điểm theo ca sĩ, tối đa 24 bài trong NVS | `main/music/music_taste.cc` |
 | Tìm nhạc làm đứng robot | Tìm trên luồng riêng, luồng chính chờ tối đa 6 giây | `main/music/music_player.cc` |
-| Nhạc làm nghẽn mạng | 32 bộ đệm Wi-Fi trong PSRAM thay vì 6 | `main/boards/tribot-ai/sdkconfig.tribot` |
+| Nhạc làm nghẽn mạng | 64 bộ đệm Wi-Fi trong PSRAM thay vì 6 | `main/boards/tribot-ai/sdkconfig.tribot` |
 
 ## Kết quả hiểu lệnh
 
@@ -57,7 +57,7 @@ Các câu lệnh được đưa thẳng vào chương trình dưới dạng ch�
 | Nhạc thịnh hành | Có tiếng sau 7,7 giây (trước đó 14 đến 17 giây) |
 | Mở nhạc deadmau5 | Có tiếng sau 12,1 giây (trước đó chưa đo) |
 | "Strobe", chỉ nói tên bài | Xác định là của deadmau5, có tiếng sau khoảng 17 giây |
-| Hồng Nhan, Lạc Trôi | Không có nguồn được phép, không phát bài khác |
+| Hồng Nhan, Lạc Trôi (đo khi hai bài này chưa được nạp vào máy) | Không có nguồn được phép, không phát bài khác |
 | Mở những bài tôi thích, sau khi khởi động lại | Phát đúng bài đã khen |
 
 ## Còn thiếu

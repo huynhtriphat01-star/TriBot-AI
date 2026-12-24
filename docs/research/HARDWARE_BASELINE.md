@@ -103,8 +103,27 @@ Từ 24/12/2026 robot dùng "Jarvis". Giọng đọc tổng hợp trộn vào mi
 | Gọi khi robot đang nói, âm lượng 60 | 3/9 lần gọi |
 | Gọi khi đang phát nhạc, âm lượng 60 | được, 2 lượt thử |
 
+## Câu trả lời ngắn và khử ồn
+
+Micro thu tiếng ồn nền đều đều, sau khuếch đại to khoảng 1.250 rms, gần bằng giọng nói bình thường (chưa xác định được nguồn ồn). Vì vậy giọng gửi lên máy chủ được qua bộ khử ồn WebRTC của ESP-SR, mức nhẹ nhất, rồi bù độ to tối đa 3 lần.
+
+Bốn câu "Tôi muốn nghe nhạc", "Trang sau", "Số hai", "Số mười hai", giọng máy đọc trộn vào tín hiệu micro, nói qua máy chủ thật. "Đúng" là robot làm đúng việc; "trăng sâu" được tính là "trang sau" vì robot hiểu cách nghe nhầm này.
+
+| Mức giọng (rms) | Tắt khử ồn | Bật khử ồn |
+|---|---|---|
+| 2.000 | 1/4 | 3/4 |
+| 2.600 | 3/4 | 2/2 (hai lượt không tính vì robot chưa kịp nghe) |
+| **Tổng** | **4/8** | **5/6** |
+
+- Ở mức 1.300, một đợt thử riêng có khử ồn đúng 0/5. Nói nhỏ hoặc xa vẫn không dùng được.
+- Mẫu rất nhỏ, chưa có người thật. "Số hai" là câu khó nhất.
+- Hai mức khử ồn mạnh hơn cho kết quả kém hơn trong đợt thử trước, nên không dùng.
+- Từ đánh thức vẫn nghe tín hiệu chưa khử ồn.
+- Khi trò chuyện: nhân 0 khoảng 41%, nhân 1 khoảng 58%; SRAM trống 77 KB.
+- Hiện danh sách 25 bài mất 81 ms (trước đó 1.024 ms), chuyển trang 72 ms (trước đó 154 ms).
+
 ## Nhận xét
 
 - Tác vụ nặng nhất là `audio_afe` (từ đánh thức và lọc tiếng), 31 đến 39% nhân 1. Khi rảnh, nhân 0 gần như trống.
 - Đỉnh dùng SRAM xảy ra lúc khởi động, còn khoảng 33 KB. Đây là giới hạn cho mọi mô hình cần SRAM.
-- Chưa đo: điện năng (không có thiết bị đo), chạy 72 giờ, tải khi đang trò chuyện.
+- Chưa đo: điện năng (không có thiết bị đo), chạy 72 giờ.

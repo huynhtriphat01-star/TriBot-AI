@@ -40,6 +40,23 @@ Ngày 24/12/2026, 45 repository. Mỗi kho được tải kèm toàn bộ lịch
 3. **Tìm bài thường là lấy kết quả đầu tiên.** Tốt nhất trong nhóm là `maxjchuang/xiaozhi-music-mcp`: chấm điểm có lý do, trừ điểm cover và remix, có ngưỡng hỏi lại. Bản này chạy trên máy chủ và tối ưu cho tiếng Trung.
 4. **Trong nhóm phát nhạc trên ESP32, không thấy dự án nào học sở thích ngay trên chip.** Gần nhất là joe12801, với danh sách yêu thích lưu trên máy chủ. Các dự án bandit đều là mô phỏng hoặc ứng dụng máy tính.
 
+## Đặt cạnh các dự án gần nhất
+
+Xem lại ngày 24/12/2026 từ README, danh sách tệp và bản phát hành trên GitHub. "Không thấy" nghĩa là không thấy ở ba nơi đó, chưa phải khẳng định là không có. Số tệp kiểm thử đếm theo tên.
+
+| | TriBot | [bap](https://github.com/vietanhdev/bap) | [desktop-robot-companion](https://github.com/han0519/desktop-robot-companion) | [joe12801 music](https://github.com/joe12801/xiaozhi-esp32-music) | [ElatoAI](https://github.com/akdeb/ElatoAI) |
+|---|---|---|---|---|---|
+| Nhạc phổ thông theo tên | Chỉ bài đã nạp, hoặc nguồn được phép | **Có**, qua API nội bộ Zing MP3 | **Có**, qua NetEase | **Có**, cần máy chủ tự dựng | Không thấy |
+| Học sở thích ngay trên chip | **Có** | Không thấy | Không thấy | Không thấy; có danh sách yêu thích trên máy chủ | Không thấy |
+| Chọn bài bằng danh sách đánh số và lời nói | **Có** | Không thấy | Không thấy | Không thấy | Không thấy |
+| Lệnh tiếng Việt xử lý ngay trên chip | **Có** | Trò chuyện tiếng Việt, không thấy phần này | Không thấy | Không thấy | Không thấy |
+| Ngắt lời khi robot đang nói | 5/19 lần gọi, kém | **Có** (Gemini Live) | Không thấy | Có ghi là đã sửa | Không thấy |
+| Công bố kết quả đo giọng nói kèm cách đo | **Có**, cả số xấu | Có số đo độ trễ và CPU | Không thấy | Không thấy | Không thấy |
+| Bản phát hành cài sẵn | Chưa có | Không thấy | **Có** | **Có** | Không thấy |
+| Người dùng, sao GitHub | Chưa có, repo còn riêng tư | 5 | 8 | 1 | **2143** |
+
+TriBot còn thua rõ ở: kho nhạc phổ thông, ngắt lời khi robot nói, nghe giọng thật từ xa, bản cài sẵn, và số người đã dùng thử. TriBot cũng phụ thuộc máy chủ xiaozhi.me như phần lớn dự án dựa trên XiaoZhi.
+
 ## Ý tưởng đã học và thay đổi
 
 | Ý tưởng | Từ đâu | TriBot làm khác |
