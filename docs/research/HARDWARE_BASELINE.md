@@ -73,6 +73,24 @@ Lọc được nhiều dB không có nghĩa là nghe được nhiều hơn, vì 
 - Nhân 0 dùng khoảng 90% khi phát nhạc (cả hoạt ảnh và AEC).
 - Trò chuyện với kênh micro mới: máy chủ nhận đúng 2/2 câu mẫu.
 
+### So từ đánh thức
+
+"Hi TriBot" do MultiNet nhận dạng từ cách đọc; hai từ kia là mô hình WakeNet9 có sẵn của ESP-SR, huấn luyện riêng cho từng từ.
+Cùng firmware AEC, cùng bài hát, âm lượng và mức giọng. Mỗi ô 10 lần gọi, 5 giọng tổng hợp đã được nghe rõ khi yên tĩnh.
+
+| Âm lượng, giọng nói | Hi TriBot | Hi Lily | Jarvis |
+|---|---|---|---|
+| 60, -47 dBFS | 2 | 0 | 7 |
+| 60, -37 dBFS | 6 | 9 | 10 |
+| 90, -47 dBFS | 1 | 0 | 0 |
+| 90, -37 dBFS | 2 | 8 | 8 |
+| **Tổng / 40** | **11** | **17** | **25** |
+| CPU nhân 0 khi phát nhạc | 88 đến 90% | 68% (hai mô hình cùng chạy) | như bên |
+| PSRAM trống khi phát nhạc | 0,36 MB | 2,75 MB | như bên |
+
+60 giây nhạc không có lần đánh thức nhầm nào với hai từ WakeNet. Giọng thử là giọng Anh do máy đọc, trộn số vào micro;
+chưa thử giọng người Việt đọc "Jarvis", và chưa đo đánh thức nhầm lâu dài.
+
 ## Nhận xét
 
 - Tác vụ nặng nhất là `audio_afe` (từ đánh thức và lọc tiếng), 31 đến 39% nhân 1. Khi rảnh, nhân 0 gần như trống.
