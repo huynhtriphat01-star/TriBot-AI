@@ -2,11 +2,17 @@ name: TriBot
 
 on:
   push:
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: tribot-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -17,17 +23,22 @@ jobs:
       - run: sh scripts/tests/run_tribot_tests.sh
 
   firmware:
-    runs-on: ubuntu-latest
-    container:
-      image: espressif/idf:release-v6.1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
+      # The ESP-IDF image does not fit next to the tools GitHub preinstalls, so it cannot be
+      # a job container: that would be downloaded before anything can be removed.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@v7
       - name: Build
-        shell: bash
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          source "$IDF_PATH/export.sh"
-          python scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts
+          docker run --rm -v "$PWD:/project" -w /project espressif/idf:release-v6.1 bash -c '
+            git config --global --add safe.directory /project
+            python scripts/build.py tribot-ai --name tribot-ai --language vi-VN --wake-word wn9_jarvis_tts'
+          df -h /
       - uses: actions/upload-artifact@v7
         with:
           name: tribot-ai-firmware
