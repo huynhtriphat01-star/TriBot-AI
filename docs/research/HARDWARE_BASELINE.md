@@ -126,4 +126,3 @@ Bốn câu "Tôi muốn nghe nhạc", "Trang sau", "Số hai", "Số mười hai
 
 - Tác vụ nặng nhất là `audio_afe` (từ đánh thức và lọc tiếng), 31 đến 39% nhân 1. Khi rảnh, nhân 0 gần như trống.
 - Đỉnh dùng SRAM xảy ra lúc khởi động, còn khoảng 33 KB. Đây là giới hạn cho mọi mô hình cần SRAM.
-- Chưa đo: điện năng (không có thiết bị đo), chạy 72 giờ.

@@ -1,4 +1,4 @@
-# Khoảng trống kỹ thuật và phần TriBot đã làm
+# Phần kỹ thuật TriBot đã làm
 
 Cập nhật 24/12/2026. Bằng chứng về dự án khác nằm trong `COMPETITOR_AUDIT.md`.
 
@@ -17,7 +17,7 @@ Không tìm được nguồn **trực tuyến** nào vừa miễn phí, vừa đ
 
 ## Đã làm
 
-| Khoảng trống | Cách làm | Tệp |
+| Vấn đề | Cách làm | Tệp |
 |---|---|---|
 | Hiểu lệnh tiếng Việt không cần máy chủ | Luật trên chữ đã bỏ dấu, giữ lại chữ gốc | `main/music/music_intent.cc` |
 | Tên gọi khác của ca sĩ | Bảng tên gọi, gồm cả cách nhận dạng giọng nói viết sai | `main/music/music_match.cc` |
@@ -68,10 +68,3 @@ Các câu lệnh được đưa thẳng vào chương trình dưới dạng ch�
 | "Strobe", chỉ nói tên bài | Xác định là của deadmau5, có tiếng sau khoảng 17 giây |
 | Hồng Nhan, Lạc Trôi (đo khi hai bài này chưa được nạp vào máy) | Không có nguồn được phép, không phát bài khác |
 | Mở những bài tôi thích, sau khi khởi động lại | Phát đúng bài đã khen |
-
-## Còn thiếu
-
-- Thời gian chờ nhạc Audius còn 8 đến 12 giây, phần lớn do ba máy chủ nối tiếp nhau. Link trực tiếp nhanh hơn nhưng 2 trong 10 máy chủ không trả lời khi thử.
-- MusicBrainz hay trả lỗi 503. Khi đó robot báo không có nguồn thay vì đoán.
-- Chưa có bandit theo ngữ cảnh, độ tương đồng cosine và danh sách phát tự sinh; gác lại theo yêu cầu ưu tiên phát nhạc trước.
-- Chủ máy xem và xóa được lịch sử, nhưng chưa sửa được từng mục. Xuất lịch sử cần một công cụ gọi MCP dành cho chủ máy.

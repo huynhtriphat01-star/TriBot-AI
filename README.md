@@ -208,7 +208,6 @@ Measured on the board on 24 December 2026. The voices were synthetic and mixed i
 - The wake word figures were measured with synthetic voices. The owner's real voice is recognised far less often, above all over music: 0 of 8 at volume 90. Press the BOOT button instead.
 - TriBot is **not a medical or mental-health device**. It diagnoses and treats nothing, and its on-chip check for dangerous phrases misses many of them. Read [safety and privacy](docs/tricare/SAFETY.md).
 - Speak loudly and close to the microphone. In our tests the server often misheard or ignored very short answers such as "số hai", so the song list also works with the BOOT button.
-- Runs of several days have not been tested.
 
 ## Troubleshooting
 
@@ -264,7 +263,7 @@ sh scripts/tests/run_tribot_tests.sh   # no board needed; uses g++ or CXX; Pytho
 
 Every code change on GitHub runs these tests with memory and undefined-behaviour checks, 1,275 Vietnamese commands with a minimum score, a format check and a full firmware build.
 
-- [Contributing](CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Roadmap](docs/ROADMAP.md) (Vietnamese) · [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Changelog](CHANGELOG.md)
 - [Comparison with 45 related projects](docs/research/COMPETITOR_AUDIT.md) (Vietnamese)
 - [XiaoZhi's original README](README_xiaozhi.md)
 

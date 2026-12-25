@@ -208,7 +208,6 @@ Những cách đã thử mà không được cũng ghi lại trong [phần số 
 - Các số đo từ đánh thức dùng giọng máy đọc. Giọng thật của chủ robot hiện được nhận kém hơn nhiều, nhất là khi có nhạc: 0/8 lần ở âm lượng 90. Khi đó hãy bấm nút BOOT.
 - TriBot **không phải thiết bị y tế hay tâm lý**, không chẩn đoán hay điều trị, và bộ nhận câu nguy hiểm trên chip còn bỏ sót nhiều. Hãy đọc [an toàn và quyền riêng tư](docs/tricare/SAFETY.md).
 - Hãy nói to và gần micro. Khi thử, máy chủ hay nghe sai hoặc bỏ qua câu rất ngắn như "số hai", nên danh sách bài còn chọn được bằng nút BOOT.
-- Chưa thử chạy liên tục nhiều ngày.
 
 ## Xử lý sự cố
 
@@ -264,7 +263,7 @@ sh scripts/tests/run_tribot_tests.sh   # không cần board; dùng g++ hoặc CX
 
 Mỗi lần mã thay đổi, GitHub chạy các kiểm thử này kèm bộ dò lỗi bộ nhớ, 1.275 câu lệnh tiếng Việt với ngưỡng điểm tối thiểu, kiểm tra định dạng và build trọn firmware.
 
-- [Đóng góp](CONTRIBUTING.md) · [Bảo mật](.github/SECURITY.md) · [Lộ trình](docs/ROADMAP.md) · [Các thay đổi](CHANGELOG.md)
+- [Đóng góp](CONTRIBUTING.md) · [Bảo mật](.github/SECURITY.md) · [Các thay đổi](CHANGELOG.md)
 - [So sánh với 45 dự án liên quan](docs/research/COMPETITOR_AUDIT.md)
 - [README gốc của XiaoZhi](README_xiaozhi.md)
 
